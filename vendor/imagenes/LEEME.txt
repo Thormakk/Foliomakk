@@ -1,0 +1,6 @@
+Lectores de formatos de imagen que los navegadores no abren solos (se cargan solo cuando se suelta uno de esos archivos):
+- libheif-bundle.js: libheif-js 1.23.5 (LGPL-3.0, la de libheif). Fotos HEIC/HEIF del iPhone.
+- UTIF.js: utif2 4.1.0 (MIT). TIFF, también de varias páginas.
+- libraw/: libraw-wasm 1.6.0 (ISC; LibRaw es LGPL-2.1 o CDDL-1.0). RAW de cámara (CR2, CR3, NEF, ARW, DNG, ORF, RW2, RAF…).
+Las bibliotecas LGPL van como archivos aparte, sin modificar, para que se puedan reemplazar por otra versión.
+Código fuente: https://github.com/catdad-experiments/libheif-js · https://github.com/photopea/UTIF.js · https://github.com/ybouane/LibRaw-Wasm · https://www.libraw.org

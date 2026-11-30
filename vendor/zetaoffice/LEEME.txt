@@ -1,0 +1,8 @@
+Conversor de documentos de Office: ZetaOffice, LibreOffice compilado a WebAssembly (allotropia), versión publicada el
+13/05/2025 en cdn.zetaoffice.net/zetaoffice_latest. LibreOffice: licencia MPL-2.0 (y las de sus componentes).
+zeta.js y zetaHelper.js: zetajs 1.2.0 (npm), licencia MIT (LICENSE-zetajs.txt).
+Código fuente de los binarios: https://git.libreoffice.org/core/+/refs/heads/distro/allotropia/zeta-24-2 ,
+https://github.com/allotropia/emscripten (fixed-3.1.65), https://github.com/allotropia/qt5 y qtbase (5.15.2+wasm),
+https://github.com/allotropia/zetajs
+soffice.wasm y soffice.data están partidos en pedazos de 24 MB (partes/) porque Cloudflare acepta archivos de hasta 25 MB;
+el navegador los vuelve a juntar. Los archivos no se modificaron. office_thread.js es nuestro (Foliomakk).

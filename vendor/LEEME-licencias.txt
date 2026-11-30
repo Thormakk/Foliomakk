@@ -1,0 +1,42 @@
+Piezas de terceros que usa Foliomakk (folio.thormakk.dev), con su licencia y dónde está su código.
+Todas se sirven tal cual, sin modificar, como archivos aparte del código de Foliomakk.
+
+PDF
+- pdf.js (pdfjs-dist 6.5.438), de Mozilla — Apache-2.0 — LICENSE-pdfjs.txt
+  Lee y dibuja los PDF. Código: https://github.com/mozilla/pdf.js
+- Decodificadores de pdf.js en wasm/: OpenJPEG (BSD-2-Clause), JBIG2 de PDFium (BSD-3-Clause), qcms (MIT) — wasm/LICENSE_* — Código: https://github.com/mozilla/pdf.js (carpeta external)
+- Letras estándar de pdf.js en standard_fonts/ (pdfjs-dist 6.5.438): Liberation Sans (SIL Open Font License 1.1 — standard_fonts/LICENSE_LIBERATION) y letras de Foxit (BSD — standard_fonts/LICENSE_FOXIT). Dibujan Helvetica, Times y Courier cuando el PDF no las trae, en "Texto a dibujo". Código: https://github.com/mozilla/pdf.js
+- pdf-lib 2.11.1 — MIT — LICENSE-pdf-lib.txt
+  Arma y modifica los PDF. Código: https://github.com/cantoo-scribe/pdf-lib
+- fflate 0.8.3 — MIT — LICENSE-fflate.txt
+  Arma y abre archivos ZIP. Código: https://github.com/101arrowz/fflate
+
+Letras y texto
+- harfbuzzjs 1.6.4 — MIT — harfbuzz/LICENSE
+  Acomoda las letras de escrituras complejas. Código: https://github.com/harfbuzz/harfbuzzjs
+- Letras Noto (Google) — SIL Open Font License 1.1 — letras-texto/OFL.txt y zetaoffice/letras/OFL.txt
+  Código: https://github.com/notofonts
+
+Reconocimiento de texto (OCR)
+- tesseract.js-core 6.1.2 y los modelos de idioma de Tesseract — Apache-2.0 — tesseract/LICENSE
+  Código: https://github.com/naptha/tesseract.js-core · https://github.com/tesseract-ocr/tessdata
+
+Imágenes que el navegador no abre solo
+- libheif-js 1.23.5 (libheif) — LGPL-3.0 — imagenes/LICENSE-libheif.txt (+ imagenes/LICENSE-GPL-3.0.txt, al que remite)
+  Fotos HEIC/HEIF. Código: https://github.com/catdad-experiments/libheif-js · https://github.com/strukturag/libheif
+- utif2 4.1.0 — MIT — imagenes/LICENSE-utif2.txt
+  TIFF. Código: https://github.com/photopea/UTIF.js
+- libraw-wasm 1.6.0 — ISC — imagenes/libraw/LICENSE-libraw-wasm.txt
+  LibRaw — LGPL-2.1 o CDDL-1.0, a elección — imagenes/libraw/LICENSE-LibRaw-LGPL-2.1.txt y LICENSE-LibRaw-CDDL-1.0.txt
+  Fotos RAW de cámara. Código: https://github.com/ybouane/LibRaw-Wasm · https://www.libraw.org
+
+Conversor de Word, Excel y PowerPoint (páginas de Office a PDF)
+- ZetaOffice: LibreOffice compilado a WebAssembly por allotropia — MPL-2.0 y las licencias de sus componentes — zetaoffice/LICENSE-LibreOffice-MPL-2.0.txt y zetaoffice/LICENSE-LibreOffice.html (aviso completo de LibreOffice 24.2 y sus componentes, de https://github.com/LibreOffice/core, etiqueta libreoffice-24-2-7, readlicense_oo/license/license.xml)
+  Código: https://git.libreoffice.org/core/+/refs/heads/distro/allotropia/zeta-24-2
+- Qt 5.15.2 para WebAssembly (dentro de soffice.wasm) — LGPL-3.0 — zetaoffice/LICENSE-Qt-LGPL-3.0.txt (+ LICENSE-GPL-3.0.txt)
+  Código: https://github.com/allotropia/qt5
+- Emscripten (allotropia, fixed-3.1.65) — MIT / University of Illinois NCSA — Código: https://github.com/allotropia/emscripten
+- zetajs 1.2.0 — MIT — zetaoffice/LICENSE-zetajs.txt — Código: https://github.com/allotropia/zetajs
+- Más detalle de esta parte: zetaoffice/LEEME.txt
+
+Las piezas LGPL (libheif, LibRaw y Qt dentro del conversor) van como archivos separados y sin modificar, así que se pueden reemplazar por otra versión, que es lo que pide esa licencia.

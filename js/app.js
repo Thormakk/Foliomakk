@@ -1,0 +1,3740 @@
+(function() {
+  "use strict";
+  var C = window.FOLIOMAKK;
+  var raiz = document.documentElement;
+  var RAIZ_WEB = function() {
+    try {
+      var src = document.currentScript && document.currentScript.src;
+      if (src) return new URL("../", src).href;
+    } catch (e) {}
+    return "";
+  }();
+  var PIEZAS = [ "vendor/fflate.min.js", "js/motor.js", "js/ooxml.js", "js/herramientas.js", "js/secuencias.js" ];
+  var cargaTodo = null;
+  function cargarTodo(alta) {
+    if (window.FMHerramientas || !RAIZ_WEB) return Promise.resolve();
+    if (cargaTodo) return cargaTodo;
+    var prioridad = alta ? "high" : "low";
+    var mod = document.createElement("script");
+    mod.type = "module";
+    mod.src = RAIZ_WEB + "vendor/pdfjs-carga.mjs";
+    mod.fetchPriority = prioridad;
+    document.head.appendChild(mod);
+    cargaTodo = Promise.all(PIEZAS.map(function(p) {
+      return new Promise(function(ok, mal) {
+        var s = document.createElement("script");
+        s.src = RAIZ_WEB + p;
+        s.async = false;
+        s.fetchPriority = prioridad;
+        s.onload = ok;
+        s.onerror = function() {
+          mal(new Error("No se pudo bajar " + p));
+        };
+        document.head.appendChild(s);
+      });
+    }));
+    cargaTodo.catch(function() {
+      cargaTodo = null;
+    });
+    return cargaTodo;
+  }
+  window.FOLIOMAKK_CARGAR = function() {
+    return cargarTodo(true);
+  };
+  function cargarEnFondo() {
+    var ir = function() {
+      (window.requestIdleCallback || function(f) {
+        setTimeout(f, 200);
+      })(function() {
+        cargarTodo(false);
+      });
+    };
+    if (document.readyState === "complete") ir(); else window.addEventListener("load", ir, {
+      once: true
+    });
+  }
+  var $ = function(s, r) {
+    return (r || document).querySelector(s);
+  };
+  function NOMBRE(n) {
+    return window.FM_NOMBRE ? window.FM_NOMBRE(n) : n;
+  }
+  var $$ = function(s, r) {
+    return Array.prototype.slice.call((r || document).querySelectorAll(s));
+  };
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function(c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;"
+      }[c];
+    });
+  }
+  $("#boton-tema").addEventListener("click", function() {
+    var t = raiz.dataset.tema === "tinta" ? "papel" : "tinta";
+    raiz.dataset.tema = t;
+    try {
+      localStorage.setItem("foliomakk-tema", t);
+    } catch (e) {}
+  });
+  var archivos = [], siguienteId = 1;
+  var zona = $("#zona"), lista = $("#lista"), selector = $("#selector"), estado = $("#estado"), nota = $("#nota");
+  var OFFICE = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv)$/i;
+  function tipoDe(f) {
+    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return "pdf";
+    if (window.FMMotor && FMMotor.formatoRaro(f)) return "img";
+    if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|svg)$/i.test(f.name)) return "img";
+    if (OFFICE.test(f.name)) return "office";
+    return "otro";
+  }
+  var NOMBRE_TIPO = {
+    pdf: "PDF",
+    img: "imágenes",
+    office: "documentos de Word, Excel o PowerPoint",
+    otro: "otros archivos"
+  };
+  function listaTipos(acepta) {
+    var l = acepta.map(function(t) {
+      return NOMBRE_TIPO[t];
+    });
+    if (acepta.indexOf("pdf") >= 0 && !AISLADA) l.push("archivos de texto");
+    if (l.length < 2) return l.join("");
+    var u = l.pop();
+    return l.join(", ") + (/^[ií]/i.test(u) ? " e " : " y ") + u;
+  }
+  function loUsa(h, f) {
+    var t = tipoDe(f), raro = t === "img" && window.FMMotor && FMMotor.formatoRaro(f);
+    if (h.acepta.indexOf(t) >= 0) return true;
+    if (raro === "txt" || t === "office" && window.FMMotor && FMMotor.officeDisponible()) return h.acepta.indexOf("pdf") >= 0;
+    return false;
+  }
+  function peso(b) {
+    var mb = b / 1048576;
+    if (b < 1024) return b + " bytes";
+    if (b < 10240) return (b / 1024).toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR", {
+      maximumFractionDigits: 1
+    }) + " KB";
+    if (mb < .1) return Math.round(b / 1024) + " KB";
+    return mb.toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR", {
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 1
+    }) + " MB";
+  }
+  function agregarArchivo(f) {
+    var t = tipoDe(f), raro = t === "img" && window.FMMotor && FMMotor.formatoRaro(f);
+    archivos.push({
+      id: siguienteId++,
+      file: f,
+      tipo: raro ? "otro" : t,
+      raro: raro,
+      url: t === "img" && !raro ? URL.createObjectURL(f) : null
+    });
+  }
+  var avisoRechazo = "";
+  function agregar(files, deUsuario) {
+    files = Array.prototype.slice.call(files);
+    if (window.FM_NOMBRE_PROPIO) files.forEach(function(f) {
+      if (f && f.name) window.FM_NOMBRE_PROPIO(f.name);
+    });
+    if (!window.FMMotor && RAIZ_WEB) {
+      estado.textContent = "Preparando…";
+      cargarTodo(true).then(function() {
+        estado.textContent = "";
+        agregar(files, deUsuario);
+      }, function() {
+        estado.textContent = "No se pudo terminar de cargar la página. Revisá la conexión y probá de nuevo.";
+      });
+      return;
+    }
+    avisoRechazo = "";
+    var h = deUsuario && ruta.tipo === "herramienta" && C.herramientas[ruta.slug];
+    if (h) {
+      var fuera = files.filter(function(f) {
+        return !loUsa(h, f);
+      });
+      if (fuera.length) {
+        files = files.filter(function(f) {
+          return fuera.indexOf(f) < 0;
+        });
+        var nombres = fuera.map(function(f) {
+          return f.name;
+        }), u = nombres.pop();
+        avisoRechazo = (nombres.length ? nombres.join(", ") + " y " : "") + u + ": esta herramienta acepta " + listaTipos(h.acepta) + ".";
+      }
+    }
+    if (herrActual && herrActual.conPrevia && files.length) {
+      esperas = [];
+      juntar = juntar || [];
+      files.forEach(agregarArchivo);
+      try {
+        avisarArchivos();
+      } finally {
+        var ps = esperas;
+        esperas = null;
+      }
+      var tope = new Promise(function(r) {
+        setTimeout(r, 2e3);
+      });
+      Promise.race([ Promise.all(ps.map(function(q) {
+        return Promise.resolve(q).catch(function() {});
+      })), tope ]).then(function() {
+        var cola = juntar || [];
+        juntar = null;
+        sinAvisar = true;
+        try {
+          pintar();
+        } finally {
+          sinAvisar = false;
+        }
+        lista.scrollTop = lista.scrollHeight;
+        cola.forEach(function(f) {
+          f();
+        });
+        abrirImagenes();
+        convertirOffice();
+      });
+      return;
+    }
+    files.forEach(agregarArchivo);
+    pintar();
+    lista.scrollTop = lista.scrollHeight;
+    abrirImagenes();
+    convertirOffice();
+  }
+  var esperas = null, juntar = null;
+  function esperarPrevia(p) {
+    if (esperas) esperas.push(p);
+  }
+  function junto(fn) {
+    if (juntar) juntar.push(fn); else fn();
+  }
+  var abriendo = false;
+  function abrirImagenes() {
+    if (abriendo || !window.FMMotor) return;
+    var pend = archivos.filter(function(a) {
+      return a.raro && !a.fallo;
+    });
+    if (!pend.length) return;
+    abriendo = true;
+    var capa = capaEspera(), cancelo = false, cadena = Promise.resolve(), errores = [];
+    capa.alCancelar(function() {
+      cancelo = true;
+    });
+    pend.forEach(function(a, i) {
+      cadena = cadena.then(function() {
+        if (cancelo || archivos.indexOf(a) < 0) return;
+        capa.texto("Abriendo " + a.file.name + "…" + (pend.length > 1 ? " (" + (i + 1) + " de " + pend.length + ")" : ""));
+        return FMMotor.abrirImagenRara(a.file).then(function(fs) {
+          if (cancelo || archivos.indexOf(a) < 0) return;
+          var nuevos = fs.map(function(f, k) {
+            var pdf = f.type === "application/pdf";
+            return {
+              id: k ? siguienteId++ : a.id,
+              file: f,
+              tipo: pdf ? "pdf" : "img",
+              original: k ? null : a.file,
+              url: pdf ? null : URL.createObjectURL(f),
+              ppp: f.fmPpp
+            };
+          });
+          if (fs.length === 1) nuevos[0].original = a.file;
+          archivos.splice.apply(archivos, [ archivos.indexOf(a), 1 ].concat(nuevos));
+        }, function(e) {
+          a.fallo = true;
+          errores.push(e);
+        });
+      });
+    });
+    cadena.then(function() {
+      capa.cerrar();
+      abriendo = false;
+      archivos = archivos.filter(function(a) {
+        return !(a.raro && (a.fallo || cancelo) && !a.url);
+      });
+      if (cancelo) aviso("Cancelado. Las imágenes que faltaba abrir se quitaron de la lista."); else if (errores.length) aviso(errores.map(function(e) {
+        return (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.imagen)(e);
+      }).join(" "));
+      pintar();
+    });
+  }
+  var convirtiendo = false;
+  function convertirOffice() {
+    if (convirtiendo || !window.FMMotor || !FMMotor.officeDisponible()) return;
+    var pend = archivos.filter(function(a) {
+      return a.tipo === "office" && !a.fallo;
+    });
+    if (!pend.length) return;
+    convirtiendo = true;
+    var capa = capaEspera(), ctrl = window.AbortController ? new AbortController : null, cancelo = false, cadena = Promise.resolve(), letrasAviso = [];
+    capa.alCancelar(function() {
+      cancelo = true;
+      if (ctrl) ctrl.abort();
+    });
+    cadena = FMMotor.officePrepararLetras(pend.map(function(a) {
+      return a.file;
+    }));
+    pend.forEach(function(a, i) {
+      cadena = cadena.then(function() {
+        if (cancelo || archivos.indexOf(a) < 0) return;
+        var texto = "Convirtiendo " + a.file.name + " a PDF…" + (pend.length > 1 ? " (" + (i + 1) + " de " + pend.length + ")" : "");
+        capa.texto(texto);
+        var filtro = herrActual && herrActual.filtroOffice ? herrActual.filtroOffice() : "", h0 = herrActual;
+        var avance = function(h, t, que) {
+          capa.texto(h < 0 ? texto : h >= t ? "Preparando el conversor de documentos…" : (que === "letras" ? "Descargando las letras de otros alfabetos: " : "Descargando el conversor de documentos: ") + Math.floor(h / t * 100) + " %.");
+        };
+        var entrada;
+        return (h0 && h0.entradaOffice ? h0.entradaOffice(a, avance, ctrl && ctrl.signal) : Promise.resolve(a.file)).then(function(f) {
+          entrada = f;
+          return FMMotor.officeAPdf(f, avance, ctrl && ctrl.signal, filtro);
+        }).then(function(pdf) {
+          if (!a.original) a.original = a.file;
+          a.file = pdf;
+          a.tipo = "pdf";
+          a.filtro = claveOffice(h0, a, filtro);
+          a.lienzo = null;
+          a.dibujando = false;
+          return FMMotor.letrasReemplazadas(entrada, pdf).then(function(ls) {
+            if (ls.length) letrasAviso.push(a.original.name + ": se reemplazaron letras que no están disponibles por otras parecidas: " + ls.map(function(x) {
+              return x[0] + " por " + (x[1] || "otra");
+            }).join(", ") + ".");
+          });
+        }, function(e) {
+          a.fallo = true;
+          if (!cancelo) aviso(e.codigo === "office-error" ? a.file.name + " no se pudo convertir a PDF." : e.codigo === "office-descarga" ? "No se pudo descargar el conversor de documentos." : "");
+        });
+      });
+    });
+    cadena.then(function() {
+      capa.cerrar();
+      convirtiendo = false;
+      if (cancelo) aviso("Cancelado. Los documentos de Word, Excel o PowerPoint quedaron sin convertir.");
+      pintar();
+      if (!cancelo && letrasAviso.length) aviso(letrasAviso.join(" "));
+    });
+  }
+  function claveOffice(h, a, filtro) {
+    return h && h.claveOffice ? h.claveOffice(a, filtro || "") : filtro || "";
+  }
+  function reconvertirOffice(filtro) {
+    var h0 = herrActual;
+    var pend = archivos.filter(function(a) {
+      return a.original && (a.filtro || "") !== claveOffice(h0, a, filtro);
+    });
+    if (!pend.length || convirtiendo) return Promise.resolve();
+    convirtiendo = true;
+    var capa = capaEspera(), cadena = Promise.resolve();
+    capa.alCancelar(function() {});
+    pend.forEach(function(a) {
+      cadena = cadena.then(function() {
+        capa.texto("Convirtiendo " + a.original.name + " a PDF…");
+        return (h0 && h0.entradaOffice ? h0.entradaOffice(a) : Promise.resolve(a.original)).then(function(f) {
+          return FMMotor.officeAPdf(f, null, null, filtro);
+        }).then(function(pdf) {
+          a.file = pdf;
+          a.filtro = claveOffice(h0, a, filtro);
+          a.lienzo = null;
+          a.dibujando = false;
+        }, function() {});
+      });
+    });
+    return cadena.then(function() {
+      capa.cerrar();
+      convirtiendo = false;
+      pintar();
+    });
+  }
+  function capaEspera() {
+    var capa = document.createElement("div");
+    capa.className = "procesando";
+    capa.setAttribute("role", "alertdialog");
+    capa.setAttribute("aria-live", "polite");
+    capa.innerHTML = '<div class="proc-caja"><span class="spinner" aria-hidden="true"></span><p class="proc-texto"></p><button type="button" class="boton-borde">Cancelar</button></div>';
+    document.body.appendChild(capa);
+    requestAnimationFrame(function() {
+      capa.classList.add("visible");
+    });
+    return {
+      texto: function(t) {
+        $(".proc-texto", capa).textContent = t;
+      },
+      alCancelar: function(f) {
+        $("button", capa).addEventListener("click", f);
+      },
+      cerrar: function() {
+        capa.classList.remove("visible");
+        setTimeout(function() {
+          capa.remove();
+        }, QUIETO ? 0 : DUR);
+      }
+    };
+  }
+  function quitar(id) {
+    avisoRechazo = "";
+    if (pidiendo === id) {
+      pidiendo = null;
+      aviso("");
+    }
+    archivos = archivos.filter(function(a) {
+      if (a.id === id && a.url) URL.revokeObjectURL(a.url);
+      return a.id !== id;
+    });
+    pintar();
+  }
+  var MANIJA = '<svg viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.5"/><circle cx="10" cy="4" r="1.5"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="9" r="1.5"/><circle cx="4" cy="14" r="1.5"/><circle cx="10" cy="14" r="1.5"/></svg>';
+  function mini(a) {
+    var m;
+    if (a.url && window.FMMotor && FMMotor.bitmap) {
+      m = document.createElement("span");
+      FMMotor.bitmap(a.file, 96).then(function(b) {
+        var c = document.createElement("canvas"), e = a.ppp ? 72 / a.ppp : .75;
+        c.width = b.width;
+        c.height = b.height;
+        c.getContext("2d").drawImage(b, 0, 0);
+        c.dataset.anchoPt = b.ancho * e;
+        c.dataset.altoPt = b.alto * e;
+        var el = $('li[data-id="' + a.id + '"] .mini', lista);
+        if (el) {
+          el.textContent = "";
+          el.appendChild(c);
+          decorarMini(el, a);
+        }
+      }, function() {});
+    } else if (a.url) {
+      m = document.createElement("span");
+      var im = document.createElement("img");
+      im.alt = "";
+      m.appendChild(im);
+      im.onload = function() {
+        var e = a.ppp ? 72 / a.ppp : .75;
+        im.dataset.anchoPt = im.naturalWidth * e;
+        im.dataset.altoPt = im.naturalHeight * e;
+        var el = $('li[data-id="' + a.id + '"] .mini', lista);
+        if (el) decorarMini(el, a);
+      };
+      im.src = a.url;
+    } else if (a.tipo === "pdf" && window.FMMotor) {
+      m = document.createElement("span");
+      m.className = "mini mini-pdf";
+      m.textContent = "PDF";
+      if (a.lienzo) {
+        m.textContent = "";
+        m.appendChild(a.lienzo);
+        setTimeout(function() {
+          decorarMini(m, a);
+        }, 0);
+      } else if (!a.dibujando) {
+        a.dibujando = true;
+        FMMotor.dibujar(a, 0, 48, 0).then(function(c) {
+          a.lienzo = c;
+          var el = $('li[data-id="' + a.id + '"] .mini', lista);
+          if (el) {
+            el.textContent = "";
+            el.appendChild(c);
+            decorarMini(el, a);
+          }
+        }).catch(function() {});
+      }
+      return m;
+    } else {
+      m = document.createElement("span");
+      m.textContent = (a.file.name.split(".").pop() || "").slice(0, 4).toUpperCase();
+    }
+    m.className = "mini";
+    return m;
+  }
+  function decorarMini(el, a) {
+    var c = $("canvas", el) || $("img", el);
+    if (c && c.tagName === "IMG" && !c.dataset.anchoPt) c = null;
+    $$(".deco", el).forEach(function(d) {
+      d.remove();
+    });
+    if (c) c.style.transform = "";
+    if (!herrActual || !c) return;
+    var arch = archivos.indexOf(a);
+    if (arch < 0) return;
+    if (herrActual.giroMini) {
+      var gm = herrActual.giroMini(arch);
+      c.style.transform = gm ? "rotate(" + -gm + "deg) scale(1.1)" : "";
+    }
+    if (!herrActual.decorar) return;
+    var d = herrActual.decorar(arch, 0);
+    if (d) el.appendChild(FMDeco(d, c));
+  }
+  window.FMDecorarLista = function() {
+    $$("#lista li").forEach(function(li) {
+      var a = archivos.filter(function(x) {
+        return x.id === +li.dataset.id;
+      })[0];
+      if (a) decorarMini($(".mini", li), a);
+    });
+  };
+  function revisarFirmas() {
+    if (!window.FMMotor || !FMMotor.firmaDigital) return;
+    archivos.forEach(function(a) {
+      if (a.tipo !== "pdf" || a.firmada !== undefined || a.original && OFFICE.test(a.original.name)) return;
+      a.firmada = null;
+      FMMotor.firmaDigital(a.file).then(function(si) {
+        a.firmada = si;
+        if (si && archivos.indexOf(a) >= 0) pintar();
+      }, function() {
+        a.firmada = false;
+      });
+    });
+  }
+  var NO_TOCAN_EL_PDF = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "preparar-para-la-ia", "extraer-imagenes", "comparar-pdf" ];
+  function avisoFirma() {
+    var el = $("#aviso-firma");
+    if (!el) return;
+    var fs = ruta.tipo === "herramienta" && NO_TOCAN_EL_PDF.indexOf(ruta.slug) < 0 ? archivos.filter(function(a) {
+      return a.firmada;
+    }) : [];
+    var t = "";
+    if (fs.length) {
+      var ns = fs.map(function(a) {
+        return a.file.name;
+      }), u = ns.pop();
+      t = (ns.length ? ns.join(", ") + " y " + u + " tienen" : u + " tiene") + " firma digital: el PDF que se descarga no " + (ns.length ? "las" : "la") + " conserva.";
+    }
+    if (FM_ES(el) === t) return;
+    el.textContent = t;
+    if (t && el.hidden) {
+      el.hidden = false;
+      expandir(el);
+    } else if (!t && !el.hidden) el.hidden = true;
+  }
+  var sinAvisar = false;
+  function pintar() {
+    var previo = lista.scrollTop;
+    rotuloTrabajo();
+    revisarFirmas();
+    lista.innerHTML = "";
+    archivos.forEach(function(a, i) {
+      var li = document.createElement("li");
+      li.draggable = true;
+      li.dataset.id = a.id;
+      li.innerHTML = '<span class="manija" title="Arrastrar para cambiar el orden">' + MANIJA + '<span class="num">' + (i + 1) + "</span></span>";
+      li.appendChild(mini(a));
+      var nom = document.createElement("span");
+      nom.className = "nombre";
+      nom.textContent = (a.original || a.file).name;
+      if (a.firmada) {
+        var caja = document.createElement("span");
+        caja.className = "nombre-caja";
+        caja.appendChild(nom);
+        var ef = document.createElement("span");
+        ef.className = "etq-firma";
+        ef.textContent = "Firma digital";
+        caja.appendChild(ef);
+        li.appendChild(caja);
+      } else li.appendChild(nom);
+      var pe = document.createElement("span");
+      pe.className = "peso";
+      pe.textContent = peso((a.original || a.file).size);
+      li.appendChild(pe);
+      var q = document.createElement("button");
+      q.type = "button";
+      q.className = "quitar";
+      q.textContent = "Quitar";
+      q.setAttribute("aria-label", "Quitar " + (a.original || a.file).name);
+      q.addEventListener("click", function() {
+        quitar(a.id);
+      });
+      li.appendChild(q);
+      lista.appendChild(li);
+    });
+    if (herrActual && herrActual.marcarLista) herrActual.marcarLista(lista);
+    zona.classList.toggle("con-archivos", archivos.length > 0);
+    var qt = $("#quitar-todos"), uno = archivos.length < 2;
+    qt.classList.toggle("oculto", uno);
+    qt.tabIndex = uno ? -1 : 0;
+    if (uno) qt.setAttribute("aria-hidden", "true"); else qt.removeAttribute("aria-hidden");
+    var hc = ruta && ruta.tipo === "herramienta" && C.herramientas[ruta.slug], lleno = !!(hc && hc.cantidad && archivos.length >= hc.cantidad);
+    zona.classList.toggle("lleno", lleno);
+    zona.classList.toggle("sin-agregar", lleno && archivos.length < 2);
+    marcarElegido();
+    lista.classList.toggle("desborda", lista.scrollHeight > lista.clientHeight);
+    lista.scrollTop = previo;
+    actualizarEstado();
+    marcarGrilla();
+    ubicarAnuncio();
+    if (!sinAvisar) avisarArchivos();
+  }
+  var elegidoId = null;
+  function conGrilla() {
+    var g = $("#trabajo .pag-grilla");
+    return ruta.tipo === "herramienta" && !!g && g.getClientRects().length > 0 && archivos.length > 1;
+  }
+  var comparando = null;
+  function marcarElegido() {
+    var marcar = conGrilla() || !!comparando && archivos.length > 1;
+    if (comparando) elegidoId = comparando.id;
+    if (!archivos.some(function(a) {
+      return a.id === elegidoId;
+    })) elegidoId = null;
+    $$("li", lista).forEach(function(li) {
+      var si = marcar && +li.dataset.id === elegidoId;
+      li.classList.toggle("elegido", si);
+      li.classList.toggle("elegible", marcar);
+      if (marcar) {
+        li.tabIndex = 0;
+        if (si) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current");
+      } else {
+        li.removeAttribute("tabindex");
+        li.removeAttribute("aria-current");
+      }
+    });
+  }
+  function irAArchivo(id) {
+    if (comparando && archivos.length > 1) {
+      comparando.ir(id);
+      return;
+    }
+    if (!conGrilla()) return;
+    elegidoId = id;
+    marcarElegido();
+    var p = $('#trabajo .pag[data-aid="' + id + '"]');
+    if (p) p.scrollIntoView({
+      behavior: QUIETO ? "auto" : "smooth",
+      block: "center",
+      inline: "nearest"
+    });
+  }
+  lista.addEventListener("click", function(e) {
+    if (e.target.closest(".quitar, .manija, .etq-firma")) return;
+    var li = e.target.closest("li");
+    if (li && li.classList.contains("elegible")) irAArchivo(+li.dataset.id);
+  });
+  lista.addEventListener("keydown", function(e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var li = e.target.closest("li");
+    if (li && e.target === li && li.classList.contains("elegible")) {
+      e.preventDefault();
+      irAArchivo(+li.dataset.id);
+    }
+  });
+  var arrastrandoId = null;
+  lista.addEventListener("dragstart", function(e) {
+    var li = e.target.closest("li");
+    if (!li) return;
+    arrastrandoId = +li.dataset.id;
+    li.classList.add("arrastrado");
+    e.dataTransfer.effectAllowed = "move";
+    try {
+      e.dataTransfer.setData("text/plain", "foliomakk-orden");
+    } catch (x) {}
+  });
+  lista.addEventListener("dragover", function(e) {
+    if (arrastrandoId === null) return;
+    e.preventDefault();
+    var li = e.target.closest("li");
+    $$("li", lista).forEach(function(x) {
+      x.classList.toggle("destino", x === li);
+    });
+  });
+  lista.addEventListener("drop", function(e) {
+    if (arrastrandoId === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var li = e.target.closest("li");
+    if (li) {
+      var desde = archivos.findIndex(function(a) {
+        return a.id === arrastrandoId;
+      });
+      var hacia = archivos.findIndex(function(a) {
+        return a.id === +li.dataset.id;
+      });
+      archivos.splice(hacia, 0, archivos.splice(desde, 1)[0]);
+    }
+    arrastrandoId = null;
+    pintar();
+  });
+  lista.addEventListener("dragend", function() {
+    arrastrandoId = null;
+    pintar();
+  });
+  function esArchivos(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0;
+  }
+  [ "dragenter", "dragover" ].forEach(function(ev) {
+    document.addEventListener(ev, function(e) {
+      if (!esArchivos(e)) return;
+      e.preventDefault();
+      zona.classList.add("arrastrando");
+    });
+  });
+  document.addEventListener("dragleave", function(e) {
+    if (!e.relatedTarget) zona.classList.remove("arrastrando");
+  });
+  document.addEventListener("drop", function(e) {
+    if (!esArchivos(e)) return;
+    e.preventDefault();
+    zona.classList.remove("arrastrando");
+    var items = e.dataTransfer.items, entradas = [];
+    if (items && items.length && items[0].webkitGetAsEntry) for (var i = 0; i < items.length; i++) {
+      var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry();
+      if (en) entradas.push(en);
+    }
+    if (!entradas.some(function(x) {
+      return x.isDirectory;
+    })) {
+      agregar(e.dataTransfer.files, true);
+      return;
+    }
+    Promise.all(entradas.map(leerEntrada)).then(function(l) {
+      agregar([].concat.apply([], l), true);
+    });
+  });
+  var porNombre = new Intl.Collator("es", {
+    numeric: true,
+    sensitivity: "base"
+  });
+  function leerEntrada(en) {
+    if (en.isFile) return new Promise(function(ok) {
+      en.file(function(f) {
+        ok([ f ]);
+      }, function() {
+        ok([]);
+      });
+    });
+    if (!en.isDirectory) return Promise.resolve([]);
+    var lector = en.createReader(), todas = [];
+    return new Promise(function(ok) {
+      (function leer() {
+        lector.readEntries(function(t) {
+          if (!t.length) {
+            todas.sort(function(a, b) {
+              return porNombre.compare(a.name, b.name);
+            });
+            Promise.all(todas.map(leerEntrada)).then(function(l) {
+              ok([].concat.apply([], l));
+            });
+          } else {
+            todas = todas.concat(Array.prototype.slice.call(t));
+            leer();
+          }
+        }, function() {
+          ok([]);
+        });
+      })();
+    });
+  }
+  $$("[data-elegir]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      selector.click();
+    });
+  });
+  selector.addEventListener("change", function() {
+    agregar(selector.files, true);
+    selector.value = "";
+  });
+  $("#quitar-todos").addEventListener("click", function() {
+    archivos.forEach(function(a) {
+      if (a.url) URL.revokeObjectURL(a.url);
+    });
+    if (pidiendo !== null) {
+      pidiendo = null;
+      aviso("");
+    }
+    archivos = [];
+    avisoRechazo = "";
+    pintar();
+  });
+  function motivo(slug) {
+    var h = C.herramientas[slug];
+    if (!h || !archivos.length) return "";
+    var cant = h.cantidad || 0;
+    if (cant && archivos.length !== cant) return h.nombre + (cant === 1 ? " trabaja con un archivo." : " trabaja con " + cant + " archivos.") + " Soltaste " + archivos.length + ".";
+    var fuera = archivos.filter(function(a) {
+      return !(a.raro && !a.fallo) && h.acepta.indexOf(AISLADA && a.original && OFFICE.test(a.original.name) ? "office" : a.tipo) < 0;
+    });
+    if (!fuera.length) return "";
+    return h.nombre + " recibe solo " + listaTipos(h.acepta) + ": " + fuera.map(function(a) {
+      return a.file.name;
+    }).join(", ") + (fuera.length > 1 ? " no entran." : " no entra.") + (fuera.some(function(a) {
+      return a.tipo === "office";
+    }) ? " Los documentos de Word, Excel, PowerPoint y similares se pasan a PDF en sus propias páginas." : "");
+  }
+  function marcarGrilla() {
+    var hay = archivos.length > 0;
+    nota.hidden = !hay;
+    $$(".motivo", $("#grilla")).forEach(function(m) {
+      m.remove();
+    });
+    $$("#grilla .herr").forEach(function(a) {
+      var m = hay ? motivo(a.dataset.slug) : "";
+      a.classList.toggle("marcada", hay && !m);
+      a.classList.toggle("gris", hay && !!m);
+      a.dataset.motivo = m;
+      if (m) a.setAttribute("aria-disabled", "true"); else a.removeAttribute("aria-disabled");
+    });
+    marcarActual();
+    pintarSugeridas();
+  }
+  function marcarActual() {
+    $$("#grilla .herr").forEach(function(a) {
+      var es = ruta.tipo === "herramienta" && a.dataset.slug === ruta.slug;
+      a.classList.toggle("actual", es);
+      if (es) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  var sugeridas = $("#sugeridas");
+  function pintarSugeridas() {
+    var ver = ruta.tipo === "portada" && archivos.length > 0;
+    var html = ver ? $$("#grilla .herr.marcada").concat($$("#grilla .herr.gris")).map(function(a) {
+      return a.outerHTML;
+    }).join("") : "";
+    if (!ver) {
+      if (!sugeridas.hidden) contraer(sugeridas, function() {
+        sugeridas.hidden = true;
+        sugeridas.innerHTML = "";
+        sugeridas.style.overflow = "";
+      });
+      return;
+    }
+    if (sugeridas.innerHTML === html) return;
+    var nuevo = sugeridas.hidden;
+    if (nuevo) {
+      sugeridas.innerHTML = html;
+      sugeridas.hidden = false;
+      expandir(sugeridas);
+    } else cambiarAlto(sugeridas, function() {
+      sugeridas.innerHTML = html;
+    });
+  }
+  sugeridas.addEventListener("click", function(e) {
+    var a = e.target.closest(".herr");
+    if (!a || !a.dataset.motivo) return;
+    e.preventDefault();
+    var previo = a.nextElementSibling;
+    if (previo && previo.classList.contains("motivo")) {
+      quitarSuave(previo);
+      return;
+    }
+    $$(".motivo", sugeridas).forEach(function(m) {
+      quitarSuave(m);
+    });
+    var p = document.createElement("p");
+    p.className = "motivo";
+    p.setAttribute("role", "status");
+    p.textContent = a.dataset.motivo;
+    a.insertAdjacentElement("afterend", p);
+  });
+  var botonHerr = $("#boton-herr"), panel = $("#panel-herr");
+  function abrirPanel() {
+    if (!panel.hidden) return;
+    panel.hidden = false;
+    botonHerr.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.add("panel-herr-abierto");
+    expandir(panel);
+  }
+  function cerrarPanel() {
+    if (panel.hidden || panel.dataset.cerrando) return;
+    botonHerr.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("panel-herr-abierto");
+    panel.dataset.cerrando = "1";
+    contraer(panel, function() {
+      panel.hidden = true;
+      panel.style.overflow = "";
+      delete panel.dataset.cerrando;
+      $$(".motivo", panel).forEach(function(m) {
+        m.remove();
+      });
+      cerrarPase();
+    });
+  }
+  window.FMPanel = {
+    abrir: abrirPanel,
+    cerrar: cerrarPanel
+  };
+  (function() {
+    var cab = $(".cabecera");
+    if (!cab) return;
+    var ult = window.scrollY, espera = 0, foco = false;
+    var medir = function() {
+      raiz.style.setProperty("--cab-h", cab.offsetHeight + "px");
+    };
+    var empujada = function() {
+      return $$('.h-opciones, [data-anuncio="columna"] .anuncio-columna, .mk-hoja, .texto-lado').some(function(el) {
+        if (!el.offsetParent) return false;
+        var r = el.getBoundingClientRect(), pa = el.parentElement, techo = pa.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(pa).paddingBottom) || 0) - (parseFloat(getComputedStyle(pa).borderBottomWidth) || 0) - el.offsetHeight;
+        return r.bottom > 0 && techo < cab.offsetHeight + 23.5;
+      });
+    };
+    var ver = function() {
+      espera = 0;
+      var y = window.scrollY, h = cab.offsetHeight, quieta = raiz.classList.contains("panel-herr-abierto") || foco;
+      raiz.classList.toggle("cab-pegada", y > 0);
+      if (quieta || y <= h) raiz.classList.remove("cab-oculta"); else if (y > ult + 4) raiz.classList.add("cab-oculta"); else if (y < ult - 4 && !empujada()) raiz.classList.remove("cab-oculta");
+      if (Math.abs(y - ult) > 4 || y <= h) ult = y;
+    };
+    window.addEventListener("scroll", function() {
+      if (!espera) espera = requestAnimationFrame(ver);
+    }, {
+      passive: true
+    });
+    window.addEventListener("resize", medir);
+    cab.addEventListener("focusin", function() {
+      foco = true;
+      raiz.classList.remove("cab-oculta");
+    });
+    cab.addEventListener("focusout", function() {
+      foco = false;
+    });
+    medir();
+    ver();
+  })();
+  (function() {
+    var medir = function() {
+      $$(".cabecera .nav > a, .cabecera .nav-herr, .cabecera .nav-grupo > a, .cabecera .par-centro > a").forEach(function(el) {
+        el.style.minWidth = "";
+        var antes = el.style.fontWeight;
+        el.style.fontWeight = "500";
+        var w = el.getBoundingClientRect().width;
+        el.style.fontWeight = antes;
+        if (w) el.style.minWidth = Math.ceil(w) + "px";
+      });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir); else medir();
+  })();
+  botonHerr.addEventListener("click", function() {
+    if (panel.hidden) abrirPanel(); else cerrarPanel();
+  });
+  if (!window.FOLIOMAKK_ESCRITORIO && panel && $("#grilla", panel)) (function() {
+    var env = $(".envoltura", panel), grilla = $("#grilla", panel);
+    var sin = function(t) {
+      return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    };
+    env.insertAdjacentHTML("afterbegin", '<label class="buscar-herr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>' + '<input type="search" placeholder="Herramientas" aria-label="Buscar una herramienta" autocomplete="off"><kbd data-no-traducir>Ctrl K</kbd></label><p class="buscar-nada" role="status" hidden></p>');
+    var inp = $(".buscar-herr input", env), nada = $(".buscar-nada", env);
+    function filtrar() {
+      var q = sin(inp.value.trim()), hay = 0;
+      $$(".herr", grilla).forEach(function(a) {
+        var h = C.herramientas && C.herramientas[a.dataset.slug];
+        var si = !q || sin(a.textContent + " " + (h ? h.nombre : "")).indexOf(q) >= 0;
+        a.classList.toggle("oculta-busq", !si);
+        if (si) hay++;
+      });
+      $$(".grupo", grilla).forEach(function(g) {
+        g.classList.toggle("oculta-busq", !!q && !$(".herr:not(.oculta-busq)", g));
+      });
+      nada.hidden = !q || hay > 0;
+      if (q && !hay) {
+        var m = "No hay herramientas con «{0}».";
+        nada.textContent = (window.TR ? TR(m) : m).split("{0}").join(inp.value.trim());
+      }
+    }
+    inp.addEventListener("input", filtrar);
+    inp.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        if (inp.value) {
+          inp.value = "";
+          filtrar();
+          e.stopPropagation();
+        }
+      } else if (e.key === "Enter") {
+        var a = $(".herr:not(.oculta-busq):not(.fuera-pase)", grilla);
+        if (a) {
+          e.preventDefault();
+          a.click();
+        }
+      }
+    });
+    botonHerr.addEventListener("click", function() {
+      if (!panel.hidden) setTimeout(function() {
+        inp.focus({
+          preventScroll: true
+        });
+      }, 60);
+    });
+    new MutationObserver(function() {
+      if (panel.hidden && inp.value) {
+        inp.value = "";
+        filtrar();
+      }
+    }).observe(panel, {
+      attributes: true,
+      attributeFilter: [ "hidden" ]
+    });
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        abrirPanel();
+        setTimeout(function() {
+          inp.focus({
+            preventScroll: true
+          });
+          inp.select();
+        }, 60);
+      }
+    });
+  })();
+  panel.addEventListener("click", function(e) {
+    var a = e.target.closest(".herr");
+    if (a && !a.dataset.motivo) cerrarPanel();
+  });
+  document.addEventListener("click", function(e) {
+    if (e.target.closest && e.target.closest("[data-abrir-herr]")) {
+      e.preventDefault();
+      e.stopPropagation();
+      abrirPanel();
+      window.scrollTo({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
+      return;
+    }
+    if (!panel.hidden && !panel.contains(e.target) && !botonHerr.contains(e.target)) cerrarPanel();
+  }, true);
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && !panel.hidden) {
+      cerrarPanel();
+      botonHerr.focus();
+    }
+  });
+  $$("#grilla .herr").forEach(function(a) {
+    a.addEventListener("click", function(e) {
+      if (pase) {
+        e.preventDefault();
+        var f = pase;
+        cerrarPanel();
+        pasar(a.dataset.slug, f);
+        return;
+      }
+      if (!a.dataset.motivo && a.classList.contains("actual")) {
+        e.preventDefault();
+        cerrarPanel();
+        return;
+      }
+      if (!a.dataset.motivo) return;
+      e.preventDefault();
+      var previo = a.nextElementSibling;
+      if (previo && previo.classList.contains("motivo")) {
+        quitarSuave(previo);
+        return;
+      }
+      var p = document.createElement("p");
+      p.className = "motivo";
+      p.setAttribute("role", "status");
+      p.textContent = a.dataset.motivo;
+      a.insertAdjacentElement("afterend", p);
+    });
+  });
+  function actualizarEstado() {
+    var n = archivos.length;
+    if (ruta.tipo === "herramienta") {
+      var m = motivo(ruta.slug) || avisoRechazo;
+      estado.innerHTML = m ? esc(m) : "";
+      estado.classList.toggle("estado-aviso", !!m);
+      avisoPeso();
+      avisoFirma();
+      return;
+    }
+    estado.classList.remove("estado-aviso");
+    estado.innerHTML = n === 0 ? "" : n === 1 ? "<b>1 archivo listo.</b> Elegí abajo la herramienta con la que querés procesarlo." : "<b>" + n + " archivos listos.</b> Elegí abajo la herramienta con la que querés procesarlos.";
+  }
+  var AISLADA = raiz.hasAttribute("data-aislada");
+  var ESCRITORIO = !!window.FOLIOMAKK_ESCRITORIO;
+  var VISTA = ESCRITORIO || !!window.FOLIOMAKK_FUENTES || !/^https?:$/.test(location.protocol);
+  var OFFICE_SLUGS = [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf" ];
+  var ALIAS = {
+    "ppt-a-pdf": "powerpoint-a-pdf"
+  };
+  var DESTINOS_OFFICE = [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "poner-contrasena", "tachar-datos", "comparar-pdf", "comprimir-a-pdf", "listo-para-el-tramite", "preparar-para-la-ia", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto" ];
+  var FM_URL = window.FM_URL || function(r) {
+    return r;
+  }, FM_RUTA = window.FM_RUTA || function() {
+    return location.pathname;
+  };
+  var FM_ES = window.FM_ES || function(el) {
+    return el ? el.textContent : "";
+  };
+  function direccion(slug) {
+    return VISTA ? "#/" + slug : FM_URL("/" + (slug ? slug + "/" : ""));
+  }
+  function slugDe(href) {
+    return href.replace(/^#\/?/, "").replace(/^\//, "").replace(/\/$/, "");
+  }
+  if (VISTA) $$('a[href^="/"]').forEach(function(a) {
+    var h = a.getAttribute("href");
+    if (!/^\/\//.test(h)) a.setAttribute("href", direccion(slugDe(h)));
+  });
+  var CLAVE_PASE = "foliomakk-entrega", saliendoConArchivos = false;
+  if (!VISTA && "serviceWorker" in navigator) {
+    try {
+      navigator.serviceWorker.register("/sw.js").catch(function() {});
+    } catch (e) {}
+    var conexion = navigator.connection;
+    if (!(conexion && conexion.saveData)) {
+      var pedirResto = function() {
+        navigator.serviceWorker.ready.then(function(reg) {
+          setTimeout(function() {
+            var pedir = function() {
+              if (reg.active) reg.active.postMessage({
+                tipo: "resto",
+                idioma: window.FM_LANG === "es" ? "es" : "en"
+              });
+            };
+            if (window.requestIdleCallback) requestIdleCallback(pedir, {
+              timeout: 1e4
+            }); else pedir();
+          }, 8e3);
+        });
+      };
+      if (document.readyState === "complete") pedirResto(); else window.addEventListener("load", pedirResto);
+    }
+  }
+  function trabajadorListo() {
+    if (VISTA || !("serviceWorker" in navigator)) return Promise.resolve(null);
+    if (navigator.serviceWorker.controller) return Promise.resolve(navigator.serviceWorker.controller);
+    return Promise.race([ navigator.serviceWorker.ready.then(function() {
+      return navigator.serviceWorker.controller;
+    }), new Promise(function(r) {
+      setTimeout(function() {
+        r(null);
+      }, 1500);
+    }) ]);
+  }
+  function hablar(sw, msj) {
+    return new Promise(function(ok) {
+      var c = new MessageChannel, t = setTimeout(function() {
+        ok(null);
+      }, 3e3);
+      c.port1.onmessage = function(ev) {
+        clearTimeout(t);
+        ok(ev.data);
+      };
+      try {
+        sw.postMessage(msj, [ c.port2 ]);
+      } catch (e) {
+        clearTimeout(t);
+        ok(null);
+      }
+    });
+  }
+  function paquete() {
+    return archivos.filter(function(a) {
+      return !a.fallo;
+    }).map(function(a) {
+      return {
+        file: a.file,
+        original: a.original || null,
+        tipo: a.tipo,
+        ppp: a.ppp || null,
+        filtro: a.filtro || null,
+        raro: !!a.raro,
+        clave: a.clave != null ? a.clave : null
+      };
+    });
+  }
+  function recibirPaquete(lista) {
+    lista.forEach(function(x) {
+      archivos.push({
+        id: siguienteId++,
+        file: x.file,
+        original: x.original || undefined,
+        tipo: x.tipo,
+        ppp: x.ppp || undefined,
+        filtro: x.filtro || undefined,
+        raro: x.raro,
+        clave: x.clave != null ? x.clave : undefined,
+        url: x.tipo === "img" ? URL.createObjectURL(x.file) : null
+      });
+    });
+    pintar();
+    abrirImagenes();
+    convertirOffice();
+  }
+  function irA(href) {
+    var extra = window.FMSecuencia && FMSecuencia.estado ? FMSecuencia.estado() : null;
+    if (!archivos.length && !extra) {
+      location.href = href;
+      return;
+    }
+    var clave = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    trabajadorListo().then(function(sw) {
+      return sw ? hablar(sw, {
+        tipo: "guardar",
+        clave: clave,
+        archivos: paquete(),
+        extra: extra
+      }) : null;
+    }).then(function(r) {
+      if (r && r.ok) {
+        try {
+          sessionStorage.setItem(CLAVE_PASE, clave);
+        } catch (e) {}
+      }
+      saliendoConArchivos = true;
+      setTimeout(function() {
+        saliendoConArchivos = false;
+        try {
+          if (sessionStorage.getItem(CLAVE_PASE) === clave) sessionStorage.removeItem(CLAVE_PASE);
+        } catch (e) {}
+        trabajadorListo().then(function(sw) {
+          if (sw) hablar(sw, {
+            tipo: "soltar",
+            clave: clave
+          });
+        });
+      }, 1500);
+      location.href = href;
+    });
+  }
+  function recibirEntrega() {
+    var clave = null;
+    try {
+      clave = sessionStorage.getItem(CLAVE_PASE);
+      sessionStorage.removeItem(CLAVE_PASE);
+    } catch (e) {}
+    if (!clave || VISTA || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    hablar(navigator.serviceWorker.controller, {
+      tipo: "pedir",
+      clave: clave
+    }).then(function(r) {
+      if (r && r.archivos && r.archivos.length) recibirPaquete(r.archivos);
+      if (r && r.extra && window.FMSecuencia && FMSecuencia.restaurar) FMSecuencia.restaurar(r.extra, ruta.tipo === "herramienta" ? ruta.slug : "");
+    });
+  }
+  window.addEventListener("pageshow", function(e) {
+    if (e.persisted) saliendoConArchivos = false;
+  });
+  window.addEventListener("beforeunload", function(e) {
+    var res = resultados || [];
+    if (VISTA || !archivos.length && !res.length) return;
+    if (saliendoConArchivos && !res.length) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+  function deHashViejo() {
+    if (VISTA) return;
+    var v = (location.hash || "").match(/^#\/([a-z0-9-]*)$/);
+    if (v) location.replace(direccion(ALIAS[v[1]] || v[1]));
+  }
+  deHashViejo();
+  window.addEventListener("hashchange", deHashViejo);
+  var ruta = {
+    tipo: "portada"
+  };
+  var vistas = {
+    portada: $("#vista-portada"),
+    herramienta: $("#vista-herramienta"),
+    texto: $("#vista-texto"),
+    secuencias: $("#vista-secuencias")
+  };
+  var cargasAnuncio = 1;
+  var textoZonaPortada = [ FM_ES($("#zona .zona-titulo")), FM_ES($("#zona .boton-elegir")) ];
+  var destino = null;
+  function leerRuta() {
+    var h = VISTA ? destino !== null ? destino : (location.hash || "").replace(/^#\/?/, "") : slugDe(FM_RUTA());
+    if (ALIAS[h]) h = ALIAS[h];
+    if (!h) return {
+      tipo: "portada"
+    };
+    if (h === "secuencias") return {
+      tipo: "secuencias",
+      slug: h
+    };
+    if (C.herramientas[h]) return {
+      tipo: "herramienta",
+      slug: h
+    };
+    if (C.paginas[h] || h === "preguntas-frecuentes" || h === "escribinos") return {
+      tipo: "texto",
+      slug: h
+    };
+    return {
+      tipo: "portada"
+    };
+  }
+  function marcarSecArmada() {
+    if ($("#lugar-zona-sec #zona") && $("#panel-sec .sec-herrs")) raiz.classList.add("sec-armada");
+  }
+  function mostrar() {
+    var anterior = ruta, pedida = leerRuta();
+    ruta = pedida;
+    if (ESCRITORIO) {
+      AISLADA = ruta.tipo === "herramienta" && OFFICE_SLUGS.indexOf(ruta.slug) >= 0;
+      if (AISLADA) raiz.setAttribute("data-aislada", ""); else raiz.removeAttribute("data-aislada");
+    }
+    Object.keys(vistas).forEach(function(k) {
+      vistas[k].hidden = k !== ruta.tipo;
+    });
+    if (ruta.tipo !== "herramienta" && herrActual) {
+      herrActual = null;
+      oyentesArchivos = [];
+      oyentesOpcion = [];
+      if (window.FMDecorarLista) FMDecorarLista();
+    }
+    if (ruta.tipo === "portada") {
+      $("#lugar-zona-portada").insertBefore(zona, sugeridas);
+      $("#lugar-zona-portada").insertBefore(estado, sugeridas);
+      $("#zona .zona-titulo").textContent = textoZonaPortada[0];
+      $("#zona .boton-elegir").textContent = textoZonaPortada[1];
+      document.title = "Foliomakk — Tus PDF, resueltos en tu propio equipo";
+    } else if (ruta.tipo === "secuencias") {
+      $("#lugar-zona-sec").appendChild(zona);
+      $("#lugar-zona-sec").appendChild(estado);
+      marcarSecArmada();
+      $("#zona .zona-titulo").textContent = textoZonaPortada[0];
+      $("#zona .boton-elegir").textContent = textoZonaPortada[1];
+      document.title = "Secuencias — Foliomakk";
+      var sf = $("#sec-faq");
+      if (sf && !sf.dataset.comunes) {
+        sf.dataset.comunes = "1";
+        sf.insertAdjacentHTML("beforeend", faqHtml([ "¿Mis archivos se suben a algún lado?", "¿Funciona con un PDF que tiene contraseña?", "¿Qué pasa si tiene firma digital?" ].map(comun).filter(Boolean)));
+      }
+    } else if (ruta.tipo === "herramienta") {
+      pintarHerramienta(C.herramientas[ruta.slug]);
+      if (window.FMSecuencia) FMSecuencia.alMostrar(ruta.slug);
+      document.title = C.herramientas[ruta.slug].titulo + " — Foliomakk";
+      if (anterior.tipo !== "herramienta" || anterior.slug !== ruta.slug) renovarAnuncio();
+    } else {
+      pintarTexto(ruta.slug);
+    }
+    cerrarPanel();
+    if (ESCRITORIO) document.dispatchEvent(new CustomEvent("foliomakk-ruta"));
+    $$(".nav-sec").forEach(function(a) {
+      if (ruta.tipo === "secuencias") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    $$(".cabecera .nav-actual").forEach(function(x) {
+      x.classList.remove("nav-actual");
+    });
+    (function() {
+      var el = null;
+      if (ruta.tipo === "secuencias") el = $(".cabecera .nav-sec"); else if (ruta.tipo === "herramienta") el = $("#boton-herr"); else if (ruta.tipo === "portada") el = $(".cabecera .nav-inicio"); else if (/^\/preguntas-frecuentes\//.test(FM_RUTA())) el = $(".cabecera .nav-faq"); else if (/^\/sin-anuncios\//.test(FM_RUTA())) el = $(".cabecera .nav-sa");
+      if (el) el.classList.add("nav-actual");
+    })();
+    actualizarEstado();
+    marcarGrilla();
+    ubicarAnuncio();
+    if (!primeraCarga) window.scrollTo(0, 0);
+  }
+  function ubicarAnuncio() {
+    var capa = $("#capa-anuncio");
+    if (!capa || ruta.tipo !== "portada") return;
+    var env = capa.parentNode, anc = $(".anuncio-columna", capa);
+    env.style.minHeight = "";
+    if (getComputedStyle(capa).display !== "none") {
+      var b0 = env.getBoundingClientRect(), t0 = $("#vista-portada .bajada").getBoundingClientRect();
+      env.style.minHeight = Math.ceil(t0.top - b0.top + (anc.offsetHeight || 600) + 24 - (parseFloat(getComputedStyle($(".pie")).marginTop) || 0)) + "px";
+    }
+    var base = capa.parentNode.getBoundingClientRect(), t = $("#vista-portada .bajada").getBoundingClientRect(), pie = $(".pie").getBoundingClientRect();
+    capa.style.top = Math.round(t.top - base.top) + "px";
+    capa.style.bottom = Math.round(base.bottom - pie.top + 24) + "px";
+    var anuncio = $(".anuncio-columna", capa), alto = anuncio.offsetHeight || 600;
+    var nace = Math.round(t.top + window.scrollY);
+    anuncio.style.top = Math.max(16, Math.min(nace, Math.round(window.innerHeight / 2 - alto / 2))) + "px";
+  }
+  window.addEventListener("resize", ubicarAnuncio);
+  window.addEventListener("load", ubicarAnuncio);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ubicarAnuncio);
+  function renovarAnuncio() {
+    if (!primeraCarga) cargasAnuncio++;
+    $$("[data-anuncio-carga]").forEach(function(e) {
+      e.textContent = "Carga " + cargasAnuncio;
+    });
+  }
+  var primeraCarga = true;
+  function ir(slug) {
+    if (ALIAS[slug]) slug = ALIAS[slug];
+    if (!VISTA) {
+      irA(direccion(slug));
+      return;
+    }
+    destino = slug;
+    try {
+      history.pushState({
+        r: slug
+      }, "", "#/" + slug);
+    } catch (e) {}
+    mostrar();
+  }
+  window.FOLIOMAKK_IR = ir;
+  window.FOLIOMAKK_RUTA = function() {
+    return ruta.slug || "";
+  };
+  if (VISTA) {
+    window.addEventListener("popstate", function() {
+      destino = null;
+      mostrar();
+    });
+    window.addEventListener("hashchange", function() {
+      destino = null;
+      mostrar();
+    });
+  }
+  document.addEventListener("click", function(e) {
+    var a = e.target.closest && e.target.closest('a[href^="/"], a[href^="#/"]');
+    if (!a || e.defaultPrevented || a.target || /^\/\//.test(a.getAttribute("href")) || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var href = a.getAttribute("href");
+    if (VISTA) {
+      e.preventDefault();
+      ir(slugDe(href));
+      return;
+    }
+    if (!archivos.length) return;
+    e.preventDefault();
+    irA(href);
+  });
+  function boton(h) {
+    var paso = (sec(h, "Cómo se hace") || {
+      l: []
+    }).l.join(" ");
+    var re = /[Tt]ocá "([^"]+)"/g, m;
+    while (m = re.exec(paso)) if (m[1] !== "Descargar" && m[1] !== "Guardar en la carpeta") return m[1];
+    return "Procesar";
+  }
+  function sec(h, t) {
+    return h.secciones.filter(function(s) {
+      return s.t === t;
+    })[0];
+  }
+  function lineaOpcion(l, i, todas) {
+    var m = l.match(/^([^:]{2,60}):\s*(.*)$/);
+    var gancho = window.FMHerramientas && FMHerramientas[ruta.slug] && FMHerramientas[ruta.slug].opcion;
+    var mg = l.match(/^([^:]{2,160}):\s*(.*)$/);
+    if (m && m[1] === "Nombre del archivo final") return {
+      html: '<label class="opc-nombre"><span class="opc-rotulo">Nombre del archivo final:</span><input type="text" id="nombre-final" spellcheck="false" autocomplete="off"></label>',
+      saltar: 0
+    };
+    if (mg && gancho) {
+      var propio = gancho(mg[1], mg[2], {
+        grupo: function(r, items, tal) {
+          return grupo(r, items, false, false, tal);
+        },
+        varias: function(r, items, todas) {
+          return grupo(r, items, true, !todas);
+        }
+      });
+      if (propio === "") return {
+        html: "",
+        saltar: 0
+      };
+      if (propio) return {
+        html: propio,
+        saltar: 0
+      };
+    }
+    if (m && !m[2] && todas[i + 1] && /^·/.test(todas[i + 1])) {
+      var crudos = [];
+      for (var j = i + 1; j < todas.length && /^·/.test(todas[j]); j++) crudos.push(todas[j].replace(/^·\s*/, ""));
+      var items = crudos.map(function(x) {
+        return x.replace(/[;.]$/, "");
+      });
+      if (crudos.every(function(it) {
+        return /^[^:]{2,60}: /.test(it);
+      })) return {
+        html: grupoVisible(m[1], crudos),
+        saltar: crudos.length
+      };
+      return {
+        html: grupo(m[1], items, false),
+        saltar: items.length
+      };
+    }
+    if (m && m[2].indexOf(" · ") > 0 && !/\([^)]*·/.test(m[2])) {
+      var resto = m[2].replace(/\.$/, ""), multi = /Elegí (los|las) que quieras/.test(resto), ninguna = /o ningun[ao]/.test(resto);
+      resto = resto.replace(/\.?\s*Elegí (los|las) que quieras[^.]*\.?$/, "");
+      return {
+        html: grupo(m[1], resto.split(" · "), multi, ninguna),
+        saltar: 0
+      };
+    }
+    if (m) return {
+      html: '<p class="opc-texto"><span class="opc-rotulo">' + esc(m[1]) + ":</span> " + esc(m[2]) + "</p>",
+      saltar: 0
+    };
+    return {
+      html: '<p class="opc-texto">' + esc(l) + "</p>",
+      saltar: 0
+    };
+  }
+  var nGrupo = 0;
+  var OPCION_INICIAL = {
+    "borrar-paginas": "Eliminar"
+  };
+  function grupoVisible(rotulo, items) {
+    nGrupo++;
+    var inicial = OPCION_INICIAL[ruta.slug], hay = items.some(function(it) {
+      return it.split(":")[0] === inicial;
+    });
+    return '<fieldset class="opc-visible"><legend>' + esc(rotulo.replace(/:$/, "")) + "</legend>" + items.map(function(it, k) {
+      var partes = it.split(/: (.+)/), marcado = hay ? partes[0] === inicial : k === 0;
+      var expl = (partes[1] || "").replace(/;$/, ".");
+      expl = expl.charAt(0).toUpperCase() + expl.slice(1);
+      return '<label><input type="radio" name="g' + nGrupo + '" value="' + k + '"' + (marcado ? " checked" : "") + "><span><b>" + esc(partes[0]) + "</b><small>" + esc(expl) + "</small></span></label>";
+    }).join("") + "</fieldset>";
+  }
+  function grupo(rotulo, items, multi, ninguna, tal) {
+    nGrupo++;
+    var id = "op" + nGrupo;
+    var pre = 0;
+    items = items.map(function(it, k) {
+      if (it.charAt(0) === "*") {
+        pre = k;
+        it = it.slice(1);
+      }
+      return it;
+    });
+    if (!tal) items = items.map(function(it) {
+      return it.charAt(0).toUpperCase() + it.slice(1);
+    });
+    var valor = multi ? ninguna ? "Ninguna" : items.join(", ") : items[pre];
+    return '<div class="desp" data-multi="' + (multi ? 1 : 0) + '">' + '<button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + '</span> <span class="desp-valor">' + esc(valor) + "</span></span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<ul class="desp-lista" id="' + id + '" role="listbox"' + (multi ? ' aria-multiselectable="true"' : "") + ' aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it, k) {
+      var sel = multi ? !ninguna : k === pre;
+      return '<li role="option" tabindex="-1" aria-selected="' + sel + '">' + esc(it) + "</li>";
+    }).join("") + "</ul></div>";
+  }
+  var QUIETO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var RESORTE = "linear(0.000 0.0%, 0.057 4.2%, 0.179 8.3%, 0.319 12.5%, 0.453 16.7%, 0.571 20.8%, 0.669 25.0%, 0.748 29.2%, 0.811 33.3%, 0.859 37.5%, 0.895 41.7%, 0.923 45.8%, 0.944 50.0%, 0.959 54.2%, 0.970 58.3%, 0.979 62.5%, 0.985 66.7%, 0.989 70.8%, 0.992 75.0%, 0.994 79.2%, 0.996 83.3%, 0.997 87.5%, 0.998 91.7%, 0.999 95.8%, 1 100%)", DUR = 460;
+  if (!(window.CSS && CSS.supports && CSS.supports("transition-timing-function", RESORTE))) RESORTE = "cubic-bezier(.22,.8,.25,1)";
+  function medidasCaja(el) {
+    var c = getComputedStyle(el);
+    return {
+      height: el.offsetHeight + "px",
+      opacity: 1,
+      marginTop: c.marginTop,
+      marginBottom: c.marginBottom,
+      paddingTop: c.paddingTop,
+      paddingBottom: c.paddingBottom,
+      borderTopWidth: c.borderTopWidth,
+      borderBottomWidth: c.borderBottomWidth
+    };
+  }
+  var CERO = {
+    height: "0px",
+    opacity: 0,
+    marginTop: "0px",
+    marginBottom: "0px",
+    paddingTop: "0px",
+    paddingBottom: "0px",
+    borderTopWidth: "0px",
+    borderBottomWidth: "0px"
+  };
+  function cero(el) {
+    var z = Object.assign({}, CERO), p = el.parentElement;
+    if (!p) return z;
+    var c = getComputedStyle(p), g = 0;
+    if (/grid/.test(c.display) || /flex/.test(c.display) && /column/.test(c.flexDirection)) g = parseFloat(c.rowGap) || 0;
+    if (!g) return z;
+    var otros = Array.prototype.filter.call(p.children, function(x) {
+      return x !== el && !x.hidden && getComputedStyle(x).display !== "none";
+    });
+    if (!otros.length) return z;
+    var ultimo = !Array.prototype.some.call(p.children, function(x) {
+      return x !== el && !x.hidden && getComputedStyle(x).display !== "none" && el.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING;
+    });
+    if (ultimo) z.marginTop = -g + "px"; else z.marginBottom = -g + "px";
+    return z;
+  }
+  function visible(el) {
+    return el.offsetParent !== null || getComputedStyle(el).position === "fixed";
+  }
+  function relojAtrasado() {
+    return document.timeline && document.timeline.currentTime != null && performance.now() - document.timeline.currentTime > 60;
+  }
+  function expandir(el) {
+    if (QUIETO || !el.animate || !visible(el)) return;
+    var lleno = medidasCaja(el), bs = el.style.boxSizing;
+    el.style.overflow = "hidden";
+    el.style.boxSizing = "border-box";
+    var animar = function() {
+      el.animate([ cero(el), lleno ], {
+        duration: DUR,
+        easing: RESORTE
+      }).onfinish = function() {
+        el.style.overflow = "";
+        el.style.boxSizing = bs;
+      };
+    };
+    if (!relojAtrasado()) {
+      animar();
+      return;
+    }
+    var espera = el.animate([ cero(el), cero(el) ], {
+      duration: 1e5
+    }), n = 0;
+    (function aguardar() {
+      if (relojAtrasado() && n++ < 30) {
+        requestAnimationFrame(aguardar);
+        return;
+      }
+      espera.cancel();
+      animar();
+    })();
+  }
+  function contraer(el, alTerminar) {
+    if (QUIETO || !el.animate || !visible(el)) {
+      if (alTerminar) alTerminar();
+      return;
+    }
+    var lleno = medidasCaja(el), bs = el.style.boxSizing;
+    el.style.overflow = "hidden";
+    el.style.boxSizing = "border-box";
+    var an = el.animate([ lleno, cero(el) ], {
+      duration: DUR,
+      easing: RESORTE,
+      fill: "forwards"
+    });
+    an.onfinish = function() {
+      el.style.boxSizing = bs;
+      if (alTerminar) alTerminar();
+      if (el.isConnected) an.cancel();
+    };
+  }
+  function cambiarAlto(el, cambio) {
+    if (QUIETO || !el.animate) {
+      cambio();
+      return;
+    }
+    var h0 = el.offsetHeight;
+    cambio();
+    var h1 = el.offsetHeight;
+    el.style.overflow = "hidden";
+    el.animate([ {
+      height: h0 + "px"
+    }, {
+      height: h1 + "px"
+    } ], {
+      duration: DUR,
+      easing: RESORTE
+    }).onfinish = function() {
+      el.style.overflow = "";
+    };
+    Array.prototype.forEach.call(el.children, function(c) {
+      c.animate([ {
+        opacity: 0
+      }, {
+        opacity: 1
+      } ], {
+        duration: DUR,
+        easing: RESORTE
+      });
+    });
+  }
+  function enFlujo(el) {
+    return el.classList.contains("desp-lista") && !!el.closest('.desp[data-multi="1"]');
+  }
+  function mostrarSuave(el) {
+    if (!el.hidden && !el.classList.contains("saliendo")) return;
+    if (enFlujo(el)) {
+      el.classList.remove("saliendo");
+      el.hidden = false;
+      expandir(el);
+      return;
+    }
+    el.classList.remove("saliendo");
+    el.hidden = false;
+    el.classList.add("entrando");
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        el.classList.remove("entrando");
+      });
+    });
+  }
+  function ocultarSuave(el, alTerminar) {
+    if (el.hidden) {
+      if (alTerminar) alTerminar();
+      return;
+    }
+    if (QUIETO) {
+      el.hidden = true;
+      if (alTerminar) alTerminar();
+      return;
+    }
+    if (enFlujo(el)) {
+      if (el.classList.contains("saliendo")) return;
+      el.classList.add("saliendo");
+      contraer(el, function() {
+        el.hidden = true;
+        el.classList.remove("saliendo");
+        if (alTerminar) alTerminar();
+      });
+      return;
+    }
+    el.classList.add("saliendo");
+    setTimeout(function() {
+      if (el.classList.contains("saliendo")) {
+        el.hidden = true;
+        el.classList.remove("saliendo");
+      }
+      if (alTerminar) alTerminar();
+    }, DUR);
+  }
+  function quitarSuave(el) {
+    contraer(el, function() {
+      el.remove();
+    });
+  }
+  function cerrarDesplegables(excepto) {
+    $$(".desp").forEach(function(d) {
+      if (d === excepto) return;
+      var ul = $(".desp-lista", d);
+      if (!ul.hidden) ocultarSuave(ul);
+      $(".desp-boton", d).setAttribute("aria-expanded", "false");
+    });
+  }
+  function valorMulti(d) {
+    var el = $$('li[aria-selected="true"]', d).map(function(li) {
+      return li.textContent.trim();
+    });
+    return el.length ? el.join(", ") : "Ninguna";
+  }
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest && e.target.closest(".desp-boton");
+    var li = e.target.closest && e.target.closest(".desp-lista li");
+    if (b) {
+      var d = b.parentNode, ul = $(".desp-lista", d), abrir = ul.hidden || ul.classList.contains("saliendo");
+      cerrarDesplegables(d);
+      if (abrir) mostrarSuave(ul); else ocultarSuave(ul);
+      b.setAttribute("aria-expanded", abrir ? "true" : "false");
+      if (abrir) {
+        var s = $('li[aria-selected="true"]', ul) || $("li", ul);
+        s.focus();
+      }
+      return;
+    }
+    if (li) {
+      elegir(li);
+      return;
+    }
+    if (!(e.target.closest && e.target.closest(".desp"))) cerrarDesplegables();
+  });
+  function elegir(li) {
+    var d = li.closest(".desp"), multi = d.dataset.multi === "1";
+    if (multi) {
+      li.setAttribute("aria-selected", li.getAttribute("aria-selected") === "true" ? "false" : "true");
+      $(".desp-valor", d).textContent = valorMulti(d);
+      condicionarOpciones();
+      oyentesOpcion.forEach(function(f) {
+        f();
+      });
+      botonSegunOpcion();
+      return;
+    }
+    $$("li", d).forEach(function(o) {
+      o.setAttribute("aria-selected", o === li ? "true" : "false");
+    });
+    $(".desp-valor", d).textContent = FM_ES(li);
+    ocultarSuave($(".desp-lista", d));
+    var b = $(".desp-boton", d);
+    b.setAttribute("aria-expanded", "false");
+    b.focus();
+    condicionarOpciones();
+    oyentesOpcion.forEach(function(f) {
+      f();
+    });
+    botonSegunOpcion();
+  }
+  document.addEventListener("keydown", function(e) {
+    var li = e.target.closest && e.target.closest(".desp-lista li");
+    if (e.key === "Escape") {
+      var d = e.target.closest && e.target.closest(".desp");
+      cerrarDesplegables();
+      if (d) $(".desp-boton", d).focus();
+      return;
+    }
+    if (!li) return;
+    if (e.key === "ArrowDown" && li.nextElementSibling) {
+      e.preventDefault();
+      li.nextElementSibling.focus();
+    }
+    if (e.key === "ArrowUp" && li.previousElementSibling) {
+      e.preventDefault();
+      li.previousElementSibling.focus();
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      elegir(li);
+    }
+  });
+  function lista_(l) {
+    var html = "", enLista = false, ol = false;
+    l.forEach(function(x) {
+      if (/^\d+\.\s/.test(x)) {
+        if (!enLista) {
+          html += "<ol>";
+          enLista = true;
+          ol = true;
+        }
+        html += "<li>" + esc(x.replace(/^\d+\.\s*/, "")) + "</li>";
+        return;
+      }
+      if (/^·\s/.test(x)) {
+        if (!enLista) {
+          html += "<ul>";
+          enLista = true;
+          ol = false;
+        }
+        html += "<li>" + esc(x.replace(/^·\s*/, "")) + "</li>";
+        return;
+      }
+      if (enLista) {
+        html += ol ? "</ol>" : "</ul>";
+        enLista = false;
+      }
+      var m = x.match(/^([^:]{2,50}):\s(.+)$/);
+      html += m ? '<p><span class="opc-rotulo">' + esc(m[1]) + ":</span> " + esc(m[2]) + "</p>" : "<p>" + esc(x) + "</p>";
+    });
+    if (enLista) html += ol ? "</ol>" : "</ul>";
+    return html;
+  }
+  var EQUIV = {
+    "¿El resultado es un PDF?": "¿El resultado es siempre un PDF?"
+  };
+  function comun(p) {
+    p = EQUIV[p] || p;
+    return C.comunes.filter(function(q) {
+      return q.p === p;
+    })[0];
+  }
+  var nombresFaq = null;
+  function enlazarNombres(t) {
+    var T = window.TR || function(x) {
+      return x;
+    };
+    if (!nombresFaq) nombresFaq = Object.keys(C.herramientas).filter(function(s) {
+      return C.herramientas[s].nombre.split(" ").length >= 2;
+    });
+    var lista = nombresFaq.filter(function(s) {
+      return !ruta || s !== ruta.slug;
+    }).map(function(s) {
+      return {
+        s: s,
+        n: T(C.herramientas[s].nombre)
+      };
+    }).sort(function(a, b) {
+      return b.n.length - a.n.length;
+    });
+    if (!lista.length) return esc(t);
+    var rx = new RegExp(lista.map(function(x) {
+      return x.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|"), "g"), out = "", desde = 0, m;
+    while (m = rx.exec(t)) {
+      var x = lista.filter(function(y) {
+        return y.n === m[0];
+      })[0];
+      out += esc(t.slice(desde, m.index)) + '<a href="' + direccion(x.s) + '">' + esc(m[0]) + "</a>";
+      desde = m.index + m[0].length;
+    }
+    return out + esc(t.slice(desde));
+  }
+  function faqHtml(lista) {
+    var T = window.TR || function(x) {
+      return x;
+    };
+    return lista.map(function(q) {
+      return "<details><summary>" + esc(q.p) + "</summary>" + q.r.map(function(r) {
+        return "<p>" + enlazarNombres(T(r)) + "</p>";
+      }).join("") + "</details>";
+    }).join("");
+  }
+  var SIN_PREVIA = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "comprimir-a-pdf", "reparar-pdf", "poner-contrasena", "quitar-contrasena", "radiografia", "comparar-pdf", "extraer-imagenes", "adjuntos", "marcadores-e-indice", "listo-para-el-tramite" ];
+  function rotuloTrabajo() {
+    var rt = $("#rotulo-trabajo");
+    if (!rt) return;
+    var g = $$("#trabajo .pag-grilla, #trabajo .aj-hojas").filter(function(x) {
+      return !x.hidden && x.childElementCount;
+    })[0];
+    rt.hidden = !(archivos.length && g);
+  }
+  var miraTrabajo = null, rotuloPedido = false;
+  function mirarTrabajo() {
+    if (miraTrabajo) miraTrabajo.disconnect();
+    var t = $("#trabajo");
+    if (!t || !window.MutationObserver) return;
+    miraTrabajo = new MutationObserver(function() {
+      if (rotuloPedido) return;
+      rotuloPedido = true;
+      requestAnimationFrame(function() {
+        rotuloPedido = false;
+        rotuloTrabajo();
+      });
+    });
+    miraTrabajo.observe(t, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [ "hidden" ]
+    });
+  }
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest && e.target.closest(".restablecer");
+    if (!b || ruta.tipo !== "herramienta") return;
+    restablecerHerramienta();
+  });
+  function restablecerHerramienta() {
+    var y = window.scrollY;
+    pintarHerramienta(C.herramientas[ruta.slug]);
+    if (window.FMSecuencia) FMSecuencia.alMostrar(ruta.slug);
+    actualizarEstado();
+    pintar();
+    avisarArchivos();
+    window.scrollTo(0, y);
+  }
+  function pintarHerramienta(h) {
+    var v = vistas.herramienta;
+    var opciones = sec(h, "Opciones"), como = sec(h, "Cómo se hace");
+    var otras = h.secciones.filter(function(s) {
+      return s.t !== "Opciones" && s.t !== "Cómo se hace";
+    });
+    var opHtml = "";
+    if (opciones) opciones = {
+      t: opciones.t,
+      l: opciones.l.filter(function(x) {
+        return !/^Orden:/.test(x);
+      })
+    };
+    if (opciones) for (var i = 0; i < opciones.l.length; i++) {
+      var r = lineaOpcion(opciones.l[i], i, opciones.l), rot = (opciones.l[i].match(/^([^:]{2,160}):/) || [ "", "" ])[1];
+      if (r.html) opHtml += '<div class="opc" data-opc="' + esc(rot) + '">' + r.html + "</div>";
+      i += r.saltar;
+    }
+    var faq = h.faq.slice();
+    (h.comunes || []).forEach(function(p) {
+      var q = comun(p);
+      if (q && !faq.some(function(f) {
+        return f.p === q.p;
+      })) faq.push(q);
+    });
+    v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? "" : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
+      return '<section class="h-sec"><h2>' + esc(s.t) + "</h2>" + lista_(s.l) + "</section>";
+    }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? "" : '<div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div>') + "</aside></div>";
+    $("#lugar-zona-herr").appendChild(zona);
+    $("#lugar-zona-herr").appendChild(estado);
+    $("#zona .zona-titulo").textContent = h.zona[0];
+    $("#zona .boton-elegir").textContent = h.zona[1];
+    $$("[data-anuncio-carga]").forEach(function(e) {
+      e.textContent = "Carga " + cargasAnuncio;
+    });
+    oyentesArchivos = [];
+    oyentesOpcion = [];
+    paginasMarcadas = 0;
+    herrActual = null;
+    pidiendo = null;
+    avisoRechazo = "";
+    $$("li", lista).forEach(function(li) {
+      li.removeAttribute("data-grupo");
+      li.classList.remove("g-ini", "g-fin", "g-medio");
+      var r = $(".g-rot", li);
+      if (r) r.remove();
+      var o = $(".g-solo", li);
+      if (o) o.remove();
+      var su = $(".g-suelto", li);
+      if (su) su.remove();
+    });
+    $("#procesar").addEventListener("click", procesarHerramienta);
+    if (window.FMHerramientas && FMHerramientas[ruta.slug]) {
+      herrActual = FMHerramientas[ruta.slug];
+      herrActual.montar($("#trabajo"));
+    }
+    mirarTrabajo();
+    $$(".h-opciones .opc .desp").forEach(function(d) {
+      if (d.dataset.multi !== "1") d.dataset.inicial = FM_ES($(".desp-valor", d));
+    });
+    condicionarOpciones(true);
+    marcarElegido();
+    botonSegunOpcion();
+    if (ruta.slug === "extraer-paginas" || ruta.slug === "borrar-paginas") {
+      var g = $(".opc-visible");
+      var textoPaginas = function() {
+        var n = paginasMarcadas, op = +($("input:checked", g) || {
+          value: 0
+        }).value, bt = $("#procesar");
+        bt.disabled = n === 0 || !!(herrActual && herrActual.bloqueado && herrActual.bloqueado());
+        bt.textContent = n === 0 ? "Marcá las páginas" : op === 0 ? "Extraer " + n + (n === 1 ? " página" : " páginas") : op === 1 ? "Extraer " + n + " PDF" : "Eliminar " + n + (n === 1 ? " página" : " páginas");
+      };
+      if (g) g.addEventListener("change", textoPaginas);
+      textoBotonPaginas = textoPaginas;
+      textoPaginas();
+    }
+    teSirvio();
+    pintarResultados();
+  }
+  function avisoPeso() {
+    var a = $("#aviso-peso");
+    if (!a) return;
+    var grande = archivos.filter(function(x) {
+      return x.file.size > 150 * 1048576;
+    })[0];
+    a.hidden = !grande;
+    if (grande) a.textContent = "Este archivo pesa " + Math.round(grande.file.size / 1048576) + " MB. En equipos con 8 GB de memoria, con archivos de más de 150 MB el navegador puede cerrarse por falta de memoria.";
+  }
+  var resultados = [], avisoResultados = "";
+  var paginasMarcadas = 0, textoBotonPaginas = null, herrActual = null, oyentesArchivos = [], oyentesOpcion = [], enCurso = null;
+  var captura = null;
+  var BOTON_SEGUN = {
+    "pdf-a-jpg": function() {
+      return "Convertir a " + (/PNG/.test(FM.opcion("Formato") || "") ? "PNG" : "JPG");
+    },
+    "convertir-a-pdf": function() {
+      return /PDF\/A/.test(FM.opcion("Formato") || "") ? "Convertir a PDF/A" : "Convertir a PDF";
+    }
+  };
+  function botonSegunOpcion() {
+    var f = ruta.tipo === "herramienta" && BOTON_SEGUN[ruta.slug], b = $("#procesar");
+    if (!f || !b) return;
+    var nuevo = f(), viejo = FM_ES(b);
+    if (!nuevo || nuevo === viejo) return;
+    b.textContent = nuevo;
+    $$(".h-sec li").forEach(function(li) {
+      var es = FM_ES(li);
+      if (es.indexOf('"' + viejo + '"') >= 0) li.textContent = es.replace('"' + viejo + '"', '"' + nuevo + '"');
+    });
+  }
+  var habiaArchivos = 0;
+  function avisarArchivos() {
+    var antes = habiaArchivos;
+    habiaArchivos = archivos.length;
+    if (antes > 0 && !archivos.length && ruta && ruta.tipo === "herramienta" && C.herramientas[ruta.slug]) {
+      restablecerHerramienta();
+      return;
+    }
+    condicionarOpciones();
+    oyentesArchivos.forEach(function(f) {
+      f();
+    });
+  }
+  function cajaOpcion(rotulo) {
+    return $$(".h-opciones .opc").filter(function(x) {
+      return x.dataset.opc === rotulo;
+    })[0];
+  }
+  function mostrarOpcion(rotulo, si, ya) {
+    var c = cajaOpcion(rotulo);
+    if (!c) return;
+    if (c._quiere === si && (si ? !c.hidden && !c.dataset.saliendo : c.hidden || c.dataset.saliendo)) return;
+    c._quiere = si;
+    if (!si) $$(".desp", c).forEach(function(d) {
+      var ini = d.dataset.inicial, li = ini != null && $$("li", d).filter(function(x) {
+        return FM_ES(x) === ini;
+      })[0];
+      if (li && FM_ES($(".desp-valor", d)) !== ini) {
+        $$("li", d).forEach(function(x) {
+          x.setAttribute("aria-selected", x === li ? "true" : "false");
+        });
+        $(".desp-valor", d).textContent = ini;
+        c._volvio = true;
+      }
+    });
+    if (ya) {
+      c.hidden = !si;
+      return;
+    }
+    if (si) {
+      if (c.dataset.saliendo) {
+        c.getAnimations().forEach(function(a) {
+          a.cancel();
+        });
+        delete c.dataset.saliendo;
+        c.style.overflow = "";
+      }
+      if (c.hidden) {
+        c.hidden = false;
+        expandir(c);
+      }
+    } else if (!c.hidden && !c.dataset.saliendo) {
+      c.dataset.saliendo = "1";
+      cerrarDesplegables();
+      contraer(c, function() {
+        delete c.dataset.saliendo;
+        c.style.overflow = "";
+        if (c._quiere === false) c.hidden = true;
+      });
+    }
+  }
+  function paginasDe(a) {
+    if (a.tipo !== "pdf") return 1;
+    if (a.np === undefined && window.FMMotor) {
+      a.np = null;
+      FMMotor.contarPaginas(a).then(function(n) {
+        a.np = n;
+        condicionarOpciones();
+      }, function() {
+        a.np = 0;
+      });
+    }
+    return a.np;
+  }
+  var condicionando = false;
+  function condicionarOpciones(ya) {
+    if (ruta.tipo !== "herramienta" || !$(".h-opciones") || condicionando) return;
+    condicionando = true;
+    try {
+      var n = archivos.length, pags = 0, sabidas = true;
+      archivos.forEach(function(a) {
+        var x = paginasDe(a);
+        if (x == null || x === 0) sabidas = false; else pags += x;
+      });
+      var ctx = {
+        archivos: archivos.slice(),
+        n: n,
+        paginas: sabidas ? pags : null,
+        imagenes: archivos.some(function(a) {
+          return a.tipo === "img";
+        }),
+        opcion: FM.opcion
+      };
+      var quiere = {};
+      $$(".h-opciones .opc").forEach(function(c) {
+        var r = c.dataset.opc, t = $$("li", c).map(FM_ES).join(" · ") || FM_ES(c);
+        if (r === "Salida" || r === "Resultado" && /todos juntos|ZIP|un solo PDF/i.test(t)) quiere[r] = n > 1; else if (/^Varios (archivos|documentos)/.test(r)) quiere[r] = n > 1; else if (r === "Páginas") quiere[r] = ctx.paginas == null || ctx.paginas > 1;
+      });
+      var tabla = window.FMHerramientas && FMHerramientas._condiciones, propias = tabla && tabla[ruta.slug] && tabla[ruta.slug](ctx);
+      if (propias) Object.keys(propias).forEach(function(r) {
+        quiere[r] = propias[r];
+      });
+      var volvio = false;
+      Object.keys(quiere).forEach(function(r) {
+        var c = cajaOpcion(r);
+        mostrarOpcion(r, !!quiere[r], ya);
+        if (c && c._volvio) {
+          volvio = true;
+          c._volvio = false;
+        }
+      });
+      if (volvio) oyentesOpcion.forEach(function(f) {
+        f();
+      });
+    } finally {
+      condicionando = false;
+    }
+    marcarElegido();
+  }
+  function procesarHerramienta() {
+    if (window.FMSecuencia && FMSecuencia.alBoton()) return;
+    if (!archivos.length) {
+      selector.click();
+      return;
+    }
+    if (motivo(ruta.slug) || enCurso) return;
+    if (pidiendo !== null) {
+      var campo = $("#aviso-herr input[type=password]");
+      if (campo) campo.focus();
+      return;
+    }
+    if (herrActual) {
+      try {
+        var r = herrActual.procesar();
+        if (r && r.catch) r.catch(function(e) {
+          if (e && e.codigo && !enCurso) aviso((TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e));
+        });
+      } catch (e) {
+        aviso((TEXTO_ERROR[e && e.codigo || "error"] || TEXTO_ERROR.error)(e || {}));
+        if (window.console) console.warn("Foliomakk:", e);
+      }
+      return;
+    }
+    procesarMuestra();
+  }
+  function aviso(texto) {
+    var a = $("#aviso-herr");
+    if (!a) return;
+    if (pidiendo !== null) {
+      if (!texto) return;
+      pidiendo = null;
+    }
+    var tok = ++avisoTok;
+    if (!texto) {
+      if (!a.hidden) contraer(a, function() {
+        if (tok === avisoTok) {
+          a.hidden = true;
+          a.textContent = "";
+        }
+      });
+      return;
+    }
+    var nuevo = a.hidden;
+    a.textContent = texto;
+    a.hidden = false;
+    if (nuevo) expandir(a);
+  }
+  var TEXTO_ERROR = {
+    contrasena: function(e) {
+      return e.archivo + " pide contraseña para abrirlo.";
+    },
+    danado: function(e) {
+      return e.archivo + " está dañado y no se pudo abrir.";
+    },
+    office: function(e) {
+      return e.archivo + ": este tipo de archivo no se puede usar en esta herramienta.";
+    },
+    "office-vista": function(e) {
+      return e.archivo + ": la conversión de Word, Excel y PowerPoint no entra en esta vista previa (pesa unos 240 MB).";
+    },
+    imagen: function(e) {
+      return e.archivo + ": este navegador no puede abrir ese formato de imagen.";
+    },
+    "imagen-vista": function(e) {
+      return e.archivo + ": las fotos RAW de cámara no entran en esta vista previa.";
+    },
+    "sin-tablas": function(e) {
+      return e.archivo + ": no se encontraron tablas.";
+    },
+    "idioma-desconocido": function() {
+      return "No se pudo saber en qué idioma está el texto. Elegilo en «Idioma».";
+    },
+    "sin-ocr": function() {
+      return "Las páginas elegidas ya tienen texto.";
+    },
+    "idioma-ocr": function(e) {
+      var n = Object.keys(FMMotor.IDIOMAS_OCR).filter(function(k) {
+        return FMMotor.IDIOMAS_OCR[k] === e.idioma;
+      })[0] || e.idioma;
+      return "No se pudo cargar el reconocedor de texto en " + n.toLowerCase() + ".";
+    },
+    error: function() {
+      return "No se pudo terminar. Tus archivos siguen cargados.";
+    }
+  };
+  function ponerPasos(raiz) {
+    $$("input[type=number][data-paso]", raiz || document).forEach(function(i) {
+      if (i.parentNode.classList.contains("paso-num")) return;
+      var envol = document.createElement("span");
+      envol.className = "paso-num";
+      i.parentNode.insertBefore(envol, i);
+      envol.appendChild(i);
+      [ [ "-1", "−", "Menos" ], [ "1", "+", "Más" ] ].forEach(function(d) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "paso";
+        b.dataset.d = d[0];
+        b.textContent = d[1];
+        b.setAttribute("aria-label", d[2]);
+        envol.appendChild(b);
+      });
+    });
+  }
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest && e.target.closest(".paso-num > .paso");
+    if (!b) return;
+    var i = b.parentNode.querySelector("input");
+    if (!i || i.disabled) return;
+    try {
+      if (i.value === "" && i.placeholder) i.value = i.min || 0;
+      if (+b.dataset.d > 0) i.stepUp(); else i.stepDown();
+    } catch (x) {
+      return;
+    }
+    i.dispatchEvent(new Event("input", {
+      bubbles: true
+    }));
+    i.dispatchEvent(new Event("change", {
+      bubbles: true
+    }));
+  });
+  if (window.MutationObserver) new MutationObserver(function() {
+    ponerPasos();
+  }).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+  document.addEventListener("DOMContentLoaded", function() {
+    ponerPasos();
+  });
+  function procesar(salidas, op) {
+    op = op || {};
+    var capa = document.createElement("div");
+    capa.className = "procesando";
+    capa.setAttribute("role", "alertdialog");
+    capa.setAttribute("aria-live", "polite");
+    capa.innerHTML = '<div class="proc-caja"><span class="spinner" aria-hidden="true"></span><p class="proc-texto">Procesando…</p><button type="button" class="boton-borde">Cancelar</button></div>';
+    document.body.appendChild(capa);
+    requestAnimationFrame(function() {
+      capa.classList.add("visible");
+    });
+    var texto = $(".proc-texto", capa);
+    var cerrar = function() {
+      capa.classList.remove("visible");
+      setTimeout(function() {
+        capa.remove();
+      }, QUIETO ? 0 : DUR);
+      enCurso = null;
+    };
+    var alAvanzar = function(h, t, otro) {
+      texto.textContent = otro || "Procesando… Página " + h + " de " + t + ".";
+    };
+    var cancelado = false, previo = null, detalleNuevo = null;
+    enCurso = {
+      cancelar: function() {
+        cancelado = true;
+        if (previo && previo.cancelar) previo.cancelar();
+      }
+    };
+    $("button", capa).addEventListener("click", function() {
+      if (enCurso) enCurso.cancelar();
+    });
+    var avisoAntes = avisoTok;
+    var antes = op.preparar ? Promise.resolve().then(function() {
+      return op.preparar(alAvanzar, function() {
+        return cancelado;
+      });
+    }) : Promise.resolve(null);
+    return antes.then(function(prep) {
+      if (cancelado) throw {
+        codigo: "cancelado"
+      };
+      if (prep && prep.detalle) detalleNuevo = prep.detalle;
+      if (prep && prep.listos) {
+        var l = prep.listos;
+        if (op.zip && l.length > 1 && !captura) {
+          var m = {};
+          l.forEach(function(x) {
+            m[NOMBRE(x.nombre)] = [ x.bytes, {
+              level: 0
+            } ];
+          });
+          l = [ {
+            nombre: NOMBRE(op.nombreZip),
+            bytes: fflate.zipSync(m)
+          } ];
+        }
+        return l;
+      }
+      if (prep) {
+        salidas = prep.salidas || salidas;
+        op.fuentes = prep.fuentes || op.fuentes;
+      }
+      (salidas || []).forEach(function(s) {
+        if (s && s.nombre) s.nombre = NOMBRE(s.nombre);
+      });
+      previo = FMMotor.ejecutar(op.fuentes || archivos, salidas, {
+        zip: op.zip && !captura,
+        nombreZip: op.nombreZip && NOMBRE(op.nombreZip),
+        alAvanzar: alAvanzar
+      });
+      return previo;
+    }).then(function(res) {
+      cerrar();
+      if (avisoTok === avisoAntes) {
+        var t0 = avisoTok;
+        setTimeout(function() {
+          if (avisoTok === t0) aviso("");
+        }, 0);
+      }
+      if (captura) {
+        var cap = captura;
+        captura = null;
+        cap.ok(res.filter(function(r) {
+          return r.bytes && r.bytes.byteLength;
+        }));
+        return res;
+      }
+      var nuevos = [];
+      res.forEach(function(r) {
+        if (!r.bytes || !r.bytes.byteLength) return;
+        var ext = (r.nombre.match(/\.(\w+)$/) || [ , "pdf" ])[1].toLowerCase();
+        var tipo = {
+          zip: "application/zip",
+          jpg: "image/jpeg",
+          png: "image/png",
+          txt: "text/plain",
+          md: "text/markdown",
+          docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          odt: "application/vnd.oasis.opendocument.text",
+          xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        }[ext] || "application/pdf";
+        nuevos.push(new File([ r.bytes ], NOMBRE(r.nombre), {
+          type: tipo
+        }));
+      });
+      entregar(nuevos, op.nombreZip, detalleNuevo);
+      contar({
+        accion: "procesar",
+        resultado: "ok"
+      });
+      return res;
+    }, function(e) {
+      cerrar();
+      e = e || {};
+      if (captura && (e.codigo === "contrasena" || e.codigo === "clave-mal") && e.archivoLista) {
+        var cap3 = captura;
+        captura = null;
+        pedirClave(e.archivoLista, e.codigo, function() {
+          captura = cap3;
+          procesarHerramienta();
+        });
+        return;
+      }
+      if (captura) {
+        var cap2 = captura;
+        captura = null;
+        cap2.mal(e, e.codigo === "cancelado" ? "" : (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e));
+        return;
+      }
+      if ((e.codigo === "contrasena" || e.codigo === "clave-mal") && e.archivoLista) {
+        pedirClave(e.archivoLista, e.codigo, function() {
+          procesarHerramienta();
+        });
+        return;
+      }
+      contar({
+        accion: "procesar",
+        resultado: e.codigo === "cancelado" ? "cancelado" : "error-" + String(e.codigo || "general").toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40)
+      });
+      aviso(e.codigo === "cancelado" ? "Cancelado. Tus archivos siguen cargados." : (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e));
+      if (window.console) console.warn("Foliomakk:", e);
+    });
+  }
+  var pidiendo = null, avisoTok = 0;
+  function pedirClave(a, codigo, alAbrir) {
+    var av = $("#aviso-herr");
+    if (!av || pidiendo === a.id) return;
+    pidiendo = a.id;
+    avisoTok++;
+    var nuevo = av.hidden;
+    av.innerHTML = "<span>" + (codigo === "clave-mal" ? "La contraseña de <b>" + esc(a.file.name) + "</b> no es correcta." : "<b>" + esc(a.file.name) + "</b> tiene contraseña.") + "</span>" + '<span class="clave-fila"><input type="password" aria-label="Contraseña de ' + esc(a.file.name) + '" autocomplete="current-password"><button type="button" class="boton-borde">Abrir</button></span>';
+    av.hidden = false;
+    if (nuevo) expandir(av);
+    var inp = $("input", av), ir = function() {
+      if (!inp.value) return;
+      a.clave = inp.value;
+      a.lienzo = null;
+      a.dibujando = false;
+      pidiendo = null;
+      aviso("");
+      pintar();
+      if (alAbrir) alAbrir();
+    };
+    $("button", av).addEventListener("click", ir);
+    inp.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") ir();
+    });
+    inp.focus();
+  }
+  function descargar(f) {
+    var nf = NOMBRE(f.name);
+    if (nf !== f.name) f = new File([ f ], nf, {
+      type: f.type
+    });
+    if (ESCRITORIO && window.FOLIOMAKK_GUARDAR) {
+      window.FOLIOMAKK_GUARDAR(f).catch(function(e) {
+        aviso("No se pudo guardar " + f.name + ".");
+        if (window.console) console.error(e);
+      });
+      return;
+    }
+    if (ESCRITORIO && window.__TAURI__) {
+      f.arrayBuffer().then(function(b) {
+        return window.__TAURI__.core.invoke("guardar", new Uint8Array(b), {
+          headers: {
+            nombre: encodeURIComponent(f.name)
+          }
+        });
+      }).catch(function(e) {
+        aviso("No se pudo guardar " + f.name + ".");
+        if (window.console) console.error(e);
+      });
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(f);
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() {
+      URL.revokeObjectURL(a.href);
+    }, 6e4);
+  }
+  window.FM = {
+    marcarSecArmada: function() {
+      marcarSecArmada();
+    },
+    resultado: function(id) {
+      var x = resultados.filter(function(r) {
+        return String(r.id) === String(id);
+      })[0];
+      return x ? x.files ? x.files.map(function(y) {
+        return y.file;
+      }) : [ x.file ] : [];
+    },
+    archivos: function() {
+      return archivos.slice();
+    },
+    intercambiar: function(idA, idB) {
+      var i = archivos.findIndex(function(a) {
+        return a.id === idA;
+      }), j = archivos.findIndex(function(a) {
+        return a.id === idB;
+      });
+      if (i < 0 || j < 0 || i === j) return;
+      var t = archivos[i];
+      archivos[i] = archivos[j];
+      archivos[j] = t;
+      pintar();
+    },
+    alCambiarArchivos: function(f) {
+      oyentesArchivos.push(f);
+    },
+    reconvertirOffice: reconvertirOffice,
+    alCambiarOpcion: function(f) {
+      oyentesOpcion.push(f);
+    },
+    opcion: function(rotulo) {
+      var d = $$(".h-opciones .desp").filter(function(x) {
+        return FM_ES($(".desp-rotulo", x)).replace(/:$/, "") === rotulo;
+      })[0];
+      return d ? FM_ES($(".desp-valor", d)) : null;
+    },
+    marcadas: function(n) {
+      paginasMarcadas = n;
+      if (textoBotonPaginas) textoBotonPaginas();
+    },
+    nombreFinal: function(porDefecto) {
+      var i = $("#nombre-final"), ext = (porDefecto.match(/\.\w+$/) || [ "" ])[0];
+      if (i && porDefecto) i.placeholder = NOMBRE(porDefecto).replace(/\.\w+$/, "");
+      var v = i ? i.value.trim().replace(new RegExp("\\" + ext + "$", "i"), "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-") : "";
+      if (v && window.FM_NOMBRE_PROPIO) window.FM_NOMBRE_PROPIO(v);
+      return v ? v + ext : porDefecto;
+    },
+    dialogo: function(o) {
+      var capa = document.createElement("div");
+      capa.className = "procesando";
+      capa.setAttribute("role", "alertdialog");
+      capa.setAttribute("aria-modal", "true");
+      capa.innerHTML = '<div class="proc-caja dialogo"><h3 class="dialogo-titulo"></h3><p class="proc-texto"></p><div class="dialogo-botones"></div></div>';
+      $(".dialogo-titulo", capa).textContent = o.titulo;
+      $(".proc-texto", capa).textContent = o.texto;
+      var cerrar = function() {
+        document.removeEventListener("keydown", tecla);
+        capa.classList.remove("visible");
+        setTimeout(function() {
+          capa.remove();
+        }, QUIETO ? 0 : DUR);
+      };
+      var entendido = function() {
+        cerrar();
+        if (o.alCerrar) o.alCerrar();
+      };
+      var tecla = function(e) {
+        if (e.key === "Escape") entendido();
+      };
+      var cajaB = $(".dialogo-botones", capa);
+      (o.botones || []).concat([ {
+        texto: "Entendido",
+        accion: o.alCerrar
+      } ]).forEach(function(bt, i, l) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = i === l.length - 1 ? "dialogo-entendido" : "boton-borde";
+        b.textContent = bt.texto;
+        b.addEventListener("click", function() {
+          cerrar();
+          if (bt.accion) bt.accion();
+        });
+        cajaB.appendChild(b);
+      });
+      capa.addEventListener("click", function(e) {
+        if (e.target === capa) entendido();
+      });
+      document.addEventListener("keydown", tecla);
+      document.body.appendChild(capa);
+      var caja = $(".dialogo", capa);
+      caja.tabIndex = -1;
+      requestAnimationFrame(function() {
+        capa.classList.add("visible");
+        caja.focus();
+      });
+    },
+    pasar: function(slug, file) {
+      pasar(slug, file);
+    },
+    capaEspera: function() {
+      return capaEspera();
+    },
+    botonHabilitado: function(si) {
+      var b = $("#procesar");
+      if (b) b.disabled = !si;
+    },
+    multi: function(rotulo) {
+      var d = $$(".h-opciones .desp").filter(function(x) {
+        return FM_ES($(".desp-rotulo", x)).replace(/:$/, "") === rotulo;
+      })[0];
+      return d ? $$('li[aria-selected="true"]', d).map(function(li) {
+        return FM_ES(li);
+      }) : [];
+    },
+    pedirClave: function(a, codigo) {
+      pedirClave(a, codigo, null);
+    },
+    descargar: function(f) {
+      descargar(f);
+    },
+    entregar: function(files, nombreZip, detalle) {
+      entregar(files, nombreZip, detalle);
+    },
+    ultimoNombre: function() {
+      var x = resultados[0];
+      return x ? x.files ? x.nombreZip : x.file.name : "";
+    },
+    marcarLista: function() {
+      marcarElegido();
+    },
+    comparando: function(c) {
+      comparando = c;
+      marcarElegido();
+    },
+    esperarPrevia: esperarPrevia,
+    junto: junto,
+    repintarLista: function() {
+      sinAvisar = true;
+      try {
+        pintar();
+      } finally {
+        sinAvisar = false;
+      }
+    },
+    aviso: aviso,
+    procesar: procesar,
+    condicionar: function() {
+      condicionarOpciones();
+    },
+    ir: function(slug) {
+      ir(slug);
+    },
+    vistaUnica: function() {
+      return VISTA;
+    },
+    archivosNuevos: function(files) {
+      archivos.forEach(function(a) {
+        if (a.url) URL.revokeObjectURL(a.url);
+      });
+      archivos = [];
+      Array.prototype.forEach.call(files, agregarArchivo);
+      pintar();
+      convertirOffice();
+    },
+    capturar: function(c) {
+      captura = c;
+    },
+    capturando: function() {
+      return !!captura;
+    },
+    procesarHerramienta: function() {
+      if (herrActual) herrActual.procesar();
+    },
+    leerOpciones: function() {
+      var o = {};
+      $$(".h-opciones .desp").forEach(function(d) {
+        var r = FM_ES($(".desp-rotulo", d)).replace(/:$/, "");
+        o[r] = d.dataset.multi === "1" ? {
+          varias: $$('li[aria-selected="true"]', d).map(function(li) {
+            return FM_ES(li);
+          })
+        } : FM_ES($(".desp-valor", d));
+      });
+      camposOpciones().forEach(function(i, k) {
+        o[(i.type === "password" ? "pw:" : "#") + k] = i.type === "checkbox" || i.type === "radio" ? i.checked : i.value;
+      });
+      return o;
+    },
+    ponerOpciones: function(o) {
+      if (!o) return;
+      $$(".h-opciones .desp").forEach(function(d) {
+        var r = FM_ES($(".desp-rotulo", d)).replace(/:$/, ""), v = o[r];
+        if (v == null) return;
+        if (d.dataset.multi === "1" && v.varias) {
+          $$("li", d).forEach(function(li) {
+            li.setAttribute("aria-selected", v.varias.indexOf(FM_ES(li)) >= 0 ? "true" : "false");
+          });
+          $(".desp-valor", d).textContent = valorMulti(d);
+        } else {
+          var li = $$("li", d).filter(function(x) {
+            return FM_ES(x) === v;
+          })[0];
+          if (li) {
+            $$("li", d).forEach(function(x) {
+              x.setAttribute("aria-selected", x === li ? "true" : "false");
+            });
+            $(".desp-valor", d).textContent = v;
+          }
+        }
+      });
+      camposOpciones().forEach(function(i, k) {
+        var v = o[(i.type === "password" ? "pw:" : "#") + k];
+        if (v == null) return;
+        if (i.type === "checkbox" || i.type === "radio") i.checked = !!v; else i.value = v;
+        i.dispatchEvent(new Event("input", {
+          bubbles: true
+        }));
+        i.dispatchEvent(new Event("change", {
+          bubbles: true
+        }));
+      });
+      condicionarOpciones(true);
+      oyentesOpcion.forEach(function(f) {
+        f();
+      });
+    },
+    botonTexto: function(t) {
+      var b = $("#procesar");
+      if (b && t) {
+        b.dataset.textoOriginal = b.dataset.textoOriginal || FM_ES(b);
+        b.textContent = t;
+      }
+    },
+    botonListo: function() {
+      var b = $("#procesar");
+      return !!b && !b.disabled && pidiendo === null;
+    },
+    hayArchivos: function() {
+      return archivos.length > 0;
+    },
+    agregar: function(files) {
+      agregar(files, true);
+    },
+    ponerClave: function(f, clave) {
+      archivos.forEach(function(x) {
+        if (x.file === f) x.clave = clave;
+      });
+    },
+    ruta: function() {
+      return {
+        tipo: ruta.tipo,
+        slug: ruta.slug || ""
+      };
+    },
+    enCurso: function() {
+      return !!enCurso;
+    },
+    textoError: function(e) {
+      return (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e);
+    },
+    expandir: expandir,
+    contraer: contraer
+  };
+  function camposOpciones() {
+    return $$(".h-opciones input, .h-opciones select, .h-opciones textarea, #trabajo > label input, #trabajo > label select, #trabajo > label textarea, #trabajo > input").filter(function(i) {
+      return !i.closest(".desp") && i.type !== "file" && i.type !== "hidden";
+    });
+  }
+  function procesarMuestra() {
+    if (!archivos.length) {
+      selector.click();
+      return;
+    }
+    if (motivo(ruta.slug)) return;
+    var h = C.herramientas[ruta.slug], base = archivos[0].file.name.replace(/\.[^.]+$/, "");
+    entregar([ new File([ archivos[0].file ], base + "-" + (((window.FM_RUTAS || {})[window.FM_LANG] || {})[ruta.slug] || ruta.slug) + ".pdf", {
+      type: "application/pdf"
+    }) ]);
+  }
+  var MAX_RES = 5, MAX_MB = 500, idRes = 0;
+  function archivosDe(x) {
+    return x.files ? x.files.map(function(y) {
+      return y.file;
+    }) : [ x.file ];
+  }
+  function pesoDe(x) {
+    return archivosDe(x).reduce(function(t, f) {
+      return t + f.size;
+    }, 0);
+  }
+  function pesoGuardado() {
+    return resultados.reduce(function(t, x) {
+      return t + pesoDe(x);
+    }, 0);
+  }
+  function bloque(files, nombreZip) {
+    if (files.length === 1) return {
+      file: files[0],
+      id: ++idRes,
+      nuevo: true
+    };
+    var b0 = archivos[0] ? archivos[0].file.name.replace(/\.[^.]+$/, "") : "foliomakk";
+    return {
+      files: files.map(function(f) {
+        return {
+          file: f,
+          id: ++idRes
+        };
+      }),
+      nombreZip: NOMBRE(nombreZip || b0 + "-resultados.zip"),
+      id: ++idRes,
+      nuevo: true
+    };
+  }
+  function nombresLibres(files) {
+    var usados = {};
+    resultados.forEach(function(r) {
+      (r.files ? r.files.map(function(y) {
+        return y.file;
+      }) : [ r.file ]).forEach(function(f) {
+        usados[f.name.toLowerCase()] = 1;
+      });
+    });
+    return files.map(function(f) {
+      var n = f.name, m = n.match(/^(.*?)(\.[^.]+)?$/), k = 2;
+      while (usados[n.toLowerCase()]) n = m[1] + " (" + k++ + ")" + (m[2] || "");
+      usados[n.toLowerCase()] = 1;
+      return n === f.name ? f : new File([ f ], n, {
+        type: f.type
+      });
+    });
+  }
+  function entregar(files, nombreZip, detalle) {
+    if (!files.length) return;
+    files = nombresLibres(files.map(function(f) {
+      var n = NOMBRE(f.name);
+      return n === f.name ? f : new File([ f ], n, {
+        type: f.type
+      });
+    }));
+    var x = bloque(files, nombreZip);
+    if (detalle) x.detalle = detalle;
+    var tanda = !!x.files, cuantos = files.length, total = pesoDe(x);
+    var porCantidad = resultados.length >= MAX_RES, porPeso = pesoGuardado() + total > MAX_MB * 1048576;
+    if (porCantidad || porPeso) {
+      if (tanda) bajarZip(x); else descargar(files[0]);
+      var que = tanda ? "se descargaron los " + cuantos + " archivos juntos en " + x.nombreZip + " y no quedaron guardados acá." : "se descargó y no quedó guardado acá.";
+      avisoResultados = porPeso && (total > MAX_MB * 1048576 || !resultados.length) ? (tanda ? "Este resultado pesa " + peso(total) + ": " : files[0].name + " pesa " + peso(total) + ": ") + que : "Se guardan hasta " + MAX_RES + " resultados o " + MAX_MB + " MB, y ya no hay lugar: " + (tanda ? "los " + cuantos + " archivos de este resultado " + que.replace(/^se descargaron los \d+ archivos /, "se descargaron ") : files[0].name + " " + que);
+      pintarResultados();
+      return;
+    }
+    resultados.unshift(x);
+    if (window.FM_DESCARGA_AUTOMATICA) files.forEach(function(f, k) {
+      setTimeout(function() {
+        descargar(f);
+      }, k * 250);
+    });
+    var lleno = resultados.length >= MAX_RES || pesoGuardado() >= MAX_MB * 1048576 * .98;
+    avisoResultados = lleno ? "Se guardan hasta " + MAX_RES + " resultados o " + MAX_MB + " MB: el próximo se descarga solo (si son varios archivos, en un ZIP)." : "";
+    pintarResultados();
+  }
+  function bajarZip(x, boton) {
+    if (x.zip) {
+      descargar(x.zip);
+      return;
+    }
+    if (boton) boton.disabled = true;
+    Promise.all(x.files.map(function(y) {
+      return y.file.arrayBuffer();
+    })).then(function(bufs) {
+      var m = {}, usados = {};
+      x.files.forEach(function(y, k) {
+        var n = y.file.name, b = n.replace(/(\.\w+)?$/, ""), e = (n.match(/\.\w+$/) || [ "" ])[0], c = 2;
+        while (usados[n.toLowerCase()]) n = b + " (" + c++ + ")" + e;
+        usados[n.toLowerCase()] = 1;
+        m[n] = [ new Uint8Array(bufs[k]), {
+          level: 0
+        } ];
+      });
+      x.zip = new File([ fflate.zipSync(m) ], x.nombreZip, {
+        type: "application/zip"
+      });
+      descargar(x.zip);
+    }).catch(function() {
+      aviso("No se pudo armar el ZIP. Probá descargar los archivos uno por uno.");
+    }).then(function() {
+      if (boton) boton.disabled = false;
+    });
+  }
+  function miniResultado(x) {
+    var f = x.file;
+    if (/^image\/(jpeg|png|webp|gif)/.test(f.type)) {
+      x.url = x.url || URL.createObjectURL(f);
+      return '<span class="mini"><img alt="" src="' + x.url + '"></span>';
+    }
+    if (f.type === "application/pdf" && window.FMMotor) {
+      if (!x.lienzo && !x.dibujando) {
+        x.dibujando = true;
+        FMMotor.dibujar({
+          file: f,
+          tipo: "pdf"
+        }, 0, 48, 0).then(function(c) {
+          x.lienzo = c;
+          var el = $('#resultados .res-fila[data-id="' + x.id + '"] > .mini');
+          if (el) {
+            el.textContent = "";
+            el.classList.remove("mini-pdf");
+            el.appendChild(c);
+          }
+        }).catch(function() {});
+      }
+      return '<span class="mini mini-pdf">PDF</span>';
+    }
+    return '<span class="mini">' + (f.name.match(/\.(\w+)$/) || [ , "" ])[1].toUpperCase().slice(0, 4) + "</span>";
+  }
+  function detalleHtml(x) {
+    return x.detalle ? '<div class="res-detalle">' + x.detalle.html(x.files ? x.nombreZip : x.file.name) + "</div>" : "";
+  }
+  if (!window.FOLIOMAKK_ESCRITORIO && navigator.canShare && navigator.share) {
+    window.FOLIOMAKK_PUEDE_COMPARTIR = function(files) {
+      try {
+        return navigator.canShare({
+          files: files
+        });
+      } catch (e) {
+        return false;
+      }
+    };
+    window.FOLIOMAKK_COMPARTIR = function(files) {
+      navigator.share({
+        files: files
+      }).catch(function() {});
+    };
+  }
+  function compartible(files) {
+    return !!window.FOLIOMAKK_COMPARTIR && (!window.FOLIOMAKK_PUEDE_COMPARTIR || window.FOLIOMAKK_PUEDE_COMPARTIR(files));
+  }
+  function filaResultado(x, sub) {
+    return '<li class="res-fila' + (x.detalle ? " con-detalle" : "") + '" data-id="' + x.id + '">' + miniResultado(x) + '<span class="nombre" title="' + esc(x.file.name) + '">' + esc(x.file.name) + '</span><span class="peso">' + peso(x.file.size) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="bajar">Descargar</button>' + (compartible([ x.file ]) ? '<button type="button" class="quitar" data-r="compartir">Compartir</button>' : "") + '<button type="button" class="quitar" data-r="quitar">Quitar</button>' + (AISLADA ? "" : '<button type="button" class="quitar" data-r="agregar">Agregar a la lista</button>') + '<button type="button" class="quitar" data-r="otra" aria-expanded="false">Usar en otra herramienta</button></span>' + '<div class="otras-herr" hidden></div>' + detalleHtml(x) + "</li>";
+  }
+  function filaTanda(x) {
+    var n = x.files.length;
+    return '<li class="res-fila res-tanda" data-id="' + x.id + '"><span class="mini mini-tanda">' + n + '</span><span class="nombre">' + n + " archivos</span>" + '<span class="peso">' + peso(pesoDe(x)) + "</span>" + '<span class="res-acc"><button type="button" class="boton-borde" data-r="zip">Descargar todos (ZIP)</button>' + (compartible(x.files.map(function(y) {
+      return y.file;
+    })) ? '<button type="button" class="quitar" data-r="compartir">Compartir</button>' : "") + '<button type="button" class="quitar ver-uno" data-r="ver" aria-expanded="' + (x.abierta ? "true" : "false") + '">Ver uno por uno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button type="button" class="quitar" data-r="quitar">Quitar</button></span>' + '<div class="res-sub"' + (x.abierta ? "" : " hidden") + '><ul class="res-lista">' + x.files.map(function(y) {
+      return filaResultado(y, true);
+    }).join("") + "</ul></div>" + detalleHtml(x) + "</li>";
+  }
+  function buscarRes(id) {
+    for (var i = 0; i < resultados.length; i++) {
+      var x = resultados[i];
+      if (x.id === id) return {
+        x: x,
+        i: i
+      };
+      if (x.files) for (var j = 0; j < x.files.length; j++) if (x.files[j].id === id) return {
+        x: x.files[j],
+        i: i,
+        tanda: x,
+        j: j
+      };
+    }
+    return null;
+  }
+  function sacarDeTanda(h) {
+    h.tanda.files.splice(h.j, 1);
+    h.tanda.zip = null;
+    if (!h.tanda.files.length) resultados.splice(h.i, 1); else if (h.tanda.files.length === 1) {
+      var y = h.tanda.files[0];
+      resultados[h.i] = {
+        file: y.file,
+        id: y.id,
+        lienzo: y.lienzo,
+        url: y.url
+      };
+    }
+  }
+  function ajustarFilas() {
+    $$("#resultados .res-fila").forEach(function(f) {
+      var n = $(".nombre", f);
+      if (!n || !n.offsetParent) return;
+      f.classList.remove("dos-lineas");
+      var acc = $(".res-acc", f);
+      if (n.clientWidth < 140 || acc && acc.offsetTop > n.offsetTop + n.offsetHeight / 2) f.classList.add("dos-lineas");
+    });
+  }
+  window.addEventListener("resize", function() {
+    if (resultados.length) ajustarFilas();
+  });
+  var pieAntes = 0;
+  function avisoHtml() {
+    return avisoResultados ? '<p class="aviso-res">' + esc(avisoResultados) + "</p>" : "";
+  }
+  function pintarResultados() {
+    var r = $("#resultados");
+    if (!r) return;
+    var habia = !!$(".res-caja", r);
+    if (!resultados.length) {
+      var caja0 = $(".res-caja", r);
+      if (caja0) {
+        var nb = $(".res-nota-borrado", r);
+        if (nb) contraer(nb);
+        contraer(caja0, function() {
+          r.innerHTML = avisoHtml();
+        });
+      } else r.innerHTML = avisoHtml();
+      pieAntes = 0;
+      return;
+    }
+    var uno = resultados.length < 2, unArchivo = uno && !resultados[0].files;
+    r.innerHTML = avisoHtml() + '<div class="res-caja"><p class="res-rotulo">' + (unArchivo ? "Resultado" : "Resultados") + '</p><ul class="res-lista">' + resultados.map(function(x) {
+      return x.files ? filaTanda(x) : filaResultado(x);
+    }).join("") + "</ul>" + '<div class="res-pie' + (uno ? " uno" : "") + '"><button type="button" class="quitar-todos" data-r="todos"' + (uno ? ' tabindex="-1" aria-hidden="true"' : "") + ">Quitar todos</button>" + '<button type="button" class="boton-principal bajar-todos" data-r="bajartodos"' + (uno ? ' tabindex="-1" aria-hidden="true"' : "") + ">Descargar todos</button></div></div>" + '<p class="res-nota-borrado">Tus archivos y resultados se borran al cerrar o recargar la pestaña.</p>';
+    var poner = function(y) {
+      if (y.lienzo) {
+        var el = $('.res-fila[data-id="' + y.id + '"] > .mini', r);
+        if (el) {
+          el.textContent = "";
+          el.classList.remove("mini-pdf");
+          el.appendChild(y.lienzo);
+        }
+      }
+    };
+    resultados.forEach(function(x) {
+      if (x.files) x.files.forEach(poner); else poner(x);
+    });
+    var caja = $(".res-caja", r), fila = function(id) {
+      return $('.res-fila[data-id="' + id + '"]', r);
+    };
+    ajustarFilas();
+    if (!habia) {
+      expandir(caja);
+      expandir($(".res-nota-borrado", r));
+    } else resultados.forEach(function(x) {
+      if (x.nuevo) expandir(fila(x.id));
+    });
+    if (habia && pieAntes < 2 && resultados.length > 1) expandir($(".res-pie", r));
+    pieAntes = resultados.length;
+    resultados.forEach(function(x) {
+      x.nuevo = false;
+    });
+    var av = $(".aviso-res", r);
+    if (av && avisoResultados) expandir(av);
+    $$(".res-detalle", r).forEach(function(d) {
+      var h0 = buscarRes(+d.closest(".res-fila").dataset.id);
+      d.addEventListener("click", function(e) {
+        if (h0 && h0.x.detalle && h0.x.detalle.alClic) h0.x.detalle.alClic(e, pintarResultados);
+      });
+    });
+    $$("button[data-r]", r).forEach(function(b) {
+      b.addEventListener("click", function() {
+        var li = b.closest(".res-fila"), h = li ? buscarRes(+li.dataset.id) : null, x = h && h.x;
+        if (b.dataset.r === "todos") {
+          avisoResultados = "";
+          var nb2 = $(".res-nota-borrado", r);
+          if (nb2) contraer(nb2);
+          contraer(caja, function() {
+            resultados = [];
+            pieAntes = 0;
+            r.innerHTML = "";
+          });
+        }
+        if (b.dataset.r === "quitar" || b.dataset.r === "agregar") {
+          if (b.dataset.r === "agregar") agregarArchivo(x.file);
+          avisoResultados = "";
+          if ($$(".res-fila", r).length === 1) {
+            var nb3 = $(".res-nota-borrado", r);
+            if (nb3) contraer(nb3);
+            contraer(caja, function() {
+              if (h.tanda) sacarDeTanda(h); else resultados.splice(h.i, 1);
+              resultados = [];
+              pieAntes = 0;
+              r.innerHTML = "";
+              if (b.dataset.r === "agregar") pintar();
+            });
+            return;
+          }
+          if (!h.tanda && resultados.length === 2) {
+            var pie = $(".res-pie", r);
+            contraer(pie, function() {
+              pie.classList.add("uno");
+              pie.style.overflow = "";
+            });
+          }
+          contraer(li, function() {
+            if (h.tanda) sacarDeTanda(h); else resultados.splice(h.i, 1);
+            if (b.dataset.r === "agregar") pintar();
+            pintarResultados();
+          });
+        }
+        if (b.dataset.r === "bajar") descargar(x.file);
+        if (b.dataset.r === "compartir" && window.FOLIOMAKK_COMPARTIR) window.FOLIOMAKK_COMPARTIR(x.files ? x.files.map(function(y) {
+          return y.file;
+        }) : [ x.file ]);
+        if (b.dataset.r === "zip") bajarZip(x, b);
+        if (b.dataset.r === "ver") {
+          var sub = $(".res-sub", li);
+          x.abierta = sub.hidden;
+          b.setAttribute("aria-expanded", x.abierta ? "true" : "false");
+          if (x.abierta) {
+            sub.hidden = false;
+            ajustarFilas();
+            expandir(sub);
+          } else contraer(sub, function() {
+            sub.hidden = true;
+            sub.style.overflow = "";
+          });
+        }
+        if (b.dataset.r === "otra") mostrarOtras(b, x.file);
+        if (b.dataset.r === "bajartodos") resultados.slice().reverse().reduce(function(l, y) {
+          return l.concat(archivosDe(y));
+        }, []).forEach(function(f, k) {
+          setTimeout(function() {
+            descargar(f);
+          }, k * 250);
+        });
+      });
+    });
+  }
+  var PASE = "foliomakk-pase", porPasar = {};
+  var SUGERIDA = {
+    "crear-formularios": [ "rellenar-formulario" ],
+    "rellenar-formulario": [ "firmar" ],
+    "editar-pdf": [ "firmar" ],
+    firmar: [ "poner-contrasena", "comprimir-a-pdf" ],
+    "convertir-a-pdf": [ "unir-a-pdf", "comprimir-a-pdf" ],
+    "unir-a-pdf": [ "ordenar-paginas", "numerar-paginas", "comprimir-a-pdf" ],
+    "ordenar-paginas": [ "comprimir-a-pdf" ],
+    rotar: [ "comprimir-a-pdf" ],
+    "borrar-paginas": [ "comprimir-a-pdf" ],
+    recortar: [ "comprimir-a-pdf" ],
+    "enderezar-escaneos": [ "reconocer-texto-ocr" ],
+    "reconocer-texto-ocr": [ "comprimir-a-pdf", "preparar-para-la-ia" ],
+    "tachar-datos": [ "poner-contrasena" ],
+    "quitar-contrasena": [ "editar-pdf" ],
+    "numerar-paginas": [ "firmar" ],
+    "marca-de-agua": [ "firmar" ],
+    "reparar-pdf": [ "comprimir-a-pdf" ]
+  };
+  function mostrarOtras(boton, file) {
+    var caja = boton.closest(".res-fila").querySelector(".otras-herr"), abierta = !caja.hidden;
+    if (abierta) {
+      boton.setAttribute("aria-expanded", "false");
+      contraer(caja, function() {
+        caja.hidden = true;
+        caja.innerHTML = "";
+      });
+      return;
+    }
+    var sirve = sirvePara(file);
+    var todas = Object.keys(C.herramientas).filter(sirve);
+    var boton1 = function(s) {
+      var h = C.herramientas[s];
+      return '<button type="button" class="herr" data-destino="' + s + '"><svg aria-hidden="true" viewBox="0 0 24 24">' + h.icono + "</svg><span>" + esc(h.nombre) + "</span></button>";
+    };
+    var sug = (SUGERIDA[ruta.slug] || []).filter(sirve);
+    if (!sug.length) sug = null;
+    if (!sug) {
+      abrirPase(file);
+      return;
+    }
+    var grupos = C.grupos.map(function(g) {
+      var hs = g[1].filter(sirve);
+      if (g[0] === "Convertir") todas.forEach(function(s) {
+        if (hs.indexOf(s) < 0 && C.herramientas[s].categoria === "Convertir" && !C.grupos.some(function(x) {
+          return x[1].indexOf(s) >= 0;
+        })) hs.push(s);
+      });
+      if (!hs.length) return "";
+      return '<div class="grupo"><h3>' + esc(g[0]) + "</h3>" + hs.map(boton1).join("") + "</div>";
+    }).join("");
+    caja.innerHTML = '<div class="grupo">' + (sug ? sug.map(boton1).join("") : "") + '<button type="button" class="herr" data-otras><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span>Otras herramientas</span></button></div>';
+    var mas = $("[data-otras]", caja);
+    if (mas) mas.addEventListener("click", function(e) {
+      e.stopPropagation();
+      abrirPase(file);
+    });
+    $$("[data-destino]", caja).forEach(function(d) {
+      d.addEventListener("click", function() {
+        pasar(d.dataset.destino, file);
+      });
+    });
+    caja.hidden = false;
+    boton.setAttribute("aria-expanded", "true");
+    expandir(caja);
+  }
+  function sirvePara(file) {
+    var tipo = tipoDe(file);
+    return function(s) {
+      var h = C.herramientas[s];
+      if (!h || s === ruta.slug) return false;
+      return AISLADA ? DESTINOS_OFFICE.indexOf(s) >= 0 : h.acepta.indexOf(tipo) >= 0 && h.acepta.indexOf("office") < 0 && (!h.cantidad || h.cantidad === 1);
+    };
+  }
+  var pase = null;
+  function abrirPase(file) {
+    var sirve = sirvePara(file);
+    pase = file;
+    panel.classList.add("en-pase");
+    $$("#grilla .herr").forEach(function(a) {
+      a.classList.toggle("fuera-pase", !sirve(a.dataset.slug));
+    });
+    var t = document.createElement("p");
+    t.className = "pase-titulo";
+    t.textContent = "Usar «" + (file.name || "") + "» en:";
+    $(".envoltura", panel).insertAdjacentElement("afterbegin", t);
+    raiz.classList.remove("cab-oculta");
+    abrirPanel();
+  }
+  function cerrarPase() {
+    if (!pase) return;
+    pase = null;
+    panel.classList.remove("en-pase");
+    $$("#grilla .fuera-pase").forEach(function(a) {
+      a.classList.remove("fuera-pase");
+    });
+    $$(".pase-titulo", panel).forEach(function(t) {
+      t.remove();
+    });
+  }
+  var canalPase = null;
+  function pasar(slug, file) {
+    var token = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    porPasar[token] = file;
+    if (!canalPase && window.BroadcastChannel) {
+      canalPase = new BroadcastChannel(PASE);
+      canalPase.onmessage = function(e) {
+        var t = e.data && e.data.pido;
+        if (!t || !porPasar[t]) return;
+        canalPase.postMessage({
+          token: t,
+          file: porPasar[t]
+        });
+        delete porPasar[t];
+      };
+    }
+    if (ESCRITORIO) {
+      delete porPasar[token];
+      ir(slug);
+      setTimeout(function() {
+        $("#quitar-todos").click();
+        agregar([ file ]);
+      }, 0);
+      return;
+    }
+    window.open(VISTA ? "./?recibe=" + token + "#/" + slug : direccion(slug) + "?recibe=" + token, "_blank");
+  }
+  (function recibir() {
+    if (!window.BroadcastChannel) return;
+    var q = new URLSearchParams(location.search), token = q.get("recibe");
+    if (!token) return;
+    q.delete("recibe");
+    try {
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    } catch (e) {}
+    var canal = new BroadcastChannel(PASE), listo = false;
+    canal.onmessage = function(e) {
+      if (!e.data || e.data.token !== token || listo) return;
+      listo = true;
+      canal.close();
+      agregar([ e.data.file ]);
+    };
+    canal.postMessage({
+      pido: token
+    });
+    setTimeout(function() {
+      if (!listo) {
+        listo = true;
+        canal.close();
+        aviso("No llegó el PDF de la otra pestaña.");
+      }
+    }, 5e3);
+  })();
+  var FORM = '<form class="escribinos" onsubmit="return false"><h3>Escribinos</h3><p>Contanos qué pasó, qué mejorarías o lo que quieras preguntar.</p>' + '<label>Tu mensaje<textarea rows="4"></textarea></label><label>Tu correo (opcional: dejalo solo si querés que te respondamos)<input type="email"></label>' + '<button type="submit" class="boton-principal">Enviar</button><p class="enviado" hidden>Recibido. Gracias por escribirnos.</p><p class="form-error" role="alert" hidden></p></form>';
+  var configSitio = null;
+  function config() {
+    return configSitio || (configSitio = (VISTA ? Promise.resolve({}) : fetch("/api/config").then(function(r) {
+      return r.ok ? r.json() : {};
+    })).catch(function() {
+      return {};
+    }));
+  }
+  var scriptTurnstile = null;
+  function cargarTurnstile() {
+    return scriptTurnstile || (scriptTurnstile = new Promise(function(ok, mal) {
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.onload = function() {
+        ok();
+      };
+      s.onerror = function() {
+        scriptTurnstile = null;
+        mal();
+      };
+      document.head.appendChild(s);
+    }));
+  }
+  function prepararVerificacion(f) {
+    if (f._prep) return f._prep;
+    return f._prep = config().then(function(c) {
+      if (!c.turnstile) return null;
+      return cargarTurnstile().then(function() {
+        var caja = document.createElement("div");
+        caja.className = "verificacion";
+        $("button[type=submit]", f).insertAdjacentElement("beforebegin", caja);
+        f._tsId = window.turnstile.render(caja, {
+          sitekey: c.turnstile,
+          appearance: "interaction-only",
+          execution: "execute",
+          language: window.FM_LANG || "es",
+          callback: function(tk) {
+            var cb = f._alToken;
+            f._alToken = null;
+            if (cb) cb(tk);
+          },
+          "error-callback": function() {
+            var cb = f._alToken;
+            f._alToken = null;
+            if (cb) cb("");
+          }
+        });
+        return f._tsId;
+      });
+    });
+  }
+  function tokenNuevo(f) {
+    return prepararVerificacion(f).then(function(id) {
+      if (id === null || id === undefined) return null;
+      return new Promise(function(ok) {
+        f._alToken = ok;
+        if (f._usado) window.turnstile.reset(id);
+        f._usado = true;
+        window.turnstile.execute(id);
+      });
+    });
+  }
+  function activarForm(r) {
+    var f = $("form.escribinos", r);
+    if (!f) return;
+    var boton = $("button[type=submit]", f), err = $(".form-error", f), ok = $(".enviado", f);
+    f.addEventListener("focusin", function() {
+      prepararVerificacion(f).catch(function() {});
+    });
+    function mostrarError(t) {
+      err.textContent = t;
+      if (err.hidden) {
+        err.hidden = false;
+        expandir(err);
+      }
+    }
+    f.addEventListener("submit", function() {
+      if (boton.disabled) return;
+      var texto = $("textarea", f).value.trim(), correo = $("input[type=email]", f).value.trim();
+      if (!texto) {
+        mostrarError("Escribí tu mensaje.");
+        return;
+      }
+      if (!err.hidden) contraer(err, function() {
+        err.hidden = true;
+        err.style.overflow = "";
+      });
+      boton.disabled = true;
+      boton.textContent = "Enviando…";
+      var ts = f.closest("#ts-respuesta"), causa = ts && $(".ts-causas button[aria-pressed=true]", ts);
+      var datosMsj = {
+        tipo: ts ? "te-sirvio" : "escribinos",
+        herramienta: ruta.tipo === "herramienta" ? ruta.slug : "",
+        causa: causa ? FM_ES(causa) : "",
+        mensaje: texto,
+        correo: correo
+      };
+      (window.FOLIOMAKK_MENSAJE ? window.FOLIOMAKK_MENSAJE(datosMsj) : tokenNuevo(f).then(function(tk) {
+        if (tk === "") throw 0;
+        datosMsj.token = tk;
+        return fetch("/api/mensaje", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json"
+          },
+          body: JSON.stringify(datosMsj)
+        });
+      })).then(function(r) {
+        if (!r.ok) throw 0;
+        return r.json();
+      }).then(function(d) {
+        if (!d || !d.ok) throw 0;
+        $("textarea", f).value = "";
+        $("input[type=email]", f).value = "";
+        if (ok.hidden) {
+          ok.hidden = false;
+          expandir(ok);
+        }
+      }).catch(function() {
+        mostrarError("No se pudo enviar. Probá de nuevo en un rato.");
+      }).then(function() {
+        boton.disabled = false;
+        boton.textContent = "Enviar";
+      });
+    });
+  }
+  function rango(n, cortes, nombres) {
+    for (var i = 0; i < cortes.length; i++) if (n <= cortes[i]) return nombres[i];
+    return nombres[nombres.length - 1];
+  }
+  function contar(d) {
+    if (VISTA && !window.FOLIOMAKK_CONTAR || navigator.onLine === false) return;
+    d.herramienta = ruta.tipo === "herramienta" ? ruta.slug : "portada";
+    var tot = archivos.reduce(function(s, a) {
+      return s + a.file.size;
+    }, 0);
+    d.cantidad = archivos.length ? rango(archivos.length, [ 1, 5, 20 ], [ "1", "2-5", "6-20", "21+" ]) : "";
+    d.tamano = archivos.length ? rango(tot / 1048576, [ 1, 10, 50 ], [ "<1 MB", "1-10 MB", "10-50 MB", "50 MB+" ]) : "";
+    d.opciones = $$(".h-opciones .desp").filter(function(x) {
+      return !x.closest("[hidden]");
+    }).map(function(x) {
+      return FM_ES($(".desp-rotulo", x)).replace(/:$/, "") + ": " + FM_ES($(".desp-valor", x));
+    }).join(" · ").slice(0, 600);
+    try {
+      var cuerpo = JSON.stringify(d);
+      if (window.FOLIOMAKK_CONTAR) {
+        window.FOLIOMAKK_CONTAR(d);
+        return;
+      }
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/contar", new Blob([ cuerpo ], {
+        type: "application/json"
+      })))) fetch("/api/contar", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json"
+        },
+        body: cuerpo,
+        keepalive: true
+      }).catch(function() {});
+    } catch (e) {}
+  }
+  function teSirvio() {
+    var r = $("#ts-respuesta");
+    $$("[data-ts]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        if (!r.dataset.contado) {
+          r.dataset.contado = "1";
+          contar({
+            accion: "te-sirvio",
+            resultado: b.dataset.ts === "si" ? "si" : "no"
+          });
+        }
+        if (b.dataset.ts === "si") {
+          cambiarAlto(r, function() {
+            r.innerHTML = '<p>Nos alegra. Si creés que podemos mejorar algo, <a href="' + direccion("escribinos") + '">podés escribirnos</a>.</p>';
+          });
+          return;
+        }
+        cambiarAlto(r, function() {
+          r.innerHTML = '<p>Lamentamos que no te haya servido. ¿Qué pasó?</p><div class="ts-causas">' + [ "Dio un error", "El resultado no fue el que esperaba", "Le faltó algo que necesitaba", "Otra cosa" ].map(function(c) {
+            return '<button type="button">' + c + "</button>";
+          }).join("") + "</div>";
+        });
+        $$(".ts-causas button", r).forEach(function(c) {
+          c.addEventListener("click", function() {
+            $$(".ts-causas button", r).forEach(function(o) {
+              o.setAttribute("aria-pressed", o === c);
+            });
+            if (!$("form", r)) {
+              r.insertAdjacentHTML("beforeend", FORM);
+              activarForm(r);
+              expandir($("form", r));
+            }
+          });
+        });
+      });
+    });
+  }
+  document.addEventListener("click", function(e) {
+    var sum = e.target.closest && e.target.closest("details > summary");
+    if (!sum || QUIETO || !sum.parentNode.animate) return;
+    var det = sum.parentNode;
+    e.preventDefault();
+    if (det.dataset.animando) return;
+    det.dataset.animando = "1";
+    var inicio = det.offsetHeight, fin, anim;
+    det.style.overflow = "hidden";
+    if (!det.open) {
+      det.open = true;
+      fin = det.offsetHeight;
+      anim = det.animate([ {
+        height: inicio + "px"
+      }, {
+        height: fin + "px"
+      } ], {
+        duration: DUR,
+        easing: RESORTE
+      });
+      $$("p", det).forEach(function(p) {
+        p.animate([ {
+          opacity: 0
+        }, {
+          opacity: 1
+        } ], {
+          duration: DUR,
+          easing: RESORTE
+        });
+      });
+      anim.onfinish = function() {
+        det.style.overflow = "";
+        delete det.dataset.animando;
+      };
+    } else {
+      fin = sum.offsetHeight + parseFloat(getComputedStyle(det).paddingTop) + parseFloat(getComputedStyle(det).paddingBottom);
+      anim = det.animate([ {
+        height: inicio + "px"
+      }, {
+        height: fin + "px"
+      } ], {
+        duration: DUR,
+        easing: RESORTE
+      });
+      $$("p", det).forEach(function(p) {
+        p.animate([ {
+          opacity: 1
+        }, {
+          opacity: 0
+        } ], {
+          duration: DUR,
+          easing: RESORTE,
+          fill: "forwards"
+        }).onfinish = function() {
+          this.cancel();
+        };
+      });
+      anim.onfinish = function() {
+        det.open = false;
+        det.style.overflow = "";
+        delete det.dataset.animando;
+      };
+    }
+  });
+  $$("[data-cripto]").forEach(function(a) {
+    a.addEventListener("click", function(e) {
+      e.preventDefault();
+      var ok = function() {
+        var t = FM_ES(a);
+        a.textContent = "Dirección copiada";
+        setTimeout(function() {
+          a.textContent = t;
+        }, 2200);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(a.dataset.cripto).then(ok, function() {});
+    });
+  });
+  function pintarTexto(slug) {
+    var v = vistas.texto, html = "";
+    if (slug === "preguntas-frecuentes") {
+      html = "<h1>Preguntas frecuentes</h1>" + faqHtml(C.comunes) + FORM;
+      document.title = "Preguntas frecuentes — Foliomakk";
+    } else if (slug === "escribinos") {
+      html = FORM.replace("<h3>Escribinos</h3>", "<h1>Escribinos</h1>");
+      document.title = "Escribinos — Foliomakk";
+    } else {
+      var enLista = false, enPasos = false;
+      C.paginas[slug].forEach(function(b) {
+        if (b[0] !== "li" && enLista) {
+          html += "</ul>";
+          enLista = false;
+        }
+        if (b[0] !== "ol" && enPasos) {
+          html += "</ol>";
+          enPasos = false;
+        }
+        if (b[0] === "li" && !enLista) {
+          html += "<ul>";
+          enLista = true;
+        }
+        if (b[0] === "ol" && !enPasos) {
+          html += "<ol>";
+          enPasos = true;
+        }
+        if (b[0] === "ol") {
+          html += "<li>" + esc(b[1]) + "</li>";
+          return;
+        }
+        if (b[0] === "widget") {
+          html += '<div class="sa-caja" id="sa-caja"></div>';
+          return;
+        }
+        if (b[0] === "q") {
+          html += "<details><summary>" + esc(b[1]) + "</summary><p>" + esc(b[2]).replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>') + "</p></details>";
+          return;
+        }
+        var t = esc(b[1]).replace(/(https?:\/\/[^\s]+?)([.,]?)(\s|$)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>$2$3').replace(/Licencias de los programas de otros/, '<a href="/vendor/LEEME-licencias.txt" target="_blank" rel="noopener">$&</a>').replace(/support@thormakk\.dev/g, '<a href="mailto:support@thormakk.dev">support@thormakk.dev</a>');
+        html += "<" + b[0] + ">" + t + "</" + b[0] + ">";
+        if (b[0] === "h1") document.title = b[1] + " — Foliomakk";
+      });
+      if (enLista) html += "</ul>";
+      if (enPasos) html += "</ol>";
+    }
+    v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad"><div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div></aside></div>';
+    activarForm(v);
+    if ($("#sa-caja", v)) pintarSinAnuncios();
+  }
+  var SA = "foliomakk-sin-anuncios", SA_VISTA = "foliomakk-sin-anuncios-confirmada";
+  function claveGuardada() {
+    try {
+      return JSON.parse(localStorage.getItem(SA) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function guardarClave(c) {
+    try {
+      if (c) localStorage.setItem(SA, JSON.stringify(c)); else {
+        localStorage.removeItem(SA);
+        sessionStorage.removeItem(SA_VISTA);
+      }
+    } catch (e) {}
+    document.documentElement.classList.toggle("sin-anuncios", !!c);
+    document.documentElement.dataset.anuncio = c ? "ninguno" : "columna";
+  }
+  function fechaLarga(iso) {
+    return new Date(iso).toLocaleDateString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+  function nombreNavegador() {
+    var u = navigator.userAgent, n = /Edg\//.test(u) ? "Edge" : /OPR\/|Opera/.test(u) ? "Opera" : /Firefox\//.test(u) ? "Firefox" : /Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "Navegador";
+    var s = /Windows/.test(u) ? "Windows" : /iPhone|iPad/.test(u) ? "iPhone o iPad" : /Mac OS X|Macintosh/.test(u) ? "Mac" : /Android/.test(u) ? "Android" : /Linux/.test(u) ? "Linux" : "otro sistema";
+    return n + " en " + s;
+  }
+  function claveSinAnuncios(ruta, datos) {
+    return fetch("/api/clave/" + ruta, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json"
+      },
+      body: JSON.stringify(datos)
+    }).then(function(r) {
+      return r.json().catch(function() {
+        return {};
+      }).then(function(d) {
+        d._http = r.status;
+        return d;
+      });
+    });
+  }
+  function confirmarClave() {
+    var c = claveGuardada();
+    if (!c || VISTA) return;
+    try {
+      if (sessionStorage.getItem(SA_VISTA)) return;
+    } catch (e) {}
+    if (c.vence && new Date(c.vence) <= new Date) {
+      guardarClave(null);
+      return;
+    }
+    claveSinAnuncios("validar", {
+      clave: c.clave,
+      activacion: c.activacion
+    }).then(function(d) {
+      if (d.vigente) {
+        try {
+          sessionStorage.setItem(SA_VISTA, "1");
+        } catch (e) {}
+        if (d.vence && d.vence !== c.vence) {
+          c.vence = d.vence;
+          guardarClave(c);
+        }
+      } else if (d.vigente === false) {
+        guardarClave(null);
+        if ($("#sa-caja")) pintarSinAnuncios();
+      }
+    }, function() {});
+  }
+  function pintarSinAnuncios(mensaje, lista) {
+    var caja = $("#sa-caja");
+    if (!caja) return;
+    var c = claveGuardada(), h = "";
+    if (c) {
+      h = '<p class="sa-estado">' + esc(mensaje && mensaje.ok ? mensaje.ok : "Foliomakk no mostrará anuncios en este navegador hasta el " + fechaLarga(c.vence) + ".") + "</p>" + '<button type="button" class="boton-borde" id="sa-liberar-propio">Liberar este navegador</button>';
+    } else {
+      h = '<a class="boton-principal sa-comprar" id="sa-comprar" href="#" target="_blank" rel="noopener">Comprar</a>' + '<form class="sa-form" id="sa-form" onsubmit="return false"><label>Tu clave<input type="text" id="sa-clave" autocomplete="off" spellcheck="false"></label>' + '<button type="submit" class="boton-borde" id="sa-activar">Activar</button></form>' + (mensaje && mensaje.error ? '<p class="sa-error" role="alert">' + esc(mensaje.error) + "</p>" : "") + (lista ? '<ul class="sa-lista">' + lista.map(function(a) {
+        return "<li><span>" + esc(a.etiqueta) + " · activada el " + esc(fechaLarga(a.fecha)) + '</span><button type="button" class="quitar" data-liberar="' + esc(a.id) + '">Liberar</button></li>';
+      }).join("") + "</ul>" : "");
+    }
+    caja.innerHTML = h;
+    var comprar = $("#sa-comprar", caja);
+    if (comprar) config().then(function(cf) {
+      if (cf.comprar) comprar.href = cf.comprar; else comprar.removeAttribute("href");
+    });
+    var lp = $("#sa-liberar-propio", caja);
+    if (lp) lp.addEventListener("click", function() {
+      lp.disabled = true;
+      claveSinAnuncios("liberar", {
+        clave: c.clave,
+        activacion: c.activacion
+      }).then(function(d) {
+        if (d.ok) {
+          guardarClave(null);
+          pintarSinAnuncios();
+        } else {
+          lp.disabled = false;
+        }
+      }, function() {
+        lp.disabled = false;
+        pintarSinAnuncios({
+          error: "No se pudo conectar. Probá de nuevo en un rato."
+        });
+      });
+    });
+    var f = $("#sa-form", caja);
+    if (f) f.addEventListener("submit", function() {
+      activarClave($("#sa-clave", caja).value.trim());
+    });
+    $$("[data-liberar]", caja).forEach(function(b) {
+      b.addEventListener("click", function() {
+        var clave = caja.dataset.clave;
+        b.disabled = true;
+        claveSinAnuncios("liberar", {
+          clave: clave,
+          activacion: b.dataset.liberar
+        }).then(function(d) {
+          if (d.ok) activarClave(clave); else {
+            b.disabled = false;
+            pintarSinAnuncios({
+              error: "No se pudo conectar. Probá de nuevo en un rato."
+            });
+          }
+        }, function() {
+          b.disabled = false;
+          pintarSinAnuncios({
+            error: "No se pudo conectar. Probá de nuevo en un rato."
+          });
+        });
+      });
+    });
+  }
+  function activarClave(clave) {
+    var caja = $("#sa-caja");
+    if (!clave || !caja) return;
+    var b = $("#sa-activar", caja);
+    if (b) {
+      b.disabled = true;
+      b.textContent = "Activando…";
+    }
+    claveSinAnuncios("activar", {
+      clave: clave,
+      etiqueta: nombreNavegador()
+    }).then(function(d) {
+      if (d.estado === "activa") {
+        guardarClave({
+          clave: clave,
+          activacion: d.activacion,
+          vence: d.vence
+        });
+        try {
+          sessionStorage.setItem(SA_VISTA, "1");
+        } catch (e) {}
+        pintarSinAnuncios({
+          ok: "Listo. Foliomakk no mostrará anuncios en este navegador hasta el " + fechaLarga(d.vence) + "."
+        });
+        return;
+      }
+      var m = d.estado === "invalida" ? "Esa clave no es válida. Revisá que esté completa, tal como llegó en el correo de Polar." : d.estado === "vencida" ? d.vence ? "Esa clave venció el " + fechaLarga(d.vence) + "." : "Esa clave ya no está activa." : d.estado === "inactiva" ? "Esa clave ya no está activa." : d.estado === "sin-lugar" ? "Esta clave ya está activa en 3 navegadores. Para activarla acá, liberá uno:" : "No se pudo conectar. Probá de nuevo en un rato.";
+      caja.dataset.clave = clave;
+      pintarSinAnuncios({
+        error: m
+      }, d.estado === "sin-lugar" ? d.activaciones : null);
+      var i = $("#sa-clave", caja);
+      if (i) i.value = clave;
+    }, function() {
+      pintarSinAnuncios({
+        error: "No se pudo conectar. Probá de nuevo en un rato."
+      });
+      var i = $("#sa-clave", caja);
+      if (i) i.value = clave;
+    });
+  }
+  function arrancar() {
+    mostrar();
+    primeraCarga = false;
+    recibirEntrega();
+    confirmarClave();
+  }
+  var hayEntrega = false;
+  try {
+    hayEntrega = !!sessionStorage.getItem(CLAVE_PASE);
+  } catch (e) {}
+  var r0 = leerRuta();
+  if (r0.tipo === "herramienta" || r0.tipo === "secuencias" || hayEntrega) cargarTodo(true).then(arrancar, arrancar); else {
+    arrancar();
+    cargarEnFondo();
+  }
+})();
