@@ -1042,3 +1042,16 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .sec-r-par:not(:last-child)::after{content:" ·"}
 .sec-resumen .sec-r-boton{flex:none;min-height:30px;padding:0 12px;margin-left:auto}
 .sec-fila:has(+ .sec-resumen){margin-bottom:0;border-radius:12px 12px 0 0}
+
+/* (01/12, Marcelo) Celular: donde el nombre no entra en la barra (menos de 430 px) queda solo el ícono, y el nombre
+   pasa a la portada, junto al ícono grande (como Imagomakk). Entre 400 y 429 px la barra se partía en dos alturas. */
+.marca-grande{display:none}
+@media (max-width:429px){
+  .cabecera .marca-texto{display:none}
+  .marca-grande{display:block;font-family:"Instrument Serif",serif;font-size:40px;line-height:1;color:var(--tx)}
+  .marca-grande i{color:var(--acento)}
+}
+
+/* (01/12, Marcelo 14:45) Celular: mismo espacio entre ícono, Herramientas y el par idioma+tema. */
+@media (max-width:640px){.cabecera > .envoltura{display:flex;justify-content:space-between;align-items:center;column-gap:8px}}
+@media (max-width:640px){.cabecera > .envoltura > nav.nav{gap:0}} /* sin el hueco de los enlaces ocultos */
