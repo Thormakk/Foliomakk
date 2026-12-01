@@ -150,7 +150,8 @@
       file: f,
       tipo: raro ? "otro" : t,
       raro: raro,
-      url: t === "img" && !raro ? URL.createObjectURL(f) : null
+      url: t === "img" && !raro ? URL.createObjectURL(f) : null,
+      clave: f._clave != null ? f._clave : undefined
     });
   }
   var avisoRechazo = "";
@@ -526,7 +527,13 @@
     } else if (!t && !el.hidden) el.hidden = true;
   }
   var sinAvisar = false;
+  var congelada = false;
   function pintar() {
+    if (congelada) {
+      actualizarEstado();
+      if (!sinAvisar) avisarArchivos();
+      return;
+    }
     var previo = lista.scrollTop;
     rotuloTrabajo();
     revisarFirmas();
@@ -581,6 +588,7 @@
     marcarGrilla();
     ubicarAnuncio();
     if (!sinAvisar) avisarArchivos();
+    document.dispatchEvent(new CustomEvent("foliomakk-archivos"));
   }
   var elegidoId = null;
   function conGrilla() {
@@ -1053,6 +1061,11 @@
   });
   function actualizarEstado() {
     var n = archivos.length;
+    if (ruta.tipo === "herramienta" && enVentana) {
+      avisoPeso();
+      avisoFirma();
+      return;
+    }
     if (ruta.tipo === "herramienta") {
       var m = motivo(ruta.slug) || avisoRechazo;
       estado.innerHTML = m ? esc(m) : "";
@@ -1256,8 +1269,9 @@
   var cargasAnuncio = 1;
   var textoZonaPortada = [ FM_ES($("#zona .zona-titulo")), FM_ES($("#zona .boton-elegir")) ];
   var destino = null;
+  var enVentana = null, cerrandoVentana = false;
   function leerRuta() {
-    var h = VISTA ? destino !== null ? destino : (location.hash || "").replace(/^#\/?/, "") : slugDe(FM_RUTA());
+    var h = destino !== null ? destino : VISTA ? (location.hash || "").replace(/^#\/?/, "") : slugDe(FM_RUTA());
     if (ALIAS[h]) h = ALIAS[h];
     if (!h) return {
       tipo: "portada"
@@ -1289,7 +1303,7 @@
       if (AISLADA) raiz.setAttribute("data-aislada", ""); else raiz.removeAttribute("data-aislada");
     }
     Object.keys(vistas).forEach(function(k) {
-      vistas[k].hidden = k !== ruta.tipo;
+      vistas[k].hidden = k !== ruta.tipo && !(enVentana && k === "secuencias");
     });
     if (ruta.tipo !== "herramienta" && herrActual) {
       herrActual = null;
@@ -1317,14 +1331,19 @@
       }
     } else if (ruta.tipo === "herramienta") {
       pintarHerramienta(C.herramientas[ruta.slug]);
-      if (window.FMSecuencia) FMSecuencia.alMostrar(ruta.slug);
-      document.title = C.herramientas[ruta.slug].titulo + " — Foliomakk";
-      if (anterior.tipo !== "herramienta" || anterior.slug !== ruta.slug) renovarAnuncio();
+      if (!enVentana) {
+        document.title = C.herramientas[ruta.slug].titulo + " — Foliomakk";
+        if (!cerrandoVentana && (anterior.tipo !== "herramienta" || anterior.slug !== ruta.slug)) renovarAnuncio();
+      }
     } else {
       pintarTexto(ruta.slug);
     }
     cerrarPanel();
     if (ESCRITORIO) document.dispatchEvent(new CustomEvent("foliomakk-ruta"));
+    if (enVentana) {
+      actualizarEstado();
+      return;
+    }
     $$(".nav-sec").forEach(function(a) {
       if (ruta.tipo === "secuencias") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -1339,7 +1358,7 @@
     actualizarEstado();
     marcarGrilla();
     ubicarAnuncio();
-    if (!primeraCarga) window.scrollTo(0, 0);
+    if (!primeraCarga && !cerrandoVentana) window.scrollTo(0, 0);
   }
   function ubicarAnuncio() {
     var capa = $("#capa-anuncio");
@@ -1382,6 +1401,56 @@
     mostrar();
   }
   window.FOLIOMAKK_IR = ir;
+  window.FOLIOMAKK_VENTANA = function(slug, modo) {
+    var b = document.body;
+    if (slug) {
+      var nueva = !enVentana;
+      enVentana = modo || "opciones";
+      b.classList.add("sec-ventana");
+      b.classList.toggle("sec-ventana-oculta", enVentana === "proceso");
+      if (nueva) b.classList.remove("sec-ventana-sale");
+      if (ruta.tipo === "herramienta" && ruta.slug === slug) return;
+      destino = slug;
+      mostrar();
+      vistas.herramienta.scrollTop = 0;
+      return;
+    }
+    if (!enVentana) return;
+    var cerrar = function() {
+      herrActual = null;
+      oyentesArchivos = [];
+      oyentesOpcion = [];
+      captura = null;
+      enVentana = null;
+      destino = null;
+      vistas.herramienta.hidden = true;
+      vistas.herramienta.innerHTML = "";
+      b.classList.remove("sec-ventana", "sec-ventana-oculta", "sec-ventana-sale");
+      if (VISTA) {
+        cerrandoVentana = true;
+        try {
+          mostrar();
+        } finally {
+          cerrandoVentana = false;
+        }
+        return;
+      }
+      ruta = leerRuta();
+      vistas.secuencias.hidden = false;
+      if (window.FMDecorarLista) FMDecorarLista();
+      actualizarEstado();
+      marcarGrilla();
+    };
+    if (enVentana === "proceso" || QUIETO) {
+      cerrar();
+      return;
+    }
+    b.classList.add("sec-ventana-sale");
+    setTimeout(cerrar, DUR);
+  };
+  window.FOLIOMAKK_EN_VENTANA = function() {
+    return enVentana || (cerrandoVentana ? "cerrando" : null);
+  };
   window.FOLIOMAKK_RUTA = function() {
     return ruta.slug || "";
   };
@@ -1932,10 +2001,12 @@
     v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? "" : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
       return '<section class="h-sec"><h2>' + esc(s.t) + "</h2>" + lista_(s.l) + "</section>";
     }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? "" : '<div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div>') + "</aside></div>";
-    $("#lugar-zona-herr").appendChild(zona);
-    $("#lugar-zona-herr").appendChild(estado);
-    $("#zona .zona-titulo").textContent = h.zona[0];
-    $("#zona .boton-elegir").textContent = h.zona[1];
+    if (!enVentana) {
+      $("#lugar-zona-herr").appendChild(zona);
+      $("#lugar-zona-herr").appendChild(estado);
+      $("#zona .zona-titulo").textContent = h.zona[0];
+      $("#zona .boton-elegir").textContent = h.zona[1];
+    }
     $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
     });
@@ -2648,6 +2719,55 @@
     capturar: function(c) {
       captura = c;
     },
+    congelarLista: function(si) {
+      congelada = !!si;
+    },
+    motivoHerramienta: function() {
+      return ruta.tipo === "herramienta" ? motivo(ruta.slug) || avisoRechazo || "" : "";
+    },
+    repintarResultados: function() {
+      pintarResultados();
+    },
+    entregarResultados: function(files, nombreZip) {
+      entregar(files, nombreZip);
+    },
+    cancelarProceso: function() {
+      if (enCurso && enCurso.cancelar) enCurso.cancelar();
+    },
+    tarjetaPaso: function(rotulo, botones, espejo) {
+      $$(".sec-tarjeta").forEach(function(t) {
+        t.remove();
+      });
+      var b = $("#procesar");
+      if (!b) return function() {};
+      var t = document.createElement("div");
+      t.className = "sec-tarjeta";
+      t.setAttribute("role", "group");
+      var r = Array.isArray(rotulo) ? rotulo : [ rotulo ];
+      t.innerHTML = "<p>" + esc(r[0]) + "</p>" + (r[1] ? '<p class="sec-tarjeta-sub">' + esc(r[1]) + "</p>" : "") + '<div class="sec-tarjeta-botones">' + botones.map(function(x, i) {
+        return '<button type="button" class="' + (i ? "boton-borde" : "boton-principal") + '" data-i="' + i + '">' + esc(x[0]) + "</button>";
+      }).join("") + "</div>";
+      b.hidden = true;
+      b.insertAdjacentElement("afterend", t);
+      var reloj = espejo ? setInterval(function() {
+        var p = $("#procesar"), b1 = $(".sec-tarjeta-botones button", t);
+        if (p && b1) b1.disabled = p.disabled;
+      }, 250) : null;
+      var cerrar = function() {
+        clearInterval(reloj);
+        t.remove();
+        var b2 = $("#procesar");
+        if (b2) b2.hidden = false;
+      };
+      t.addEventListener("click", function(e) {
+        var x = e.target.closest("[data-i]");
+        if (x && !x.disabled) {
+          cerrar();
+          botones[+x.dataset.i][1]();
+        }
+      });
+      return cerrar;
+    },
     capturando: function() {
       return !!captura;
     },
@@ -3017,8 +3137,12 @@
   function avisoHtml() {
     return avisoResultados ? '<p class="aviso-res">' + esc(avisoResultados) + "</p>" : "";
   }
+  function cajaResultados() {
+    var s = !enVentana && $(".secuencias #resultados");
+    return s && s.offsetParent !== null ? s : $("#resultados");
+  }
   function pintarResultados() {
-    var r = $("#resultados");
+    var r = cajaResultados();
     if (!r) return;
     var habia = !!$(".res-caja", r);
     if (!resultados.length) {

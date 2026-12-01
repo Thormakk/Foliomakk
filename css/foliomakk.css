@@ -1042,22 +1042,14 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .sec-r-par:not(:last-child)::after{content:" ·"}
 .sec-resumen .sec-r-boton{flex:none;min-height:30px;padding:0 12px;margin-left:auto}
 .sec-fila:has(+ .sec-resumen){margin-bottom:0;border-radius:12px 12px 0 0}
-
-/* (01/12, Marcelo) Celular: donde el nombre no entra en la barra (menos de 430 px) queda solo el ícono, y el nombre
-   pasa a la portada, junto al ícono grande (como Imagomakk). Entre 400 y 429 px la barra se partía en dos alturas. */
 .marca-grande{display:none}
 @media (max-width:429px){
   .cabecera .marca-texto{display:none}
   .marca-grande{display:block;font-family:"Instrument Serif",serif;font-size:40px;line-height:1;color:var(--tx)}
   .marca-grande i{color:var(--acento)}
 }
-
-/* (01/12, Marcelo 14:45) Celular: mismo espacio entre ícono, Herramientas y el par idioma+tema. */
 @media (max-width:640px){.cabecera > .envoltura{display:flex;justify-content:space-between;align-items:center;column-gap:8px}}
-@media (max-width:640px){.cabecera > .envoltura > nav.nav{gap:0}} /* sin el hueco de los enlaces ocultos */
-
-/* (01/12, Marcelo) Los cinco enlaces de la barra a la misma distancia entre sí (--sep-nav), y el grupo entero centrado en la
-   barra (antes se centraban Herramientas y Secuencias, y el resto se acomodaba a los costados con otras distancias). */
+@media (max-width:640px){.cabecera > .envoltura > nav.nav{gap:0}} 
 @media (min-width:1000px){
   .cabecera{--sep-nav:32px}
   .cabecera > .envoltura > nav.nav{display:flex;grid-column:2;grid-row:1;gap:var(--sep-nav)}
@@ -1066,3 +1058,29 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .cabecera .par-centro .nav-sec{margin-left:0}
 }
 @media (min-width:1000px) and (max-width:1799px){.cabecera{--sep-nav:20px}}
+.sec-herrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px;margin:22px 0}
+.sec-grupo{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.sec-grupo h3{flex-basis:100%;margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.sec-procesar{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px;align-items:center;color:var(--tx);font-weight:600;font-size:14px}
+.sec-procesar>span{margin-right:4px}
+.sec-procesar .boton-principal{width:auto;padding:0 22px}
+.sec-trabajo{z-index:55}
+.sec-trabajo .proc-texto{max-width:420px;text-align:center;overflow-wrap:anywhere}
+.sec-aviso span{display:inline}
+.secuencias #resultados{margin-top:24px}
+.sec-tarjeta{margin-top:8px;padding:16px;border:1px solid var(--acento);border-radius:8px;background:var(--hoja);display:flex;flex-direction:column;gap:10px;animation:aparecer .46s var(--resorte,ease)}
+.sec-tarjeta p{margin:0 0 2px;font-weight:600;color:var(--tx);font-size:15px}
+.sec-tarjeta .sec-tarjeta-sub{font-weight:400;color:var(--sec);font-size:14px;margin-top:-6px}
+.sec-tarjeta-botones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.h-opciones .sec-tarjeta-botones button,.sec-tarjeta-botones button{width:100%;min-height:44px;margin:0;padding:0 10px;font-size:15px}
+body.sec-ventana{overflow:hidden}
+body.sec-ventana::before{content:"";position:fixed;inset:0;z-index:44;background:rgba(20,18,15,.5);animation:aparecer .46s var(--resorte)}
+body.sec-ventana #vista-herramienta{position:fixed;z-index:45;top:3vh;left:0;right:0;margin:0 auto;width:min(1280px,94vw);max-height:94vh;overflow:auto;overscroll-behavior:contain;
+  background:var(--bg);border:1px solid var(--linea2);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:aparecer .46s var(--resorte)}
+body.sec-ventana #vista-herramienta .h-cuerpo{padding-top:8px;padding-bottom:28px}
+body.sec-ventana #vista-herramienta .anuncio,body.sec-ventana #vista-herramienta .h-sec,body.sec-ventana #vista-herramienta .te-sirvio,
+body.sec-ventana #vista-herramienta #lugar-zona-herr,body.sec-ventana #vista-herramienta #resultados{display:none!important}
+body.sec-ventana .h-opciones{top:16px}
+body.sec-ventana-oculta::before{display:none}
+body.sec-ventana-oculta #vista-herramienta{visibility:hidden;animation:none}
+body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0;transition:opacity .46s var(--resorte)}
