@@ -1,5 +1,17 @@
 (function() {
   "use strict";
+  function T(m, p) {
+    return window.FM_F ? FM_F(m, p) : String(m).replace(/\{(\d)\}/g, function(x, n) {
+      return p[+n];
+    });
+  }
+  function tal(s) {
+    return {
+      toString: function() {
+        return String(s);
+      }
+    };
+  }
   var FM_ES = window.FM_ES || function(el) {
     return el ? el.textContent : "";
   };
@@ -2145,7 +2157,7 @@
     },
     texto: function() {
       var t = FM.opcion("Texto") || "Confidencial";
-      return /^El que/.test(t) ? this.m("texto").trim() : t.toUpperCase();
+      return /^El que/.test(t) ? this.m("texto").trim() : T(t).toUpperCase();
     },
     campos: function() {
       var img = this.esImagen(), fondo = this.esFondo(), noTexto = img || fondo;
@@ -3128,7 +3140,7 @@
     },
     letraTxt: function(pt) {
       var t = (Math.round(pt * 2) / 2).toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR") + " pt";
-      return t + (pt >= 8 ? " (se lee bien)" : pt >= 7 ? " (letra chica)" : " (cuesta leerla)");
+      return t + " " + T(pt >= 8 ? "(se lee bien)" : pt >= 7 ? "(letra chica)" : "(cuesta leerla)");
     },
     letraDe: function(plan) {
       var self = this, min = Infinity;
@@ -3390,15 +3402,15 @@
           return p.escala;
         }));
       }));
-      var resumen = (plan.length === 1 ? "1 hoja" : plan.length + " hojas") + ".", otras = null;
+      var resumen = plan.length === 1 ? T("1 hoja.") : T("{0} hojas.", [ plan.length ]), otras = null;
       if (!this.sinLetra) {
         var pt = this.letraDe(plan);
-        resumen += pt ? " Letra de " + this.letraTxt(pt) + "." : " Letra al " + Math.round(minE * 100) + " % del original.";
+        resumen += " " + (pt ? T("Letra de {0}.", [ tal(this.letraTxt(pt)) ]) : T("Letra al {0} % del original.", [ Math.round(minE * 100) ]));
         if (/^Que entre/.test(modo) && pt) {
           var tope = Math.min(8, (this.items || []).length), otras = [];
           for (var q = 1; q <= tope; q++) {
             var pq = this.letraDe(this.plan(q));
-            if (pq) otras.push("Con " + q + (q === 1 ? " hoja, " : " hojas, ") + this.letraTxt(pq) + ".");
+            if (pq) otras.push(q === 1 ? T("Con 1 hoja, {0}.", [ tal(this.letraTxt(pq)) ]) : T("Con {0} hojas, {1}.", [ q, tal(this.letraTxt(pq)) ]));
           }
         }
       }
@@ -6110,7 +6122,7 @@
         var fino = a ? (a > 0 ? "↺ " : "↻ ") + Math.abs(a).toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR", {
           maximumFractionDigits: 2
         }) + "°" : "";
-        t.textContent = self.angulos[it.id] === null && !/^A mano/.test(FM.opcion("Ángulo") || "") ? "midiendo…" : gg || a ? [ gg ? "↻ " + gg + "°" : "", fino ].filter(Boolean).join(" · ") : "derecha";
+        t.textContent = self.angulos[it.id] === null && !/^A mano/.test(FM.opcion("Ángulo") || "") ? T("midiendo…") : gg || a ? [ gg ? "↻ " + gg + "°" : "", fino ].filter(Boolean).join(" · ") : T("derecha");
       });
       this.boton();
     },
@@ -6155,7 +6167,7 @@
         nombreZip: salidas.length + "-pdf-derechos.zip"
       });
       return p && p.then(function(res) {
-        if (res && iguales) FM.aviso(iguales === 1 ? "1 archivo ya estaba derecho: no se incluye." : iguales + " archivos ya estaban derechos: no se incluyen.");
+        if (res && iguales) FM.aviso(iguales === 1 ? T("1 archivo ya estaba derecho: no se incluye.") : T("{0} archivos ya estaban derechos: no se incluyen.", [ iguales ]));
         var m = resultadosPorNombre(res);
         self.cmp.mostrar(arch.map(function(a) {
           var n = base(a.file.name) + "-derecho.pdf";
@@ -6735,7 +6747,7 @@
     pintar: function() {
       var self = this, plan = this.plan(), cont = $(".aj-hojas", this.c);
       var pal = this.filtroOffice ? [ "página", "páginas" ] : [ "hoja", "hojas" ];
-      var av = plan.avisos || {}, frases = plan.length ? [ plan.length === 1 ? "1 " + pal[0] + "." : plan.length + " " + pal[1] + "." ] : [];
+      var av = plan.avisos || {}, frases = plan.length ? [ plan.length === 1 ? T("1 " + pal[0] + ".") : T("{0} " + pal[1] + ".", [ plan.length ]) ] : [];
       if (plan.length && av.lado) frases.push("Uno al lado del otro no entra en la " + pal[0] + ": van uno arriba del otro.");
       if (plan.length && av.ampliado) frases.push("Ampliado lo más que entra en la " + pal[0] + ".");
       if (plan.length && av.achicado) frases.push("El documento es más grande que la " + pal[0] + ": se achicó para que entre y no está a tamaño real.");
@@ -7541,7 +7553,7 @@
       var encima = /^Una encima/.test(FM.opcion("Cómo mostrarlo") || ""), cont = $(".cmp-paginas", this.c), n = Math.max(r.pa, r.pb);
       var nv = Object.keys(r.visual).length;
       $(".cmp-barra", this.c).hidden = false;
-      $(".cmp-cuenta", this.c).textContent = (r.grupos.length === 1 ? "1 diferencia en el texto" : r.grupos.length + " diferencias en el texto") + (nv ? nv === 1 ? " · 1 página se ve distinta" : " · " + nv + " páginas se ven distintas" : "") + ".";
+      $(".cmp-cuenta", this.c).textContent = (r.grupos.length === 1 ? T("1 diferencia en el texto") : T("{0} diferencias en el texto", [ r.grupos.length ])) + (nv ? " · " + (nv === 1 ? T("1 página se ve distinta") : T("{0} páginas se ven distintas", [ nv ])) : "") + (/^(ja|zh)$/.test(window.FM_LANG || "") ? "。" : ".");
       $(".cmp-nav", this.c).hidden = !r.grupos.length;
       cont.innerHTML = "";
       cont.classList.toggle("encima", encima);
@@ -8084,7 +8096,7 @@
           var varios = FM.archivos().filter(function(x) {
             return x.tipo === "pdf";
           }).length > 1;
-          $(".ia-resumen", cont).textContent = (varios ? a.file.name + ": " : "") + palabras.toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR") + " palabras.";
+          $(".ia-resumen", cont).textContent = (varios ? a.file.name + ": " : "") + T("{0} palabras.", [ tal(palabras.toLocaleString(window.FM_LANG && window.FM_LANG !== "es" ? window.FM_LANG : "es-AR")) ]);
           var v = $(".ia-vista", cont), corto = t.length > 6e3 ? t.slice(0, 6e3) + "…" : t, fmt = self.op().formato;
           v.classList.toggle("ia-formato", fmt);
           if (fmt) v.innerHTML = mdAHtml(corto); else v.textContent = corto;
@@ -13165,7 +13177,7 @@
                     ts.forEach(function(tb, k) {
                       for (var q = tb.desde; q <= tb.hasta; q++) usados[q] = 1;
                       hojas.push({
-                        nombre: "Página " + (np + 1) + (ts.length > 1 ? " · tabla " + (k + 1) : ""),
+                        nombre: ts.length > 1 ? T("Página {0} · tabla {1}", [ np + 1, k + 1 ]) : T("Página {0}", [ np + 1 ]),
                         filas: tb.filas,
                         desde: tb.desde,
                         pagina: np

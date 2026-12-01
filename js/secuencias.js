@@ -11,12 +11,66 @@
   function nombre(s) {
     return C.herramientas[s] ? C.herramientas[s].nombre : s;
   }
+  function F(m, p) {
+    return window.FM_F ? FM_F(m, p) : m.replace(/\{(\d)\}/g, function(x, n) {
+      return p[+n];
+    });
+  }
+  function txt(s) {
+    return {
+      toString: function() {
+        return s;
+      }
+    };
+  }
   var INICIO = [ "unir-a-pdf", "intercalar-paginas", "documento-de-identidad-en-una-hoja", "reparar-pdf", "convertir-a-pdf", "jpg-a-pdf", "imagen-a-pdf", "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf" ];
   var MEDIO = [ "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "enderezar-escaneos", "reconocer-texto-ocr", "tachar-datos", "radiografia", "aplanar-y-limpiar", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "quitar-contrasena", "comprimir-a-pdf", "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios" ];
   var FINAL = [ "poner-contrasena", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "preparar-para-la-ia", "dividir-en-pdf" ];
   var A_MANO = [ "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios" ];
   var ORDEN = [ [ "enderezar-escaneos", "reconocer-texto-ocr" ], [ "reconocer-texto-ocr", "tachar-datos" ], [ "ordenar-paginas", "numerar-paginas" ], [ "borrar-paginas", "numerar-paginas" ], [ "aplanar-y-limpiar", "comprimir-a-pdf" ] ];
   var LISTAS = [ [ "Escaneo prolijo", [ "enderezar-escaneos", "reconocer-texto-ocr", "comprimir-a-pdf" ] ], [ "Fotos a un PDF liviano", [ "convertir-a-pdf", "comprimir-a-pdf" ] ], [ "Unir y achicar", [ "unir-a-pdf", "comprimir-a-pdf" ] ], [ "Enviar sin datos de más", [ "tachar-datos", "radiografia", "comprimir-a-pdf" ] ] ];
+  var OPC_INI = {
+    "unir-a-pdf": [ [ "Marcadores", "Conservar los que traen" ] ],
+    "intercalar-paginas": [],
+    "documento-de-identidad-en-una-hoja": [ [ "Tipo de documento", "Tarjeta (como un documento de identidad o una licencia de conducir)" ], [ "Tamaño en la hoja", "Real" ], [ "Recorte", "Automático por los bordes del documento" ], [ "Hoja", "A4" ], [ "Ubicación", "Frente arriba y dorso abajo" ], [ "Documentos en la hoja", "Uno" ], [ "Color", "Original" ] ],
+    "reparar-pdf": [],
+    "convertir-a-pdf": [ [ "Tamaño de hoja", "La del original" ], [ "Orientación", "Una por una, con las páginas apaisadas marcadas" ], [ "Margen", "Sin margen" ], [ "Formato", "PDF común" ] ],
+    "jpg-a-pdf": [ [ "Tamaño de hoja", "Igual a la imagen" ], [ "Orientación", "Una por una, con las fotos apaisadas marcadas" ], [ "Margen", "Sin margen" ], [ "Imágenes por hoja", "Una" ], [ "Calidad", "Original" ] ],
+    "imagen-a-pdf": [ [ "Tamaño de hoja", "Igual a la imagen" ], [ "Orientación", "Una por una, con las fotos apaisadas marcadas" ], [ "Margen", "Sin margen" ], [ "Imágenes por hoja", "Una" ], [ "Calidad", "Original" ] ],
+    "word-a-pdf": [ [ "Tamaño de hoja", "La del original" ], [ "Orientación", "Una por una, con las páginas apaisadas marcadas" ], [ "Margen", "Sin margen" ], [ "Comentarios y control de cambios", "Quitarlos" ], [ "Marcadores a partir de los títulos", "Crearlos" ] ],
+    "excel-a-pdf": [ [ "Hojas del libro", "Todas" ], [ "Tablas anchas", "Ajustadas al ancho de la hoja" ], [ "Líneas de cuadrícula", "Mostrarlas" ], [ "Tamaño de hoja", "La del original" ], [ "Orientación", "Una por una, con las páginas apaisadas marcadas" ], [ "Margen", "Sin margen" ] ],
+    "powerpoint-a-pdf": [ [ "Notas del orador", "Sin notas" ], [ "Diapositivas ocultas", "Dejarlas afuera" ], [ "Diapositivas por hoja", "Una" ], [ "Tamaño de hoja", "La del original" ], [ "Orientación", "Una por una, con las páginas apaisadas marcadas" ], [ "Margen", "Sin margen" ] ],
+    "ordenar-paginas": [],
+    "borrar-paginas": [ [ "Cómo elegir", "Tocando las miniaturas" ], [ "Qué hacer con las páginas elegidas", "Eliminar" ], [ "Páginas en blanco", "Que se marquen solas" ] ],
+    "extraer-paginas": [ [ "Cómo elegir", "Tocando las miniaturas" ], [ "Qué hacer con las páginas elegidas", "Extraer a un PDF nuevo" ] ],
+    rotar: [ [ "Páginas acostadas o al revés", "Que se marquen solas" ], [ "Qué girar", "Una página" ], [ "Cuánto", "90° a la derecha" ] ],
+    "ajustar-a-la-hoja": [ [ "Cómo ajustar", "Varias páginas por hoja" ], [ "Páginas por hoja", "2" ], [ "Hoja", "A4" ], [ "Orientación", "Vertical" ], [ "Márgenes", "Normales" ], [ "Orden de las páginas en la hoja", "De izquierda a derecha" ], [ "Separación entre páginas", "Con línea divisoria" ] ],
+    recortar: [ [ "Cómo recortar", "Arrastrando el recuadro sobre la página" ] ],
+    "enderezar-escaneos": [ [ "Ángulo", "Automático (se mide la inclinación de cada página)" ], [ "Páginas al revés o de costado", "Que se corrijan solas" ], [ "Bordes que aparecen al girar", "Rellenar con blanco" ] ],
+    "reconocer-texto-ocr": [ [ "Idioma", "Se detecta solo" ], [ "Páginas que ya tienen texto", "Dejarlas como están" ], [ "Páginas torcidas", "Enderezarlas antes" ], [ "Resultado", "PDF con el texto que se puede buscar" ] ],
+    "tachar-datos": [ [ "Qué detectar", "Correos, Teléfonos, Tarjetas, Cuentas bancarias, Números de documento" ], [ "Al buscar", "Encontrar el número aunque esté escrito con espacios, guiones o puntos" ], [ "Mayúsculas y acentos", "No distinguir" ], [ "Color del tachado", "Negro" ], [ "Texto sobre el tachado", "Ninguno" ], [ "Lo que marques a mano", "Solo en esa página" ] ],
+    radiografia: [],
+    "aplanar-y-limpiar": [],
+    "numerar-paginas": [ [ "Formato", "3" ], [ "Estilo de los números", "1, 2, 3" ], [ "Posición", "Abajo, al centro" ], [ "Empezar en", "1" ], [ "Tamaño", "10" ], [ "Color", "Negro" ], [ "Tipo", "Helvetica" ], [ "Distancia al borde (mm)", "10" ] ],
+    "marca-de-agua": [ [ "Qué poner", "Un texto" ], [ "Texto", "Confidencial" ], [ "Dónde", "En diagonal" ], [ "Transparencia", "30" ], [ "Tamaño", "Grande" ], [ "Color", "Gris" ], [ "Tipo", "Helvetica" ], [ "Fijarla", "Sí, como parte de la página" ] ],
+    colores: [ [ "Qué cambiar", "Escala de grises" ] ],
+    "marcadores-e-indice": [],
+    adjuntos: [],
+    "quitar-contrasena": [ [ "Qué quitar", "Todo" ] ],
+    "comprimir-a-pdf": [ [ "Nivel", "Compresión media" ], [ "Imágenes", "Según el nivel" ], [ "Color", "Original" ], [ "Datos ocultos", "Conservarlos" ] ],
+    "editar-pdf": [],
+    firmar: [ [ "Cómo hacer la firma", "Escribirla y elegir una letra manuscrita" ], [ "Color", "Azul" ], [ "Agregar", "Ninguna" ], [ "Firmas guardadas", "No guardarla" ] ],
+    "rellenar-formulario": [ [ "Al terminar", "Dejar los campos completables" ], [ "Guardar lo escrito en este navegador", "No" ] ],
+    "crear-formularios": [ [ "Ubicarlos", "Arrastrándolos sobre la página" ] ],
+    "poner-contrasena": [ [ "Restricciones, además", "Ninguna" ] ],
+    "pdf-a-word": [ [ "Páginas escaneadas", "Reconocer el texto para poder editarlo" ], [ "Idioma del texto escaneado", "Se detecta solo" ], [ "Formato", ".docx" ], [ "Diseño", "Conservar el aspecto del PDF" ] ],
+    "pdf-a-excel": [ [ "Páginas escaneadas", "Reconocer el texto para poder editarlo" ], [ "Idioma del texto escaneado", "Se detecta solo" ], [ "Tablas", "Cada una en su propia hoja" ], [ "Texto fuera de las tablas", "Dejarlo afuera" ] ],
+    "pdf-a-powerpoint": [ [ "Páginas escaneadas", "Reconocer el texto para poder editarlo" ], [ "Idioma del texto escaneado", "Se detecta solo" ], [ "Contenido", "Editable" ] ],
+    "pdf-a-jpg": [ [ "Formato", "JPG" ], [ "Resolución", "Normal (para pantalla)" ], [ "Calidad", "88" ] ],
+    "pdf-a-texto": [ [ "Páginas escaneadas", "Reconocer el texto para poder editarlo" ], [ "Idioma del texto escaneado", "Se detecta solo" ], [ "Saltos de página", "Marcarlos" ] ],
+    "preparar-para-la-ia": [ [ "Resultado", "Texto con formato (títulos, listas y tablas)" ], [ "Encabezados, pies y números de página repetidos", "Quitarlos" ], [ "Páginas escaneadas", "Reconocer el texto" ], [ "Tablas", "Como tablas" ], [ "Documentos largos", "En un solo archivo" ] ],
+    "dividir-en-pdf": [ [ "Cómo dividir", "Por rangos (por ejemplo 1-3, 5, 8-10)" ], [ "Salida", "Todos juntos en un ZIP" ] ]
+  };
   var CLAVE = "foliomakk-secuencias";
   var pasos = [], corrida = null, config = null, avisoTxt = "", pideClave = null;
   function lugar(s) {
@@ -24,31 +78,31 @@
   }
   function motivo(l, s, i) {
     var lu = lugar(s);
-    if (lu === "no") return nombre(s) + " no entra en una secuencia.";
-    if (lu === "inicio" && i > 0) return "No puede ir acá: " + nombre(s) + " va solo al principio.";
+    if (lu === "no") return F("{0} no entra en una secuencia.", [ nombre(s) ]);
+    if (lu === "inicio" && i > 0) return F("No puede ir acá: {0} va solo al principio.", [ nombre(s) ]);
     var antes = l.slice(0, i), despues = l.slice(i);
     var fin = antes.filter(function(x) {
       return lugar(x) === "final";
     })[0];
-    if (fin) return "No puede ir acá: después de " + nombre(fin) + " ya no hay un PDF.";
-    if (lu === "final" && despues.length) return "No puede ir acá: " + nombre(s) + " va solo al final.";
+    if (fin) return F("No puede ir acá: después de {0} ya no hay un PDF.", [ nombre(fin) ]);
+    if (lu === "final" && despues.length) return F("No puede ir acá: {0} va solo al final.", [ nombre(s) ]);
     if (despues.some(function(x) {
       return lugar(x) === "inicio";
-    })) return "No puede ir acá: " + nombre(despues.filter(function(x) {
+    })) return F("No puede ir acá: {0} va solo al principio.", [ nombre(despues.filter(function(x) {
       return lugar(x) === "inicio";
-    })[0]) + " va solo al principio.";
+    })[0]) ]);
     return "";
   }
   function avisosOrden(l) {
     var out = [];
     ORDEN.forEach(function(p) {
       var a = l.indexOf(p[0]), b = l.indexOf(p[1]);
-      if (a >= 0 && b >= 0 && a > b) out.push("Conviene " + nombre(p[0]) + " antes de " + nombre(p[1]) + ".");
+      if (a >= 0 && b >= 0 && a > b) out.push(F("Conviene {0} antes de {1}.", [ nombre(p[0]), nombre(p[1]) ]));
     });
     var c = l.indexOf("comprimir-a-pdf");
     if (c >= 0 && l.slice(c + 1).some(function(x) {
       return x !== "poner-contrasena" && lugar(x) !== "final";
-    })) out.push("Conviene " + nombre("comprimir-a-pdf") + " al final (antes de " + nombre("poner-contrasena") + ").");
+    })) out.push(F("Conviene {0} al final (antes de {1}).", [ nombre("comprimir-a-pdf"), nombre("poner-contrasena") ]));
     return out;
   }
   function guardadas() {
@@ -80,13 +134,13 @@
     p.innerHTML = '<p class="sec-listas"><span>Secuencias listas:</span> ' + LISTAS.map(function(l, i) {
       return '<button type="button" class="boton-borde" data-lista="' + i + '">' + esc(l[0]) + "</button>";
     }).join(" ") + "</p>" + '<div class="sec-fila" aria-label="Pasos de la secuencia">' + (pasos.length ? pasos.map(function(x, i) {
-      return '<span class="sec-paso" draggable="true" data-i="' + i + '"><button type="button" class="sec-nombre" data-config="' + i + '" title="Opciones de este paso">' + (i + 1) + ". " + esc(nombre(x.slug)) + (x.opciones ? " <small>· con opciones</small>" : "") + "</button>" + '<button type="button" data-mover="-1" data-i="' + i + '" aria-label="Antes"' + (i ? "" : " disabled") + '>‹</button><button type="button" data-mover="1" data-i="' + i + '" aria-label="Después"' + (i < pasos.length - 1 ? "" : " disabled") + '>›</button><button type="button" data-quitar="' + i + '" aria-label="Quitar">✕</button></span>';
-    }).join("") : '<span class="sec-vacia">Arrastrá las herramientas a la fila de pasos, en el orden en que querés que se apliquen. Podés reordenarlas arrastrándolas y quitar cualquiera.</span>') + "</div>" + '<p class="sec-aviso" role="status"' + (avisoTxt ? "" : " hidden") + ">" + esc(avisoTxt) + "</p>" + (pideClave ? '<div class="aviso-herr sec-clave" role="status"><span>' + (pideClave.mal ? "La contraseña de <b>" + esc(pideClave.a.file.name) + "</b> no es correcta." : "<b>" + esc(pideClave.a.file.name) + "</b> tiene contraseña.") + "</span>" + '<span class="clave-fila"><input type="password" data-clave aria-label="Contraseña de ' + esc(pideClave.a.file.name) + '" autocomplete="current-password"><button type="button" class="boton-borde" data-abrir-clave>Abrir</button></span></div>' : "") + (avisosOrden(lista).length ? '<p class="sec-orden">' + avisosOrden(lista).map(esc).join(" ") + "</p>" : "") + '<div class="sec-herrs">' + herrs.map(function(s) {
+      return '<span class="sec-paso" draggable="true" data-i="' + i + '"><button type="button" class="sec-nombre" data-config="' + i + '">' + (i + 1) + ". <span>" + esc(nombre(x.slug)) + "</span></button>" + '<button type="button" data-mover="-1" data-i="' + i + '" aria-label="Antes"' + (i ? "" : " disabled") + '>‹</button><button type="button" data-mover="1" data-i="' + i + '" aria-label="Después"' + (i < pasos.length - 1 ? "" : " disabled") + '>›</button><button type="button" data-quitar="' + i + '" aria-label="Quitar">✕</button></span>';
+    }).join("") : '<span class="sec-vacia">Arrastrá las herramientas a la fila de pasos, en el orden en que querés que se apliquen. Podés reordenarlas arrastrándolas y quitar cualquiera.</span>') + "</div>" + resumenPasos() + '<p class="sec-aviso" role="status"' + (avisoTxt ? "" : " hidden") + ">" + esc(avisoTxt) + "</p>" + (pideClave ? '<div class="aviso-herr sec-clave" role="status"><span>' + (pideClave.mal ? "La contraseña de <b>" + esc(pideClave.a.file.name) + "</b> no es correcta." : "<b>" + esc(pideClave.a.file.name) + "</b> tiene contraseña.") + "</span>" + '<span class="clave-fila"><input type="password" data-clave aria-label="Contraseña de ' + esc(pideClave.a.file.name) + '" autocomplete="current-password"><button type="button" class="boton-borde" data-abrir-clave>Abrir</button></span></div>' : "") + (avisosOrden(lista).length ? '<p class="sec-orden">' + avisosOrden(lista).map(esc).join(" ") + "</p>" : "") + '<div class="sec-herrs">' + herrs.map(function(s) {
       var m = motivo(lista, s, lista.length);
       return '<span class="sec-herr' + (m ? " gris" : "") + '" draggable="true" data-slug="' + s + '"' + (m ? ' data-motivo="' + esc(m) + '"' : "") + ">" + esc(nombre(s)) + '<button type="button" data-agregar="' + s + '" aria-label="Agregar a la secuencia" title="Agregar a la secuencia">+</button></span>';
     }).join("") + "</div>" + '<div class="sec-acciones"><button type="button" class="boton-principal" data-correr' + (pasos.length ? "" : " disabled") + ">Procesar</button>" + appBotones() + '<label class="sec-guardar">Guardar la secuencia <input type="text" placeholder="Nombre" data-nombre><button type="button" class="boton-borde" data-guardar' + (pasos.length ? "" : " disabled") + ">Guardar</button></label></div>" + (gs.length ? '<div class="sec-guardadas"><p>Secuencias guardadas:</p>' + gs.map(function(g, i) {
       return "<p><b>" + esc(g.nombre) + "</b> <small>(" + g.pasos.map(function(x) {
-        return esc(nombre(x.slug));
+        return "<span>" + esc(nombre(x.slug)) + "</span>";
       }).join(" → ") + ')</small> <button type="button" data-usar="' + i + '">usar</button> · <button type="button" data-cambiar="' + i + '">cambiar</button> · <button type="button" data-borrar="' + i + '">borrar</button></p>';
     }).join("") + "</div>" : "");
     var campo = $("[data-clave]", p);
@@ -94,6 +148,15 @@
       campo.value = valorClave;
     }
     if (window.FM && FM.marcarSecArmada) FM.marcarSecArmada();
+  }
+  function resumenPasos() {
+    if (!pasos.length) return "";
+    return '<ol class="sec-resumen">' + pasos.map(function(x, i) {
+      var r = x.resumen || OPC_INI[x.slug] || [];
+      return '<li><span class="sec-r-nombre">' + (i + 1) + ". <span>" + esc(nombre(x.slug)) + "</span></span>" + '<span class="sec-r-opc">' + (r.length ? r.map(function(o) {
+        return '<span class="sec-r-par"><span>' + esc(o[0]) + "</span>: <span>" + esc(o[1]) + "</span></span>";
+      }).join(" ") : "<span>Sin opciones</span>") + "</span>" + (r.length ? '<button type="button" class="boton-borde sec-r-boton" data-config="' + i + '">Opciones</button>' : "") + "</li>";
+    }).join("") + "</ol>";
   }
   function appBotones() {
     if (!window.FOLIOMAKK_ESCRITORIO) return "";
@@ -202,11 +265,16 @@
             if (/^pw:/.test(k2)) delete x.opciones[k2];
           });
         });
+        nueva.pasos.forEach(function(x) {
+          if (x.resumen) x.resumen = x.resumen.filter(function(o) {
+            return o[1] !== "••••";
+          });
+        });
         if (k >= 0) gs[k] = nueva; else if (editando !== null && gs[editando]) gs[editando] = nueva; else gs.push(nueva);
         guardar(gs);
         editando = null;
         cargada = n;
-        avisar("Secuencia guardada: " + n + ".");
+        avisar(F("Secuencia guardada: {0}.", [ txt(n) ]));
       } else if (b.dataset.usar) {
         var u = guardadas()[+b.dataset.usar];
         pasos = JSON.parse(JSON.stringify(u.pasos));
@@ -422,7 +490,7 @@
     if (ultimo) {
       FM.capturar(null);
       corrida = null;
-      banda("Paso " + (c.i + 1) + " de " + pasos.length + ": " + nombre(p.slug) + ".", "Es el último: revisá el resultado y tocá «Descargar».");
+      banda(F("Paso {0} de {1}: {2}.", [ c.i + 1, pasos.length, nombre(p.slug) ]), "Es el último: revisá el resultado y tocá «Descargar».");
       ultimoPaso = true;
       try {
         FM.procesarHerramienta();
@@ -434,7 +502,7 @@
     FM.capturar({
       ok: function(res) {
         if (!res.length) {
-          terminar("La secuencia se detuvo en el paso " + (c.i + 1) + ": " + nombre(p.slug) + " no dejó ningún archivo. Tus archivos siguen cargados.");
+          terminar(F("La secuencia se detuvo en el paso {0}: {1} no dejó ningún archivo. Tus archivos siguen cargados.", [ c.i + 1, nombre(p.slug) ]));
           return;
         }
         var files = res.map(function(r) {
@@ -448,7 +516,7 @@
         paso();
       },
       mal: function(e, texto) {
-        terminar(e.codigo === "cancelado" ? "Cancelado en el paso " + (c.i + 1) + ": " + nombre(p.slug) + ". Tus archivos siguen cargados." : "La secuencia se detuvo en el paso " + (c.i + 1) + ": " + nombre(p.slug) + ". " + texto + " Tus archivos siguen cargados.");
+        terminar(e.codigo === "cancelado" ? F("Cancelado en el paso {0}: {1}. Tus archivos siguen cargados.", [ c.i + 1, nombre(p.slug) ]) : F("La secuencia se detuvo en el paso {0}: {1}. {2} Tus archivos siguen cargados.", [ c.i + 1, nombre(p.slug), String(texto || "") ]));
       }
     });
     FM.procesarHerramienta();
@@ -461,7 +529,7 @@
     alMostrar: function(slug) {
       if (config) {
         if (pasos[config.i] && pasos[config.i].slug === slug) {
-          banda("Opciones del paso " + (config.i + 1) + ": " + nombre(slug) + ".", "Elegí las opciones y tocá «Listo».");
+          banda(F("Opciones del paso {0}: {1}.", [ config.i + 1, nombre(slug) ]), "Elegí las opciones y tocá «Listo».");
           FM.ponerOpciones(pasos[config.i].opciones);
           FM.botonTexto("Listo");
           var b = $("#procesar");
@@ -480,7 +548,7 @@
         corrida = null;
         return;
       }
-      var c = corrida, n = "Paso " + (c.i + 1) + " de " + pasos.length + ": " + nombre(slug) + ".";
+      var c = corrida, n = F("Paso {0} de {1}: {2}.", [ c.i + 1, pasos.length, nombre(slug) ]);
       FM.ponerOpciones(p.opciones);
       if (A_MANO.indexOf(slug) >= 0) {
         banda(n, "Hacé tu parte en la página y tocá «Seguir».");
@@ -492,7 +560,7 @@
       esperarListo(2e4).then(function(si) {
         if (corrida !== c) return;
         if (!si) {
-          terminar("La secuencia se detuvo en el paso " + (c.i + 1) + ": " + nombre(slug) + " no puede trabajar con estos archivos. Tus archivos siguen cargados.");
+          terminar(F("La secuencia se detuvo en el paso {0}: {1} no puede trabajar con estos archivos. Tus archivos siguen cargados.", [ c.i + 1, nombre(slug) ]));
           return;
         }
         setTimeout(function() {
@@ -507,6 +575,7 @@
       if (config) {
         var i = config.i;
         pasos[i].opciones = FM.leerOpciones();
+        pasos[i].resumen = FM.resumenOpciones ? FM.resumenOpciones() : null;
         config = null;
         aPortada("");
         return true;

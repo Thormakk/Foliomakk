@@ -95,14 +95,35 @@
     office: "documentos de Word, Excel o PowerPoint",
     otro: "otros archivos"
   };
+  function F(molde, partes) {
+    var tr = window.TR || function(x) {
+      return x;
+    }, t = tr(molde);
+    (partes || []).forEach(function(p, i) {
+      t = t.split("{" + i + "}").join(typeof p === "string" ? tr(p) : String(p));
+    });
+    return t;
+  }
+  window.FM_F = F;
   function listaTipos(acepta) {
+    var tr = window.TR || function(x) {
+      return x;
+    };
     var l = acepta.map(function(t) {
       return NOMBRE_TIPO[t];
     });
     if (acepta.indexOf("pdf") >= 0 && !AISLADA) l.push("archivos de texto");
+    l = l.map(function(x) {
+      return tr(x);
+    });
     if (l.length < 2) return l.join("");
     var u = l.pop();
-    return l.join(", ") + (/^[ií]/i.test(u) ? " e " : " y ") + u;
+    if ((window.FM_LANG || "es") === "es") return l.join(", ") + (/^[ií]/i.test(u) ? " e " : " y ") + u;
+    return F("{0} y {1}", [ l.join(", "), {
+      toString: function() {
+        return u;
+      }
+    } ]);
   }
   function loUsa(h, f) {
     var t = tipoDe(f), raro = t === "img" && window.FMMotor && FMMotor.formatoRaro(f);
@@ -745,16 +766,25 @@
     var h = C.herramientas[slug];
     if (!h || !archivos.length) return "";
     var cant = h.cantidad || 0;
-    if (cant && archivos.length !== cant) return h.nombre + (cant === 1 ? " trabaja con un archivo." : " trabaja con " + cant + " archivos.") + " Soltaste " + archivos.length + ".";
+    if (cant && archivos.length !== cant) return cant === 1 ? F("{0} trabaja con un archivo. Soltaste {1}.", [ h.nombre, archivos.length ]) : F("{0} trabaja con {1} archivos. Soltaste {2}.", [ h.nombre, cant, archivos.length ]);
     var fuera = archivos.filter(function(a) {
       return !(a.raro && !a.fallo) && h.acepta.indexOf(AISLADA && a.original && OFFICE.test(a.original.name) ? "office" : a.tipo) < 0;
     });
     if (!fuera.length) return "";
-    return h.nombre + " recibe solo " + listaTipos(h.acepta) + ": " + fuera.map(function(a) {
+    var tipos = listaTipos(h.acepta), nombres = fuera.map(function(a) {
       return a.file.name;
-    }).join(", ") + (fuera.length > 1 ? " no entran." : " no entra.") + (fuera.some(function(a) {
+    }).join(", ");
+    return F(fuera.length > 1 ? "{0} recibe solo {1}: {2} no entran." : "{0} recibe solo {1}: {2} no entra.", [ h.nombre, {
+      toString: function() {
+        return tipos;
+      }
+    }, {
+      toString: function() {
+        return nombres;
+      }
+    } ]) + (fuera.some(function(a) {
       return a.tipo === "office";
-    }) ? " Los documentos de Word, Excel, PowerPoint y similares se pasan a PDF en sus propias páginas." : "");
+    }) ? " " + F("Los documentos de Word, Excel, PowerPoint y similares se pasan a PDF en sus propias páginas.") : "");
   }
   function marcarGrilla() {
     var hay = archivos.length > 0;
@@ -1934,6 +1964,13 @@
     $$(".h-opciones .opc .desp").forEach(function(d) {
       if (d.dataset.multi !== "1") d.dataset.inicial = FM_ES($(".desp-valor", d));
     });
+    if (window.TR) $$(".h-opciones input[type=text], #trabajo input[type=text]").forEach(function(i) {
+      var t = i.value && TR(i.value);
+      if (t && t !== i.value) {
+        i.value = t;
+        i.defaultValue = t;
+      }
+    });
     condicionarOpciones(true);
     marcarElegido();
     botonSegunOpcion();
@@ -2617,6 +2654,9 @@
     procesarHerramienta: function() {
       if (herrActual) herrActual.procesar();
     },
+    resumenOpciones: function() {
+      return resumenOpciones();
+    },
     leerOpciones: function() {
       var o = {};
       $$(".h-opciones .desp").forEach(function(d) {
@@ -2707,6 +2747,46 @@
     expandir: expandir,
     contraer: contraer
   };
+  function resumenOpciones() {
+    var limpio = function(t) {
+      return String(t || "").replace(/\s+/g, " ").trim().replace(/:$/, "");
+    };
+    var ve = function(el) {
+      return !el.closest("[hidden]");
+    }, out = [];
+    $$(".h-opciones .opc").concat($$("#trabajo > label")).filter(ve).forEach(function(c) {
+      (c.tagName === "LABEL" ? [ c ] : $$(".desp, fieldset.opc-visible, label", c)).filter(ve).forEach(function(el) {
+        if (el.classList.contains("desp")) {
+          if (!el.closest("label")) out.push([ limpio(FM_ES($(".desp-rotulo", el))), limpio(FM_ES($(".desp-valor", el))) ]);
+          return;
+        }
+        if (el.tagName === "FIELDSET") {
+          var r = $("input:checked", el);
+          out.push([ limpio(FM_ES($("legend", el))), r ? limpio(FM_ES($("b", r.parentNode))) : "" ]);
+          return;
+        }
+        if (el.closest("fieldset.opc-visible") || el.closest(".desp")) return;
+        var campos = $$("input, select, textarea", el).filter(function(i) {
+          return i.type !== "file" && i.type !== "hidden";
+        });
+        if (!campos.length) return;
+        if (campos.some(function(i) {
+          return /^(text|number|password)$/.test(i.type) || i.tagName === "TEXTAREA" ? !String(i.value).trim() : false;
+        })) return;
+        var copia = el.cloneNode(true);
+        $$("input, select, textarea, button", copia).forEach(function(x) {
+          x.remove();
+        });
+        var rot = $(".opc-rotulo", el) ? limpio(FM_ES($(".opc-rotulo", el))) : limpio(copia.textContent);
+        var v = campos.map(function(i) {
+          return i.type === "checkbox" || i.type === "radio" ? i.checked ? "Sí" : "No" : i.type === "password" ? "••••" : i.tagName === "SELECT" ? i.options[i.selectedIndex].text : i.value;
+        }).join(" ");
+        if (v === "••••" && out.length && out[out.length - 1][1] === "••••") return;
+        if (rot) out.push([ rot, limpio(v) ]);
+      });
+    });
+    return out;
+  }
   function camposOpciones() {
     return $$(".h-opciones input, .h-opciones select, .h-opciones textarea, #trabajo > label input, #trabajo > label select, #trabajo > label textarea, #trabajo > input").filter(function(i) {
       return !i.closest(".desp") && i.type !== "file" && i.type !== "hidden";
