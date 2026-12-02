@@ -1339,6 +1339,7 @@
       pintarTexto(ruta.slug);
     }
     cerrarPanel();
+    pedirAnuncios(false);
     if (ESCRITORIO) document.dispatchEvent(new CustomEvent("foliomakk-ruta"));
     if (enVentana) {
       actualizarEstado();
@@ -1384,7 +1385,68 @@
     $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
     });
+    pedirAnuncios(true);
   }
+  var ADS_BLOQUES = {
+    "300x250": "5032001567",
+    "160x600": "2976683860",
+    "728x90": "9298549638",
+    "468x60": "6648335562"
+  };
+  var ADS_CLIENTE = "ca-pub-1961541553388127";
+  var adsRenovar = false, adsProgramado = 0;
+  function anunciosReales() {
+    var d = document.documentElement;
+    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !self.crossOriginIsolated;
+  }
+  function medidaAnuncio(caja) {
+    var a = caja.parentElement;
+    if (a.classList.contains("anuncio-columna")) return "160x600";
+    if (a.classList.contains("anuncio-herr")) return "300x250";
+    var w = caja.offsetWidth;
+    return w >= 728 ? "728x90" : w >= 468 ? "468x60" : "";
+  }
+  function llenarAnuncios(renovar) {
+    if (!anunciosReales()) return;
+    $$(".anuncio > div").forEach(function(caja) {
+      if (!caja.getClientRects().length || !caja.offsetWidth) return;
+      var m = medidaAnuncio(caja), ins = caja.querySelector("ins.adsbygoogle");
+      if (!m || !ADS_BLOQUES[m]) {
+        if (ins) caja.removeChild(ins);
+        return;
+      }
+      if (ins && !renovar && ins.dataset.medida === m) return;
+      var p = m.split("x");
+      ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.dataset.medida = m;
+      ins.style.cssText = "display:inline-block;flex:none;margin:-1px;width:" + p[0] + "px;height:" + p[1] + "px";
+      ins.setAttribute("data-ad-client", ADS_CLIENTE);
+      ins.setAttribute("data-ad-slot", ADS_BLOQUES[m]);
+      caja.textContent = "";
+      caja.appendChild(ins);
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {}
+    });
+  }
+  function pedirAnuncios(renovar) {
+    if (renovar) adsRenovar = true;
+    if (adsProgramado) return;
+    adsProgramado = setTimeout(function() {
+      var r = adsRenovar;
+      adsRenovar = false;
+      adsProgramado = 0;
+      llenarAnuncios(r);
+    }, 0);
+  }
+  var adsAncho = 0;
+  window.addEventListener("resize", function() {
+    clearTimeout(adsAncho);
+    adsAncho = setTimeout(function() {
+      pedirAnuncios(false);
+    }, 250);
+  });
   var primeraCarga = true;
   function ir(slug) {
     if (ALIAS[slug]) slug = ALIAS[slug];
