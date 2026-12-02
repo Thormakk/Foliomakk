@@ -162,7 +162,7 @@ window.FOLIOMAKK = {
       zona: [ "Soltá acá tus archivos: PDF escaneados, fotos e imágenes", "o elegilos desde tu equipo" ],
       secciones: [ {
         t: "Opciones",
-        l: [ "Idioma: se detecta solo · los que elijas (pueden ser varios).", "Páginas: todas · elegir cuáles.", "Páginas que ya tienen texto: dejarlas como están · reconocerlas de nuevo.", "Páginas torcidas: enderezarlas antes · dejarlas como están.", "Resultado: PDF con el texto que se puede buscar · también un archivo de texto aparte." ]
+        l: [ "Idioma: se detecta solo · los que elijas (pueden ser varios).", "Páginas: todas · elegir cuáles.", "Páginas que ya tienen texto: dejarlas como están · reconocerlas de nuevo.", "Páginas torcidas: enderezarlas antes · dejarlas como están.", "Resultado: PDF con el texto que se puede buscar · solo un archivo de texto · también un archivo de texto aparte." ]
       }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus archivos en la zona de arriba.", "2. Elegí el idioma, o dejá que se detecte solo.", '3. Tocá "Reconocer". Mientras trabaja ves el avance, página por página.', '4. Revisá el resultado y tocá "Descargar".' ]
@@ -400,7 +400,7 @@ window.FOLIOMAKK = {
       zona: [ "Soltá acá tus archivos: PDF, imágenes, fotos y archivos de texto", "o elegilos desde tu equipo" ],
       secciones: [ {
         t: "Opciones",
-        l: [ "Cómo elegir: tocando las miniaturas · escribiendo los números (por ejemplo 2, 5-8, 12).", "Qué hacer con las páginas elegidas:", "· Extraer a un PDF nuevo: las páginas elegidas salen juntas en un PDF nuevo.", "· Extraer cada página a un PDF individual: cada página elegida sale en su propio PDF. Si son varias, salen juntas en un ZIP.", "· Eliminar: sale el documento completo, sin las páginas elegidas.", "Resultado: un PDF por archivo · todos juntos en uno.", "Nombre del archivo final: a elección." ]
+        l: [ "Cómo elegir: tocando las miniaturas · escribiendo los números (por ejemplo 2, 5-8, 12).", "Qué hacer con las páginas elegidas:", "· Extraer a un PDF nuevo: las páginas elegidas salen juntas en un PDF nuevo.", "· Extraer cada página a un PDF individual: cada página elegida sale en su propio PDF. Si son varias, salen juntas en un ZIP.", "· Eliminar: sale el documento completo, sin las páginas elegidas.", "Resultado: todos juntos en uno · un PDF por archivo.", "Nombre del archivo final: a elección." ]
       }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tu archivo en la zona de arriba.", "2. Marcá las páginas que querés sacar.", "3. Elegí qué hacer con ellas.", '4. Tocá el botón, que dice lo que va a pasar (por ejemplo, "Extraer 3 páginas"). Revisá el resultado y tocá "Descargar".' ]
@@ -1259,7 +1259,7 @@ window.FOLIOMAKK = {
       zona: [ "Soltá acá tus imágenes JPG (o de cualquier otro formato)", "o elegilas desde tu equipo" ],
       secciones: [ {
         t: "Opciones",
-        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un PDF por imagen · un solo PDF con todas las imágenes." ]
+        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
       }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]
@@ -1289,7 +1289,7 @@ window.FOLIOMAKK = {
       zona: [ "Soltá acá tus imágenes: JPG, PNG, HEIC, WebP, TIFF, GIF, BMP, SVG, fotos RAW o DNG y más", "o elegilas desde tu equipo" ],
       secciones: [ {
         t: "Opciones",
-        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un PDF por imagen · un solo PDF con todas las imágenes." ]
+        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
       }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]

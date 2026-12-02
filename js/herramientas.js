@@ -627,11 +627,13 @@
   function nada(h, texto) {
     var a = $("#aviso-herr");
     if (texto) {
+      window.FM_NADA = texto;
       if (h._nada !== texto || a && FM_ES(a) !== texto) FM.aviso(texto);
       h._nada = texto;
       FM.botonHabilitado(false);
       return true;
     }
+    window.FM_NADA = null;
     if (h._nada) {
       if (a && FM_ES(a) === h._nada) FM.aviso("");
       h._nada = null;
@@ -1387,6 +1389,7 @@
           return it.auto;
         }).length;
         FM.aviso(n ? n === 1 ? "Se giró sola 1 página que estaba acostada o al revés." : "Se giraron solas " + n + " páginas que estaban acostadas o al revés." : "No hay páginas acostadas ni al revés.");
+        if (!n && !/^Todas/.test(FM.opcion("Qué girar") || "") && !v.marcadas().length) window.FM_NADA = "No hay páginas acostadas ni al revés.";
       });
     },
     boton: function() {
@@ -1394,6 +1397,7 @@
         return it.giro;
       });
       FM.botonHabilitado(todas ? this.v.items.length > 0 : hay);
+      if (todas || hay) window.FM_NADA = null;
     },
     procesar: function() {
       var v = this.v, todas = /^Todas/.test(FM.opcion("Qué girar") || ""), g = GIRO[FM.opcion("Cuánto")] || 90, arch = FM.archivos();
@@ -4873,7 +4877,7 @@
         if (rotulo === "Calidad" || rotulo === "Calidad de las imágenes") return h.grupo("Calidad", [ "Original", "Reducir el peso" ]) + '<label class="opc-campo" data-reducir hidden>Calidad <input type="range" min="35" max="95" value="70" data-c2="calidad"></label>';
         if (rotulo === "Imágenes por hoja") return h.grupo("Imágenes por hoja", [ "Una", "Varias (4 por hoja)" ]);
         if (rotulo === "Formato") return h.grupo("Formato", [ "PDF común", "PDF/A" ]);
-        if (rotulo === "Resultado") return h.grupo("Resultado", soloImagenes ? [ "Un PDF por imagen", "Un solo PDF con todas las imágenes" ] : [ "Un PDF por archivo", "Todos juntos en uno" ]);
+        if (rotulo === "Resultado") return h.grupo("Resultado", soloImagenes ? [ "Un solo PDF con todas las imágenes", "Un PDF por imagen" ] : [ "Un PDF por archivo", "Todos juntos en uno" ]);
         return null;
       },
       montar: function(cont) {
@@ -12342,7 +12346,7 @@
       if (rotulo === "Páginas") return h.grupo("Páginas", [ "Todas", "Elegir cuáles" ]);
       if (rotulo === "Páginas que ya tienen texto") return h.grupo("Páginas que ya tienen texto", [ "Dejarlas como están", "Reconocerlas de nuevo" ]);
       if (rotulo === "Páginas torcidas") return h.grupo("Páginas torcidas", [ "Enderezarlas antes", "Dejarlas como están" ]);
-      if (rotulo === "Resultado") return h.grupo("Resultado", [ "PDF con el texto que se puede buscar", "También un archivo de texto aparte" ]);
+      if (rotulo === "Resultado") return h.grupo("Resultado", [ "PDF con el texto que se puede buscar", "Solo un archivo de texto", "También un archivo de texto aparte" ]);
       return null;
     },
     montar: function(cont) {
@@ -12474,7 +12478,7 @@
         return FMMotor.IDIOMAS_OCR[n];
       });
       var rehacer = /^Reconocerlas/.test(FM.opcion("Páginas que ya tienen texto") || ""), enderezar = /^Enderezarlas/.test(FM.opcion("Páginas torcidas") || "Enderezarlas");
-      var conTxt = /^También/.test(FM.opcion("Resultado") || ""), elegir = this.eligiendo;
+      var conTxt = /^También/.test(FM.opcion("Resultado") || ""), soloTxt = /^Solo un archivo de texto/.test(FM.opcion("Resultado") || ""), elegir = this.eligiendo;
       return FM.procesar([], {
         zip: true,
         nombreZip: arch.length < 2 ? nombreBase() + "-con-texto.zip" : arch.length + "-pdf-con-texto.zip",
@@ -12661,6 +12665,7 @@
             });
             return faltan;
           }).then(function() {
+            if (soloTxt) return [];
             var plan = salidas.map(function(s) {
               return {
                 nombre: s.nombre,
@@ -12671,7 +12676,7 @@
             return FMMotor.ejecutar(fuentes, plan, {});
           }).then(function(res) {
             var listos = res.slice();
-            if (conTxt) salidas.forEach(function(s) {
+            if (conTxt || soloTxt) salidas.forEach(function(s) {
               listos.push({
                 nombre: s.nombre.replace(/\.pdf$/, ".txt"),
                 bytes: (new TextEncoder).encode(s.paginasTexto.map(function(x) {

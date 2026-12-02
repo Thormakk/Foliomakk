@@ -1287,6 +1287,24 @@
   var ruta = {
     tipo: "portada"
   };
+  var angosta = window.matchMedia("(max-width:779px)");
+  function ubicarOpciones() {
+    var v = $("#vista-herramienta");
+    if (!v) return;
+    var o = $(".h-opciones", v), r = $("#resultados", v), cuerpo = $(".h-cuerpo", v);
+    if (!o || !r || !cuerpo) return;
+    var marca = r.parentNode && r.parentNode !== o && !r._marca ? r._marca = document.createComment("resultados") : r._marca;
+    if (marca && !marca.parentNode) r.parentNode.insertBefore(marca, r);
+    var bot = $("#procesar", o);
+    if (angosta.matches) {
+      if (o.parentNode !== r.parentNode || o.nextSibling === r) r.parentNode.insertBefore(o, r);
+      if (bot && bot.nextSibling !== r) o.insertBefore(r, bot.nextSibling);
+    } else {
+      if (r.parentNode === o && marca && marca.parentNode) marca.parentNode.insertBefore(r, marca.nextSibling);
+      if (o.parentNode !== cuerpo) cuerpo.appendChild(o);
+    }
+  }
+  if (angosta.addEventListener) angosta.addEventListener("change", ubicarOpciones);
   var vistas = {
     portada: $("#vista-portada"),
     herramienta: $("#vista-herramienta"),
@@ -2121,6 +2139,7 @@
       herrActual.montar($("#trabajo"));
     }
     mirarTrabajo();
+    ubicarOpciones();
     $$(".h-opciones .opc .desp").forEach(function(d) {
       if (d.dataset.multi !== "1") d.dataset.inicial = FM_ES($(".desp-valor", d));
     });
@@ -3152,9 +3171,12 @@
     return x.detalle ? '<div class="res-detalle">' + x.detalle.html(x.files ? x.nombreZip : x.file.name) + "</div>" : "";
   }
   if (!window.FOLIOMAKK_ESCRITORIO && navigator.canShare && navigator.share) {
+    var COMPARTIBLE = /^(image|audio|video)\/|^application\/pdf$|^text\/(plain|csv|html|css)$/;
     window.FOLIOMAKK_PUEDE_COMPARTIR = function(files) {
       try {
-        return navigator.canShare({
+        return files.every(function(f) {
+          return COMPARTIBLE.test(f.type) && !/\.zip$/i.test(f.name);
+        }) && navigator.canShare({
           files: files
         });
       } catch (e) {
@@ -3164,7 +3186,9 @@
     window.FOLIOMAKK_COMPARTIR = function(files) {
       navigator.share({
         files: files
-      }).catch(function() {});
+      }).catch(function(e) {
+        if (!e || e.name !== "AbortError") files.forEach(descargar);
+      });
     };
   }
   function compartible(files) {

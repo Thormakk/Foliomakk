@@ -123,9 +123,16 @@
   function panel() {
     return $("#panel-sec .secuencias");
   }
+  var ANGOSTA = window.matchMedia ? matchMedia("(max-width:779px)") : null;
   function ladoSec() {
     var a = $("#vista-secuencias .h-opciones");
-    if (!a || getComputedStyle(a).display === "none") return null;
+    if (!a || getComputedStyle(a).display === "none" || ANGOSTA && ANGOSTA.matches && !window.FOLIOMAKK_ESCRITORIO) {
+      [ "#lado-sec", "#lado-sec2" ].forEach(function(s) {
+        var e = $(s);
+        if (e) e.innerHTML = "";
+      });
+      return null;
+    }
     var l = $("#lado-sec", a);
     if (!l) {
       l = document.createElement("div");
@@ -141,6 +148,9 @@
     }
     return l;
   }
+  if (ANGOSTA && ANGOSTA.addEventListener) ANGOSTA.addEventListener("change", function() {
+    if (panel()) pintar();
+  });
   function pintar() {
     var p = panel();
     if (!p) return;
@@ -176,7 +186,8 @@
       lado.innerHTML = acciones;
       $("#lado-sec2").innerHTML = '<div class="sec-tarjeta-listas">' + listasHtml + guardadasHtml + "</div>";
     } else {
-      p.innerHTML = principal + acciones;
+      var k = principal.indexOf('<div class="sec-herrs">');
+      p.innerHTML = window.FOLIOMAKK_ESCRITORIO ? principal + acciones : principal.slice(0, k) + acciones + principal.slice(k);
       var acc = $(".sec-acciones", p);
       if (acc) acc.insertAdjacentHTML("afterend", '<div id="resultados"></div>');
     }
@@ -451,7 +462,7 @@
       (function mirar() {
         if (FM.botonListo() && !FM.enCurso()) listo++; else listo = 0;
         if (!FM.botonListo() && !FM.enCurso()) quieto++; else quieto = 0;
-        if (listo >= 4 || quieto >= 34 || Date.now() - t0 > ms) {
+        if (listo >= 4 || quieto >= 34 || window.FM_NADA && quieto >= 4 || Date.now() - t0 > ms) {
           ok(FM.botonListo());
           return;
         }
@@ -629,6 +640,7 @@
       return m;
     };
     var porLaHerramienta = function(files, opciones, yaCargados, slug, ultimo) {
+      window.FM_NADA = null;
       if (!yaCargados) FM.archivosNuevos(files);
       return new Promise(function(ok) {
         setTimeout(ok, yaCargados ? 0 : 500);
@@ -639,6 +651,11 @@
         if (cancel) throw {
           cancelado: true
         };
+        if (!listo && window.FM_NADA && !FM.enCurso()) {
+          window.FM_NADA = null;
+          FM.aviso("");
+          return files;
+        }
         if (!listo) throw {
           texto: errorEnPantalla() || FM.motivoHerramienta() || "No se pudo abrir."
         };
