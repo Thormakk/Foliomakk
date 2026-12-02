@@ -754,6 +754,18 @@
       selector.click();
     });
   });
+  var camara = $("#camara");
+  if (camara) {
+    $$("[data-camara]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        camara.click();
+      });
+    });
+    camara.addEventListener("change", function() {
+      agregar(camara.files, true);
+      camara.value = "";
+    });
+  }
   selector.addEventListener("change", function() {
     agregar(selector.files, true);
     selector.value = "";
@@ -978,13 +990,6 @@
           a.click();
         }
       }
-    });
-    botonHerr.addEventListener("click", function() {
-      if (!panel.hidden) setTimeout(function() {
-        inp.focus({
-          preventScroll: true
-        });
-      }, 60);
     });
     new MutationObserver(function() {
       if (panel.hidden && inp.value) {

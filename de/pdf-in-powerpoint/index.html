@@ -10,7 +10,7 @@
 <meta content="PDF in PowerPoint — Foliomakk" property="og:title"/>
 <meta content="Konvertieren Sie jede Seite Ihres PDFs lokal in eine PowerPoint-Folie (ohne sie auf einen Server hochzuladen)." property="og:description"/>
 <meta content="https://folio.thormakk.dev/de/pdf-in-powerpoint/" property="og:url"/>
-<link href="/css/foliomakk.css?v=065ac5b8f841" rel="stylesheet"/>
+<link href="/css/foliomakk.css?v=5e62927765e6" rel="stylesheet"/>
 <link href="/favicon.ico" rel="icon" sizes="48x48"/>
 <link href="/img/icono.svg" rel="icon" type="image/svg+xml"/>
 <link href="/img/apple-touch-icon.png" rel="apple-touch-icon"/>
@@ -126,12 +126,15 @@
 <div class="vacia">
 <p class="zona-titulo">Ziehen Sie Ihre Dateien hierher: PDF, Word, Excel, PowerPoint, Bilder und mehr</p>
 <button class="boton-elegir" data-elegir="" type="button">oder wählen Sie sie von Ihrem Computer aus</button>
+<button class="boton-elegir tactil" data-elegir="" type="button">wählen Sie sie auf Ihrem Gerät aus</button>
+<button class="boton-elegir tactil boton-camara" data-camara="" type="button">Oder ein Foto aufnehmen</button>
 </div>
 <div class="llena">
 <ul aria-label="Geladene Dateien" class="lista" id="lista"></ul>
-<div class="acciones-lista"><button data-elegir="" type="button">+ Mehr Dateien hinzufügen</button><button class="quitar-todos" id="quitar-todos" type="button">Alle entfernen</button></div>
+<div class="acciones-lista"><button data-elegir="" type="button">+ Mehr Dateien hinzufügen</button><button class="boton-camara" data-camara="" type="button">+ Foto aufnehmen</button><button class="quitar-todos" id="quitar-todos" type="button">Alle entfernen</button></div>
 </div>
 <input hidden="" id="selector" multiple="" type="file"/>
+<input accept="image/*" capture="environment" hidden="" id="camara" type="file"/>
 </div>
 <p aria-live="polite" class="estado" id="estado" role="status"></p>
 <nav aria-label="Werkzeuge für diese Dateien" class="sugeridas" hidden="" id="sugeridas"></nav>
@@ -170,8 +173,8 @@
 <span class="otras">Ebenfalls von Thormakk: <a data-no-traducir="" href="https://imago.thormakk.dev/de/">Imagomakk</a> · <a data-no-traducir="" href="https://keyarmor.thormakk.dev/de/">KeyArmor</a> · <a data-no-traducir="" href="https://keyarmordocs.thormakk.dev/de/">KeyArmor Docs</a></span>
 </div></div>
 </footer>
-<script src="/js/i18n/rutas.js?v=065ac5b8f841"></script><script src="/js/i18n/de.js?v=065ac5b8f841"></script><script src="/js/i18n.js?v=065ac5b8f841"></script>
-<script defer="" src="/js/contenido.js?v=065ac5b8f841"></script>
-<script defer="" src="/js/app.js?v=065ac5b8f841"></script>
+<script src="/js/i18n/rutas.js?v=5e62927765e6"></script><script src="/js/i18n/de.js?v=5e62927765e6"></script><script src="/js/i18n.js?v=5e62927765e6"></script>
+<script defer="" src="/js/contenido.js?v=5e62927765e6"></script>
+<script defer="" src="/js/app.js?v=5e62927765e6"></script>
 </body>
 </html>
