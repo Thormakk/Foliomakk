@@ -9868,7 +9868,7 @@
           document.removeEventListener("keydown", self.teclas);
           return;
         }
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest && e.target.closest(".sel-mod")) return;
         var k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && k === "z") {
           e.preventDefault();
@@ -11087,7 +11087,7 @@
           document.removeEventListener("keydown", self.teclas);
           return;
         }
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest && e.target.closest(".sel-mod")) return;
         var k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && k === "z") {
           e.preventDefault();
@@ -11899,7 +11899,7 @@
           document.removeEventListener("keydown", self.teclas);
           return;
         }
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest && e.target.closest(".sel-mod")) return;
         var k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && k === "z") {
           e.preventDefault();
