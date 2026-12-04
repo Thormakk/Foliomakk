@@ -1340,6 +1340,20 @@
   function marcarSecArmada() {
     if ($("#lugar-zona-sec #zona") && $("#panel-sec .sec-herrs")) raiz.classList.add("sec-armada");
   }
+  function unaH1() {
+    Object.keys(vistas).forEach(function(k) {
+      var v = vistas[k];
+      if (!v) return;
+      var ver = !v.hidden;
+      $$(ver ? "h2[data-h1]" : "h1", v).forEach(function(h) {
+        var n = document.createElement(ver ? "h1" : "h2");
+        for (var i = 0; i < h.attributes.length; i++) n.setAttribute(h.attributes[i].name, h.attributes[i].value);
+        if (ver) n.removeAttribute("data-h1"); else n.setAttribute("data-h1", "");
+        while (h.firstChild) n.appendChild(h.firstChild);
+        h.parentNode.replaceChild(n, h);
+      });
+    });
+  }
   function mostrar() {
     var anterior = ruta, pedida = leerRuta();
     ruta = pedida;
@@ -1350,6 +1364,7 @@
     Object.keys(vistas).forEach(function(k) {
       vistas[k].hidden = k !== ruta.tipo && !(enVentana && k === "secuencias");
     });
+    unaH1();
     if (ruta.tipo !== "herramienta" && herrActual) {
       herrActual = null;
       oyentesArchivos = [];
