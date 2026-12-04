@@ -1035,6 +1035,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .ed-props input.ed-falta{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento);outline:none} 
 .firma-pad.ed-falta{border:1.5px solid var(--acento)} 
 .produccion .anuncio div,.produccion .anuncio div *{color:transparent}
+html:not(.produccion) .anuncio [data-medida]::before{content:"Espacio fijo " attr(data-medida)}
+.anuncio-columna [data-medida]{white-space:pre-line}
+html:not(.produccion) .anuncio-columna [data-medida]::before{content:"Espacio fijo\A" attr(data-medida)}
 .sec-resumen{list-style:none;margin:0 0 6px;padding:2px 12px;border:1px dashed var(--linea2);border-top:0;border-radius:0 0 12px 12px;background:var(--hoja);font-size:14px}
 .sec-resumen li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--linea)}
 .sec-resumen li:last-child{border-bottom:0}

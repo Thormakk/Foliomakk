@@ -1442,7 +1442,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ubicarAnuncio);
   function renovarAnuncio() {
     if (!primeraCarga) cargasAnuncio++;
-    $$("[data-anuncio-carga]").forEach(function(e) {
+    if (!document.documentElement.classList.contains("produccion")) $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
     });
     pedirAnuncios(true);
@@ -2120,16 +2120,16 @@
         return f.p === q.p;
       })) faq.push(q);
     });
-    v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? "" : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
+    v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? "" : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div><b data-medida="728 × 90"></b><small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
       return '<section class="h-sec"><h2>' + esc(s.t) + "</h2>" + lista_(s.l) + "</section>";
-    }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? "" : '<div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div>') + "</aside></div>";
+    }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? "" : '<div class="anuncio anuncio-herr"><div><b data-medida="300 × 250"></b><small data-anuncio-carga></small></div></div>') + "</aside></div>";
     if (!enVentana) {
       $("#lugar-zona-herr").appendChild(zona);
       $("#lugar-zona-herr").appendChild(estado);
       $("#zona .zona-titulo").textContent = h.zona[0];
       $("#zona .boton-elegir").textContent = h.zona[1];
     }
-    $$("[data-anuncio-carga]").forEach(function(e) {
+    if (!document.documentElement.classList.contains("produccion")) $$("[data-anuncio-carga]").forEach(function(e) {
       e.textContent = "Carga " + cargasAnuncio;
     });
     oyentesArchivos = [];
@@ -3872,7 +3872,7 @@
       if (enLista) html += "</ul>";
       if (enPasos) html += "</ol>";
     }
-    v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div>Espacio fijo 728 × 90<small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad"><div class="anuncio anuncio-herr"><div>Espacio fijo 300 × 250<small data-anuncio-carga></small></div></div></aside></div>';
+    v.innerHTML = '<div class="envoltura texto-cuerpo"><div class="texto-legal">' + html + '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div><b data-medida="728 × 90"></b><small data-anuncio-carga></small></div></aside></div>' + '<aside class="texto-lado" aria-label="Publicidad"><div class="anuncio anuncio-herr"><div><b data-medida="300 × 250"></b><small data-anuncio-carga></small></div></div></aside></div>';
     activarForm(v);
     if ($("#sa-caja", v)) pintarSinAnuncios();
   }
