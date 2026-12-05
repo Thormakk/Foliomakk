@@ -1217,10 +1217,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Tamaño de hoja: la del original · A4 · Carta · Oficio.", "Orientación: una por una, con las páginas apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Comentarios y control de cambios: quitarlos · incluirlos.", "Marcadores a partir de los títulos: crearlos · sin marcadores.", "Resultado: un PDF por archivo · todos juntos en uno." ]
       }, {
+        t: "Por qué mandar un Word como PDF",
+        l: [ "Un PDF se ve igual en cualquier equipo, aunque no tenga Word ni las mismas letras, y nadie lo cambia sin querer. Es lo que conviene para un currículum, una carta, un contrato o un trabajo práctico que vas a enviar o imprimir." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus documentos en la zona de arriba.", "2. Elegí las opciones. Las miniaturas muestran cómo queda cada página.", '3. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Los títulos sirven para moverse por el PDF?",
+        r: [ "Sí: con «Crearlos» en «Marcadores a partir de los títulos», cada título del Word aparece en el panel de marcadores del lector de PDF, y con un toque vas a esa parte." ]
+      }, {
         p: "¿Qué archivos acepta?",
         r: [ "Documentos de Word (.docx y .doc), y también .odt (LibreOffice), .rtf y .txt." ]
       }, {
@@ -1250,10 +1257,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Hojas del libro: todas · las que elijas.", "Tablas anchas: ajustadas al ancho de la hoja · tal cual el original.", "Líneas de cuadrícula: mostrarlas · ocultarlas.", "Tamaño de hoja: la del original · A4 · Carta · Oficio.", "Orientación: una por una, con las páginas apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Resultado: un PDF por archivo · todos juntos en uno." ]
       }, {
+        t: "Una planilla que se lea en papel",
+        l: [ "En la pantalla, una planilla se recorre desplazándose; impresa o en PDF, tiene que entrar en la hoja. Por eso podés elegir qué hojas del libro van, ajustar las tablas anchas al ancho de la hoja y decidir si se ven las líneas de la cuadrícula." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus planillas en la zona de arriba.", "2. Elegí las opciones. Las miniaturas muestran cómo queda cada página.", '3. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Puedo convertir solo algunas hojas del libro?",
+        r: [ "Sí: en «Hojas del libro», elegí «Las que elijas» y marcá las que van. Las demás quedan afuera del PDF." ]
+      }, {
         p: "¿Qué archivos acepta?",
         r: [ "Planillas de Excel (.xlsx y .xls), y también .ods (LibreOffice) y .csv." ]
       }, {
@@ -1286,10 +1300,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Notas del orador: sin notas · debajo de cada diapositiva.", "Diapositivas ocultas: dejarlas afuera · incluirlas.", "Diapositivas por hoja: una · varias.", "Tamaño de hoja: la del original · A4 · Carta · Oficio.", "Orientación: una por una, con las páginas apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Resultado: un PDF por archivo · todos juntos en uno." ]
       }, {
+        t: "Para repartir una presentación",
+        l: [ "Un PDF se abre en cualquier computadora o teléfono sin PowerPoint, pesa menos y no se desarma. Sirve para mandar las diapositivas después de una clase o una reunión, o para imprimirlas como apunte." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus presentaciones en la zona de arriba.", "2. Elegí las opciones. Las miniaturas muestran cómo queda cada página.", '3. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Puedo imprimirla con mis notas?",
+        r: [ "Sí: elegí «Debajo de cada diapositiva» en «Notas del orador». Cada página lleva la diapositiva y, abajo, lo que anotaste para decir." ]
+      }, {
         p: "¿Qué archivos acepta?",
         r: [ "Presentaciones de PowerPoint (.pptx y .ppt), y también .odp (LibreOffice)." ]
       }, {
