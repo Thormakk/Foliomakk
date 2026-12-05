@@ -13511,7 +13511,69 @@
       };
     }
   };
+  var pdfaHerr = {
+    montar: function(cont) {
+      cont.hidden = true;
+      var b = function() {
+        FM.botonHabilitado(FM.archivos().some(function(a) {
+          return a.tipo === "pdf";
+        }));
+      };
+      FM.alCambiarArchivos(b);
+      b();
+    },
+    procesar: function() {
+      var arch = FM.archivos(), pdfs = arch.map(function(a, i) {
+        return {
+          a: a,
+          i: i
+        };
+      }).filter(function(x) {
+        return x.a.tipo === "pdf";
+      });
+      return FM.procesar([], {
+        zip: true,
+        nombreZip: pdfs.length + "-pdfa.zip",
+        preparar: function(avance, cancelado) {
+          var salidas = pdfs.map(function(x) {
+            return {
+              nombre: base(x.a.file.name) + "-pdfa.pdf",
+              doc: x.i
+            };
+          });
+          return FMMotor.ejecutar(arch, salidas, {
+            alAvanzar: function(h, t) {
+              avance(h, t);
+            }
+          }).then(function(res) {
+            var listos = [], cad = Promise.resolve();
+            res.forEach(function(r0) {
+              cad = cad.then(function() {
+                if (cancelado()) throw {
+                  codigo: "cancelado"
+                };
+                return FMPdfa(r0.bytes, r0.nombre, function(tx) {
+                  avance(0, 0, tx);
+                }).then(function(b) {
+                  listos.push({
+                    nombre: r0.nombre,
+                    bytes: b
+                  });
+                });
+              });
+            });
+            return cad.then(function() {
+              return {
+                listos: listos
+              };
+            });
+          });
+        }
+      });
+    }
+  };
   window.FMHerramientas = {
+    "pdf-a-pdfa": pdfaHerr,
     "tachar-datos": tachar,
     "listo-para-el-tramite": tramite,
     "preparar-para-la-ia": prepararIA,

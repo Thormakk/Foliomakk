@@ -1124,6 +1124,36 @@ window.FOLIOMAKK = {
       icono: '<path d="M6 3h8l4 4v14H6z"/><path d="m9 14 2 2 4-4"/>',
       acepta: [ "pdf", "img" ]
     },
+    "pdf-a-pdfa": {
+      titulo: "PDF a PDF/A",
+      bajada: "Convertí tu PDF a PDF/A, el formato para archivar que piden muchos organismos y juzgados, de manera local (sin subirlo a ningún servidor).",
+      zona: [ "Soltá acá tu PDF", "o elegilo desde tu equipo" ],
+      secciones: [ {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tu PDF en la zona de arriba.", '2. Tocá "Convertir a PDF/A".', '3. Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿Qué es PDF/A?",
+        r: [ "Es una versión del PDF pensada para guardarse durante años: lleva adentro todo lo que necesita para verse igual en cualquier equipo, como las letras y los colores." ]
+      }, {
+        p: "¿Qué versión genera?",
+        r: [ "PDF/A-2b, la que acepta la mayoría de los organismos." ]
+      }, {
+        p: "¿Se ve igual que el original?",
+        r: [ "Sí. Si una página tiene letras que no vienen dentro del archivo o colores de imprenta, esa página se pasa a imagen y el texto queda seleccionable encima." ]
+      }, {
+        p: "¿Qué pasa si tiene contraseña?",
+        r: [ "PDF/A no admite contraseña, así que el archivo nuevo sale sin ella." ]
+      }, {
+        p: "¿Qué pasa si tiene firma digital?",
+        r: [ "El PDF/A es un archivo nuevo, así que no conserva esa firma." ]
+      } ],
+      comunes: [ "¿Mis archivos se suben a algún lado?", "¿Funciona con un PDF que tiene contraseña?" ],
+      categoria: "Trámites",
+      nombre: "PDF a PDF/A",
+      icono: '<path d="M6 3h8l4 4v14H6z"/><path d="m9.5 17 2.5-6 2.5 6M10.4 15h3.2"/>',
+      acepta: [ "pdf" ]
+    },
     "documento-de-identidad-en-una-hoja": {
       titulo: "Documento de identidad en una hoja",
       bajada: "Poné el frente y el dorso de tu documento en una sola hoja, a tamaño real y de manera local (sin subirlos a ningún servidor).",
@@ -1344,7 +1374,7 @@ window.FOLIOMAKK = {
       acepta: [ "pdf" ]
     }
   },
-  orden: [ "convertir-a-pdf", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "intercalar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "enderezar-escaneos", "poner-contrasena", "quitar-contrasena", "tachar-datos", "radiografia", "aplanar-y-limpiar", "comparar-pdf", "comprimir-a-pdf", "reparar-pdf", "listo-para-el-tramite", "documento-de-identidad-en-una-hoja" ],
+  orden: [ "convertir-a-pdf", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "intercalar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "enderezar-escaneos", "poner-contrasena", "quitar-contrasena", "tachar-datos", "radiografia", "aplanar-y-limpiar", "comparar-pdf", "comprimir-a-pdf", "reparar-pdf", "listo-para-el-tramite", "pdf-a-pdfa", "documento-de-identidad-en-una-hoja" ],
   extra: [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf", "jpg-a-pdf", "imagen-a-pdf", "extraer-imagenes" ],
   comunes: [ {
     p: "¿Es gratis?",
@@ -1384,5 +1414,5 @@ window.FOLIOMAKK = {
     "codigo-abierto": [ [ "h1", "Código abierto" ], [ "p", "El código de la web de Foliomakk es abierto. Cualquiera puede leerlo y comprobar lo que prometemos: que tus archivos se procesan en tu equipo y no se envían a ningún lado." ], [ "p", "Código: https://github.com/Thormakk/Foliomakk" ], [ "h2", "Licencia AGPL-3.0" ], [ "p", "Podés usar, modificar y publicar el código, gratis, siempre que tu proyecto también sea de código abierto con la misma licencia. Si lo ofrecés como servicio en internet, también tenés que publicar el código, con todos tus cambios." ], [ "h2", "Licencia comercial" ], [ "p", "Si querés usar el código de Foliomakk en un producto cerrado, sin publicar tu código, necesitás una licencia comercial." ], [ "p", "Un solo pago de USD 49 por versión. Incluye para siempre los arreglos de errores y las mejoras de esa versión. Las versiones nuevas con funciones nuevas se podrán ofrecer como actualización por un adicional." ], [ "p", "Para pedirla: support@thormakk.dev" ], [ "p", "La licencia comercial cubre solo el código de Foliomakk. Los programas de otros que usa siguen con su propia licencia." ], [ "h2", "Programas de otros" ], [ "p", "Foliomakk usa programas de código abierto hechos por otros. Cada uno tiene su propia licencia y se usa tal cual, sin cambios:" ], [ "li", "pdf.js, de Mozilla: lee y muestra los PDF. Licencia Apache-2.0." ], [ "li", "pdf-lib: arma y modifica los PDF. Licencia MIT." ], [ "li", "fflate: arma y abre los archivos ZIP. Licencia MIT." ], [ "li", "HarfBuzz: acomoda las letras de escrituras como el árabe o el hindi. Licencia MIT." ], [ "li", "Letras Noto, de Google: licencia SIL Open Font 1.1." ], [ "li", "Tesseract: reconoce el texto de las páginas escaneadas. Licencia Apache-2.0." ], [ "li", "libheif: abre las fotos HEIC del iPhone. Licencia LGPL-3.0." ], [ "li", "UTIF.js: abre las imágenes TIFF. Licencia MIT." ], [ "li", "LibRaw: abre las fotos RAW de cámara. Licencia LGPL-2.1 o CDDL-1.0." ], [ "li", "LibreOffice, en la versión ZetaOffice de allotropia: pasa Word, Excel y PowerPoint a PDF. Licencia MPL-2.0; la parte de Qt que trae adentro, LGPL-3.0." ], [ "p", "El texto completo de cada licencia y dónde está el código de cada programa: Licencias de los programas de otros." ], [ "p", "La app de escritorio de Foliomakk no es de código abierto y tiene su propia licencia." ] ],
     "sin-anuncios": [ [ "h1", "Foliomakk sin anuncios" ], [ "p", "Usá Foliomakk sin anuncios durante un año, con un solo pago." ], [ "p", "Todas las herramientas de Foliomakk son gratis y sin límites, pagues o no. Lo único que cambia es que no se muestran anuncios." ], [ "h2", "Qué incluye" ], [ "li", "Un año sin anuncios en todas las páginas de Foliomakk." ], [ "li", "Una clave que se puede activar en hasta 3 navegadores a la vez, por ejemplo en tu computadora y en la del trabajo." ], [ "li", "Sin suscripción: no se renueva sola. Al cumplirse el año, los anuncios vuelven, salvo que compres otro año." ], [ "p", "Precio: USD 24 por un año." ], [ "h2", "Cómo se usa" ], [ "ol", 'Tocá "Comprar". El pago se hace en Polar, que lo procesa y te manda la factura.' ], [ "ol", "Polar te manda la clave por correo." ], [ "ol", 'Pegala acá abajo y tocá "Activar".' ], [ "widget", "" ], [ "h2", "Preguntas" ], [ "q", "¿Foliomakk ve mis datos de pago?", "No. El pago se hace en Polar. Foliomakk solo recibe la confirmación de que la clave es válida." ], [ "q", "¿Puedo pasar la clave a otra computadora?", "Sí. Si ya la activaste en 3 navegadores, al pegarla en otro ves la lista de los navegadores donde está activa, y podés liberar uno." ], [ "q", "¿Qué pasa si borro los datos del navegador?", "La clave se borra de ese navegador, pero su lugar sigue ocupado hasta que lo liberes. Para liberarlo, pegá la clave en otro navegador y elegilo en la lista." ], [ "q", "¿Se renueva sola?", "No. Al año, los anuncios vuelven, y si querés, comprás otro año." ], [ "q", "¿Puedo pedir la devolución?", "Sí, dentro de los 14 días de la compra, sin dar motivos, escribiendo a support@thormakk.dev. Se te devuelve lo que recibió Foliomakk por tu compra: lo que pagaste menos la comisión que se quedó el medio de pago. El dinero lo envía Polar, por el mismo medio con el que pagaste. Al devolverse, la clave se desactiva." ] ]
   },
-  grupos: [ [ "Convertir", [ "convertir-a-pdf", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia" ] ], [ "Organizar", [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "intercalar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar" ] ], [ "Editar", [ "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "enderezar-escaneos" ] ], [ "Proteger y revisar", [ "poner-contrasena", "quitar-contrasena", "tachar-datos", "radiografia", "aplanar-y-limpiar", "comparar-pdf" ] ], [ "Reducir y reparar", [ "comprimir-a-pdf", "reparar-pdf" ] ], [ "Trámites", [ "listo-para-el-tramite", "documento-de-identidad-en-una-hoja" ] ] ]
+  grupos: [ [ "Convertir", [ "convertir-a-pdf", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia" ] ], [ "Organizar", [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "intercalar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar" ] ], [ "Editar", [ "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "enderezar-escaneos" ] ], [ "Proteger y revisar", [ "poner-contrasena", "quitar-contrasena", "tachar-datos", "radiografia", "aplanar-y-limpiar", "comparar-pdf" ] ], [ "Reducir y reparar", [ "comprimir-a-pdf", "reparar-pdf" ] ], [ "Trámites", [ "listo-para-el-tramite", "pdf-a-pdfa", "documento-de-identidad-en-una-hoja" ] ] ]
 };

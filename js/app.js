@@ -1111,7 +1111,7 @@
   var ALIAS = {
     "ppt-a-pdf": "powerpoint-a-pdf"
   };
-  var DESTINOS_OFFICE = [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "poner-contrasena", "tachar-datos", "comparar-pdf", "comprimir-a-pdf", "listo-para-el-tramite", "preparar-para-la-ia", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto" ];
+  var DESTINOS_OFFICE = [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "poner-contrasena", "tachar-datos", "comparar-pdf", "comprimir-a-pdf", "listo-para-el-tramite", "pdf-a-pdfa", "preparar-para-la-ia", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto" ];
   var FM_URL = window.FM_URL || function(r) {
     return r;
   }, FM_RUTA = window.FM_RUTA || function() {
@@ -2052,7 +2052,7 @@
       }).join("") + "</details>";
     }).join("");
   }
-  var SIN_PREVIA = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "comprimir-a-pdf", "reparar-pdf", "poner-contrasena", "quitar-contrasena", "radiografia", "comparar-pdf", "extraer-imagenes", "adjuntos", "marcadores-e-indice", "listo-para-el-tramite" ];
+  var SIN_PREVIA = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "comprimir-a-pdf", "reparar-pdf", "poner-contrasena", "quitar-contrasena", "radiografia", "comparar-pdf", "extraer-imagenes", "adjuntos", "marcadores-e-indice", "listo-para-el-tramite", "pdf-a-pdfa" ];
   function rotuloTrabajo() {
     var rt = $("#rotulo-trabajo");
     if (!rt) return;
