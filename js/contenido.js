@@ -35,10 +35,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Páginas: todas · elegir cuáles.", "Páginas escaneadas: reconocer el texto para poder editarlo · dejarlas como imagen.", "Idioma del texto escaneado: se detecta solo · el que elijas.", "Salida: archivos sueltos · todos juntos en un ZIP.", "Formato: .docx · .odt.", "Diseño: conservar el aspecto del PDF · texto corrido, más fácil de editar." ]
       }, {
+        t: "Qué queda para editar",
+        l: [ "El Word sale con los títulos, los párrafos, las listas, las tablas y las imágenes del PDF en su lugar, listo para corregir o completar. Con «Conservar el aspecto del PDF» se mantienen las sangrías y los márgenes; con «Texto corrido» queda más simple de editar, como un documento escrito desde cero." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí a qué formato convertirlo y qué páginas.", '3. Tocá "Convertir".', '4. Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Se conservan los títulos?",
+        r: [ "Sí: el texto con letra más grande pasa a ser título, hasta en tres niveles. Así el documento queda con su estructura y podés armar un índice en Word." ]
+      }, {
         p: "¿Queda igual que el PDF?",
         r: [ "Muy parecido, pero no siempre idéntico. Un PDF guarda dónde va cada letra, no cómo estaba armado el documento, así que párrafos, tablas e imágenes se reconstruyen." ]
       }, {
@@ -59,10 +66,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Páginas: todas · elegir cuáles.", "Páginas escaneadas: reconocer el texto para poder editarlo · dejarlas como imagen.", "Idioma del texto escaneado: se detecta solo · el que elijas.", "Salida: archivos sueltos · todos juntos en un ZIP.", "Tablas: cada una en su propia hoja · todas en una sola hoja.", "Texto fuera de las tablas: dejarlo afuera · incluirlo." ]
       }, {
+        t: "Cómo se encuentran las tablas",
+        l: [ "Se buscan los datos alineados en columnas a lo largo de varios renglones, como en un extracto bancario, una factura o un listado. Cada tabla pasa a su propia hoja, o todas a una sola, y los importes quedan como números: se pueden sumar y ordenar en Excel." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí a qué formato convertirlo y qué páginas.", '3. Tocá "Convertir".', '4. Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Y el texto que no está en tablas?",
+        r: [ "Por defecto queda afuera. Si lo querés, elegí «Incluirlo» en «Texto fuera de las tablas»: va en una hoja aparte." ]
+      }, {
         p: "¿Queda igual que el PDF?",
         r: [ "Muy parecido, pero no siempre idéntico. Un PDF guarda dónde va cada letra, no cómo estaba armado el documento, así que párrafos, tablas e imágenes se reconstruyen." ]
       }, {
@@ -83,10 +97,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Páginas: todas · elegir cuáles.", "Páginas escaneadas: reconocer el texto para poder editarlo · dejarlas como imagen.", "Idioma del texto escaneado: se detecta solo · el que elijas.", "Salida: archivos sueltos · todos juntos en un ZIP.", "Contenido: editable · cada página como imagen, idéntica al PDF." ]
       }, {
+        t: "Editable o idéntica al PDF",
+        l: [ "Con «Editable», cada párrafo queda en su propio cuadro de texto y cada imagen en su lugar, para cambiar lo que haga falta antes de presentar. Con «Cada página como imagen», cada diapositiva es la página tal cual, sin nada que se mueva, pero el texto no se puede editar." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí a qué formato convertirlo y qué páginas.", '3. Tocá "Convertir".', '4. Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Para qué sirve pasar un PDF a PowerPoint?",
+        r: [ "Para presentar en una reunión o en clase un documento que solo tenés en PDF, o para usar sus páginas en una presentación propia." ]
+      }, {
         p: "¿Queda igual que el PDF?",
         r: [ "Muy parecido, pero no siempre idéntico. Un PDF guarda dónde va cada letra, no cómo estaba armado el documento, así que párrafos, tablas e imágenes se reconstruyen." ]
       }, {
@@ -140,10 +161,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Páginas: todas · elegir cuáles.", "Páginas escaneadas: reconocer el texto para poder editarlo · dejarlas como imagen.", "Idioma del texto escaneado: se detecta solo · el que elijas.", "Salida: archivos sueltos · todos juntos en un ZIP.", "Saltos de página: marcarlos · texto continuo." ]
       }, {
+        t: "Para qué sirve el texto solo",
+        l: [ "Un archivo de texto (.txt) se abre en cualquier equipo y en cualquier programa, pesa muy poco y sirve para copiar, buscar o llevar el contenido a otro lado sin el formato del PDF. Los renglones quedan como están en la página." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí a qué formato convertirlo y qué páginas.", '3. Tocá "Convertir".', '4. Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Se puede saber de qué página es cada parte?",
+        r: [ "Sí: con «Marcarlos» en «Saltos de página», antes de cada página va una línea con su número. Con «Texto continuo», todo sigue de corrido." ]
+      }, {
         p: "¿Queda igual que el PDF?",
         r: [ "Muy parecido, pero no siempre idéntico. Un PDF guarda dónde va cada letra, no cómo estaba armado el documento, así que párrafos, tablas e imágenes se reconstruyen." ]
       }, {
@@ -1291,10 +1319,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
       }, {
+        t: "Por qué pasar las fotos a PDF",
+        l: [ "Muchos formularios y trámites piden un solo PDF en lugar de varias fotos sueltas. Con todas las páginas juntas, en orden y del mismo tamaño de hoja, el documento se envía en un solo archivo y se imprime sin sorpresas." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Puedo poner varias fotos en una misma hoja?",
+        r: [ "Sí: en «Imágenes por hoja», elegí «Varias». Sirve para juntar fotos de tickets o comprobantes en pocas hojas." ]
+      }, {
         p: "¿Mis fotos se suben a algún lado?",
         r: [ "No. Se procesan en tu navegador y no salen de tu equipo." ]
       }, {
@@ -1321,10 +1356,17 @@ window.FOLIOMAKK = {
         t: "Opciones",
         l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
       }, {
+        t: "Cualquier formato en el mismo PDF",
+        l: [ "Capturas de pantalla en PNG, fotos del iPhone en HEIC, imágenes de internet en WebP, escaneos en TIFF o fotos RAW de una cámara: todas entran juntas en el mismo PDF, en el orden que elijas, sin convertirlas antes." ],
+        llano: true
+      }, {
         t: "Cómo se hace",
         l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
+        p: "¿Qué tamaño de hoja conviene?",
+        r: [ "«Igual a la imagen» deja cada página del tamaño de su imagen, sin bordes. Si lo vas a imprimir o te lo piden en A4 o Carta, elegí ese tamaño: cada imagen entra entera en la hoja, sin deformarse." ]
+      }, {
         p: "¿Mis imágenes se suben a algún lado?",
         r: [ "No. Se procesan en tu navegador y no salen de tu equipo." ]
       }, {
