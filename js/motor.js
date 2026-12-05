@@ -532,6 +532,49 @@
       return motorLocal();
     });
   }
+  var permisosHechos = new WeakMap;
+  function permisos(x) {
+    var file = x.file || x, clave = x.file ? x.clave != null ? x.clave : "" : "", m = permisosHechos.get(file);
+    if (!m) {
+      m = {};
+      permisosHechos.set(file, m);
+    }
+    if (!m[clave]) m[clave] = file.arrayBuffer().then(function(buf) {
+      return crearWorker().then(function(w) {
+        return new Promise(function(ok, mal) {
+          w.onmessage = function(e) {
+            var r = e.data;
+            if (r.tipo === "dueno") {
+              w.terminate();
+              ok({
+                restringido: r.restringido,
+                dueno: r.dueno
+              });
+            } else if (r.tipo === "error") {
+              w.terminate();
+              mal(r.error);
+            }
+          };
+          w.onerror = function(ev) {
+            w.terminate();
+            mal({
+              codigo: "error",
+              detalle: ev.message
+            });
+          };
+          w.postMessage({
+            op: "dueno",
+            bytes: new Uint8Array(buf),
+            clave: clave
+          });
+        });
+      });
+    });
+    m[clave].catch(function() {
+      delete m[clave];
+    });
+    return m[clave];
+  }
   function ejecutar(archivos, salidas, op) {
     op = op || {};
     var w, cancelado = false, rechazar;
@@ -3365,6 +3408,7 @@
     campos: campos,
     pdfjsListo: pdfjsListo,
     proteccion: proteccion,
+    permisos: permisos,
     PERMISO: function() {
       return window.pdfjsLib.PermissionFlag;
     },

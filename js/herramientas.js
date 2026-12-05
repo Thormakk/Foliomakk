@@ -1754,7 +1754,7 @@
         var a = x.a, i = x.i;
         var r = self.info[a.id] || {}, cifrar = null, clave = a.clave || "";
         if (/^Solo las restricciones/.test(modo) && r.abrir) cifrar = {
-          usuario: clave,
+          usuario: a.claveAbrir != null ? a.claveAbrir : clave,
           dueno: clave,
           permissions: {
             printing: "highResolution",
@@ -1778,7 +1778,8 @@
         };
       }), {
         zip: zip,
-        nombreZip: usar.length + "-pdf-desprotegidos.zip"
+        nombreZip: usar.length + "-pdf-desprotegidos.zip",
+        sinPermisos: /^Solo la contraseña/.test(modo)
       });
       return pq && pq.then(function(r) {
         if (r && fuera) FM.aviso(txtFuera);

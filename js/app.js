@@ -1334,8 +1334,36 @@
       slug: h
     };
     return {
-      tipo: "portada"
+      tipo: "portada",
+      error: true
     };
+  }
+  var SIN_ANUNCIO_AQUI = {
+    "politica-de-privacidad": 1,
+    "terminos-y-condiciones": 1,
+    "codigo-abierto": 1,
+    escribinos: 1,
+    "sin-anuncios": 1
+  };
+  var ANUNCIO_INICIAL = document.documentElement.dataset.anuncio;
+  var obsTrabajo = window.ResizeObserver ? new ResizeObserver(function(es) {
+    es.forEach(function(x) {
+      x.target.classList.toggle("vacio", !x.target.offsetHeight);
+    });
+  }) : null;
+  function vigilarTrabajo() {
+    var t = document.getElementById("trabajo");
+    if (obsTrabajo && t && !t._vigilado) {
+      t._vigilado = 1;
+      obsTrabajo.observe(t);
+    }
+  }
+  function marcarSinAnuncio() {
+    var d = document.documentElement;
+    d.classList.toggle("sin-anuncio-pagina", !!(ruta.error || ruta.tipo === "texto" && SIN_ANUNCIO_AQUI[ruta.slug]));
+    if (ruta.error) d.dataset.anuncio = "ninguno"; else if (!d.classList.contains("sin-anuncios")) {
+      if (ANUNCIO_INICIAL) d.dataset.anuncio = ANUNCIO_INICIAL; else delete d.dataset.anuncio;
+    }
   }
   function marcarSecArmada() {
     if ($("#lugar-zona-sec #zona") && $("#panel-sec .sec-herrs")) raiz.classList.add("sec-armada");
@@ -1357,6 +1385,7 @@
   function mostrar() {
     var anterior = ruta, pedida = leerRuta();
     ruta = pedida;
+    marcarSinAnuncio();
     if (ESCRITORIO) {
       AISLADA = ruta.tipo === "herramienta" && OFFICE_SLUGS.indexOf(ruta.slug) >= 0;
       if (AISLADA) raiz.setAttribute("data-aislada", ""); else raiz.removeAttribute("data-aislada");
@@ -1391,6 +1420,7 @@
       }
     } else if (ruta.tipo === "herramienta") {
       pintarHerramienta(C.herramientas[ruta.slug]);
+      vigilarTrabajo();
       if (!enVentana) {
         document.title = C.herramientas[ruta.slug].titulo + " — Foliomakk";
         if (!cerrandoVentana && (anterior.tipo !== "herramienta" || anterior.slug !== ruta.slug)) renovarAnuncio();
@@ -1457,7 +1487,7 @@
   var adsRenovar = false, adsProgramado = 0;
   function anunciosReales() {
     var d = document.documentElement;
-    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !self.crossOriginIsolated;
+    return d.classList.contains("produccion") && !d.classList.contains("sin-anuncios") && !d.classList.contains("sin-anuncio-pagina") && !self.crossOriginIsolated;
   }
   function medidaAnuncio(caja) {
     var a = caja.parentElement;
@@ -2500,11 +2530,22 @@
       if (enCurso) enCurso.cancelar();
     });
     var avisoAntes = avisoTok;
-    var antes = op.preparar ? Promise.resolve().then(function() {
-      return op.preparar(alAvanzar, function() {
+    var exigir = op.sinPermisos ? Promise.resolve() : Promise.all(archivos.filter(function(a) {
+      return a.tipo === "pdf" && !a.fallo;
+    }).map(function(a) {
+      return FMMotor.permisos(a).then(function(r) {
+        if (r.restringido && !r.dueno) throw {
+          codigo: a.pidioPermisos ? "permisos-mal" : "permisos",
+          archivo: a.file.name,
+          archivoLista: a
+        };
+      }, function() {});
+    }));
+    var antes = exigir.then(function() {
+      return op.preparar ? op.preparar(alAvanzar, function() {
         return cancelado;
-      });
-    }) : Promise.resolve(null);
+      }) : null;
+    });
     return antes.then(function(prep) {
       if (cancelado) throw {
         codigo: "cancelado"
@@ -2583,7 +2624,7 @@
     }, function(e) {
       cerrar();
       e = e || {};
-      if (captura && (e.codigo === "contrasena" || e.codigo === "clave-mal") && e.archivoLista) {
+      if (captura && /^(contrasena|clave-mal|permisos|permisos-mal)$/.test(e.codigo) && e.archivoLista) {
         var cap3 = captura;
         captura = null;
         pedirClave(e.archivoLista, e.codigo, function() {
@@ -2598,7 +2639,7 @@
         cap2.mal(e, e.codigo === "cancelado" ? "" : (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.error)(e));
         return;
       }
-      if ((e.codigo === "contrasena" || e.codigo === "clave-mal") && e.archivoLista) {
+      if (/^(contrasena|clave-mal|permisos|permisos-mal)$/.test(e.codigo) && e.archivoLista) {
         pedirClave(e.archivoLista, e.codigo, function() {
           procesarHerramienta();
         });
@@ -2619,11 +2660,35 @@
     pidiendo = a.id;
     avisoTok++;
     var nuevo = av.hidden;
-    av.innerHTML = "<span>" + (codigo === "clave-mal" ? "La contraseña de <b>" + esc(a.file.name) + "</b> no es correcta." : "<b>" + esc(a.file.name) + "</b> tiene contraseña.") + "</span>" + '<span class="clave-fila"><input type="password" aria-label="Contraseña de ' + esc(a.file.name) + '" autocomplete="current-password"><button type="button" class="boton-borde">Abrir</button></span>';
+    var dePermisos = /^permisos/.test(codigo);
+    av.innerHTML = "<span>" + (/-mal$/.test(codigo) ? "La contraseña de <b>" + esc(a.file.name) + "</b> no es correcta." : dePermisos ? "<b>" + esc(a.file.name) + "</b> tiene restricciones. Para procesarlo hace falta la contraseña de permisos." : "<b>" + esc(a.file.name) + "</b> tiene contraseña.") + "</span>" + '<span class="clave-fila"><input type="password"' + (dePermisos ? ' placeholder="Contraseña de permisos" aria-label="Contraseña de permisos"' : ' aria-label="Contraseña de ' + esc(a.file.name) + '"') + ' autocomplete="current-password"><button type="button" class="boton-borde">Abrir</button></span>';
     av.hidden = false;
     if (nuevo) expandir(av);
     var inp = $("input", av), ir = function() {
       if (!inp.value) return;
+      if (dePermisos) {
+        var valor = inp.value;
+        a.pidioPermisos = true;
+        FMMotor.permisos({
+          file: a.file,
+          clave: valor
+        }).then(function(r) {
+          if (!r.dueno) {
+            pidiendo = null;
+            pedirClave(a, "permisos-mal", alAbrir);
+            return;
+          }
+          if (a.clave != null && a.claveAbrir == null) a.claveAbrir = a.clave;
+          a.clave = valor;
+          a.lienzo = null;
+          a.dibujando = false;
+          pidiendo = null;
+          aviso("");
+          pintar();
+          if (alAbrir) alAbrir();
+        });
+        return;
+      }
       a.clave = inp.value;
       a.lienzo = null;
       a.dibujando = false;

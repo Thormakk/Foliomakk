@@ -905,23 +905,23 @@ window.FOLIOMAKK = {
       zona: [ "Soltá acá tu PDF", "o elegilo desde tu equipo" ],
       secciones: [ {
         t: "Qué detecta",
-        l: [ "Al soltarlo, Foliomakk te dice qué tipo de protección tiene:", "· Contraseña para abrirlo: escribila y se la sacamos.", "· Restricciones: se abre, pero no deja imprimir, copiar, editar o unir. Se pueden quitar sin contraseña.", "· Las dos cosas: con la contraseña para abrirlo se quitan ambas." ]
+        l: [ "Al soltarlo, Foliomakk te dice qué tipo de protección tiene:", "· Contraseña para abrirlo: escribila y se la sacamos.", "· Restricciones: se abre, pero no deja imprimir, copiar, editar o unir. Para quitarlas hace falta la contraseña de permisos, la que puso quien lo protegió.", "· Las dos cosas: con la contraseña de permisos se quitan ambas." ]
       }, {
         t: "Opciones",
         l: [ "Qué quitar: todo · solo las restricciones · solo la contraseña para abrirlo.", "Varios archivos con la misma contraseña: escribila una vez para todos.", "Salida: archivos sueltos · todos juntos en un ZIP." ]
       }, {
         t: "Cómo se hace",
-        l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Mirá qué protección tiene. Si pide contraseña, escribila.", '3. Tocá "Quitar". Revisá el resultado y tocá "Descargar".' ]
+        l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Mirá qué protección tiene y escribí la contraseña que pide.", '3. Tocá "Quitar". Revisá el resultado y tocá "Descargar".' ]
       } ],
       faq: [ {
         p: "¿Mis archivos se suben a algún lado?",
         r: [ "No. Se procesan en tu navegador y no salen de tu equipo." ]
       }, {
         p: "¿Pueden quitar una contraseña que no sé?",
-        r: [ "No. Si el PDF pide contraseña para abrirse, hace falta saberla. Lo que se quita sin contraseña son las restricciones de un PDF que ya se abre." ]
+        r: [ "No. Para quitar la contraseña para abrirlo hace falta saberla, y para quitar las restricciones hace falta la contraseña de permisos." ]
       }, {
         p: "¿Por qué mi extracto bancario no me deja unirlo ni editarlo?",
-        r: [ "Porque trae restricciones. Esta herramienta se las quita, y después podés usarlo en cualquier otra." ]
+        r: [ "Porque trae restricciones que puso quien lo emitió. Para quitarlas hace falta la contraseña de permisos." ]
       }, {
         p: "¿El PDF cambia en algo más?",
         r: [ "No. Se quita la protección y el contenido queda tal cual." ]

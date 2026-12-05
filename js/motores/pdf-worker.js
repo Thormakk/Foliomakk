@@ -4682,10 +4682,227 @@ async function componer(salidas, zip, nombreZip) {
   return res;
 }
 
+var DUENO_PAD = new Uint8Array([ 40, 191, 78, 94, 78, 117, 138, 65, 100, 0, 78, 86, 255, 250, 1, 8, 46, 46, 0, 182, 208, 104, 62, 128, 47, 12, 169, 254, 100, 83, 105, 122 ]);
+
+function duenoMd5(datos) {
+  var K = [], S = [ 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21 ];
+  for (var i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+  var n = datos.length, largo = (n + 8 >> 6) + 1 << 6, m = new Uint8Array(largo);
+  m.set(datos);
+  m[n] = 128;
+  var bits = n * 8;
+  for (i = 0; i < 4; i++) m[largo - 8 + i] = bits >>> 8 * i & 255;
+  m[largo - 4] = Math.floor(n / 536870912) & 255;
+  var a0 = 1732584193, b0 = 4023233417, c0 = 2562383102, d0 = 271733878, W = new Uint32Array(16);
+  for (var off = 0; off < largo; off += 64) {
+    for (i = 0; i < 16; i++) W[i] = m[off + 4 * i] | m[off + 4 * i + 1] << 8 | m[off + 4 * i + 2] << 16 | m[off + 4 * i + 3] << 24;
+    var A = a0, B = b0, C = c0, D = d0, F, g;
+    for (i = 0; i < 64; i++) {
+      if (i < 16) {
+        F = B & C | ~B & D;
+        g = i;
+      } else if (i < 32) {
+        F = D & B | ~D & C;
+        g = (5 * i + 1) % 16;
+      } else if (i < 48) {
+        F = B ^ C ^ D;
+        g = (3 * i + 5) % 16;
+      } else {
+        F = C ^ (B | ~D);
+        g = 7 * i % 16;
+      }
+      var t = D;
+      D = C;
+      C = B;
+      var x = A + F + K[i] + W[g] >>> 0;
+      B = B + (x << S[i] | x >>> 32 - S[i]) >>> 0;
+      A = t;
+    }
+    a0 = a0 + A >>> 0;
+    b0 = b0 + B >>> 0;
+    c0 = c0 + C >>> 0;
+    d0 = d0 + D >>> 0;
+  }
+  var r = new Uint8Array(16), v = [ a0, b0, c0, d0 ];
+  for (i = 0; i < 16; i++) r[i] = v[i >> 2] >>> 8 * (i & 3) & 255;
+  return r;
+}
+
+function duenoRc4(clave, datos) {
+  var s = new Uint8Array(256), i, j = 0, t;
+  for (i = 0; i < 256; i++) s[i] = i;
+  for (i = 0; i < 256; i++) {
+    j = j + s[i] + clave[i % clave.length] & 255;
+    t = s[i];
+    s[i] = s[j];
+    s[j] = t;
+  }
+  var r = new Uint8Array(datos.length);
+  i = 0;
+  j = 0;
+  for (var k = 0; k < datos.length; k++) {
+    i = i + 1 & 255;
+    j = j + s[i] & 255;
+    t = s[i];
+    s[i] = s[j];
+    s[j] = t;
+    r[k] = datos[k] ^ s[s[i] + s[j] & 255];
+  }
+  return r;
+}
+
+function duenoUnir() {
+  var n = 0, i;
+  for (i = 0; i < arguments.length; i++) n += arguments[i].length;
+  var r = new Uint8Array(n), o = 0;
+  for (i = 0; i < arguments.length; i++) {
+    r.set(arguments[i], o);
+    o += arguments[i].length;
+  }
+  return r;
+}
+
+function duenoIguales(a, b, n) {
+  if (a.length < n || b.length < n) return false;
+  for (var i = 0; i < n; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function duenoRellenar(pw) {
+  var r = new Uint8Array(32), n = Math.min(32, pw.length);
+  r.set(pw.subarray(0, n));
+  r.set(DUENO_PAD.subarray(0, 32 - n), n);
+  return r;
+}
+
+function duenoEsUsuario(rel, E) {
+  var n = E.R === 2 ? 5 : E.largo, p = E.P >>> 0;
+  var h = duenoMd5(duenoUnir(rel, E.O.subarray(0, 32), new Uint8Array([ p & 255, p >>> 8 & 255, p >>> 16 & 255, p >>> 24 & 255 ]), E.id, E.R >= 4 && !E.metadatos ? new Uint8Array([ 255, 255, 255, 255 ]) : new Uint8Array(0)));
+  if (E.R >= 3) for (var i = 0; i < 50; i++) h = duenoMd5(h.subarray(0, n));
+  var clave = h.subarray(0, n);
+  if (E.R === 2) return duenoIguales(duenoRc4(clave, DUENO_PAD), E.U, 32);
+  var x = duenoRc4(clave, duenoMd5(duenoUnir(DUENO_PAD, E.id)));
+  for (var k = 1; k <= 19; k++) {
+    var c = new Uint8Array(n);
+    for (var q = 0; q < n; q++) c[q] = clave[q] ^ k;
+    x = duenoRc4(c, x);
+  }
+  return duenoIguales(x, E.U, 16);
+}
+
+async function duenoHash2B(pw, sal, udata) {
+  var sub = crypto.subtle, K = new Uint8Array(await sub.digest("SHA-256", duenoUnir(pw, sal, udata))), i = 0, E;
+  while (true) {
+    var uno = duenoUnir(pw, K, udata), K1 = new Uint8Array(uno.length * 64);
+    for (var r = 0; r < 64; r++) K1.set(uno, r * uno.length);
+    var k = await sub.importKey("raw", K.subarray(0, 16), {
+      name: "AES-CBC"
+    }, false, [ "encrypt" ]);
+    E = new Uint8Array(await sub.encrypt({
+      name: "AES-CBC",
+      iv: K.subarray(16, 32)
+    }, k, K1)).subarray(0, K1.length);
+    var suma = 0;
+    for (r = 0; r < 16; r++) suma += E[r];
+    K = new Uint8Array(await sub.digest([ "SHA-256", "SHA-384", "SHA-512" ][suma % 3], E));
+    i++;
+    if (i >= 64 && E[E.length - 1] <= i - 32) break;
+  }
+  return K.subarray(0, 32);
+}
+
+function duenoCifrado(d) {
+  var N = PDFLib.PDFName, ctx = d.context, ref = ctx.trailerInfo.Encrypt;
+  if (!ref) return null;
+  var e = ctx.lookup(ref);
+  if (!e || !e.get) return null;
+  var num = function(k, def) {
+    var v = e.get(N.of(k));
+    v = v && ctx.lookup(v);
+    return v && v.asNumber ? v.asNumber() : def;
+  };
+  var bytes = function(k) {
+    var v = e.get(N.of(k));
+    v = v && ctx.lookup(v);
+    return v && v.asBytes ? v.asBytes() : new Uint8Array(0);
+  };
+  var id = ctx.trailerInfo.ID;
+  id = id && ctx.lookup(id);
+  var id0 = id && id.get ? ctx.lookup(id.get(0)) : null;
+  var meta = e.get(N.of("EncryptMetadata"));
+  meta = meta && ctx.lookup(meta);
+  return {
+    R: num("R", 2),
+    V: num("V", 0),
+    P: num("P", -1),
+    largo: num("Length", 40) / 8,
+    O: bytes("O"),
+    U: bytes("U"),
+    id: id0 && id0.asBytes ? id0.asBytes() : new Uint8Array(0),
+    metadatos: !(meta && meta.asBoolean && meta.asBoolean() === false)
+  };
+}
+
+function duenoRestringido(E) {
+  if (!E) return false;
+  var p = E.P | 0, bits = [ 4, 8, 16, 32, 256, 1024 ];
+  if (E.R >= 3) bits.push(2048);
+  return bits.some(function(b) {
+    return !(p & b);
+  });
+}
+
+async function duenoEsClave(E, clave) {
+  clave = clave || "";
+  if (E.R >= 5) {
+    var pw = (new TextEncoder).encode(clave.normalize("NFKC")).subarray(0, 127), sal = E.O.subarray(32, 40), ud = E.U.subarray(0, 48);
+    var h = E.R === 5 ? new Uint8Array(await crypto.subtle.digest("SHA-256", duenoUnir(pw, sal, ud))) : await duenoHash2B(pw, sal, ud);
+    return duenoIguales(h, E.O, 32);
+  }
+  var pb = new Uint8Array(clave.length);
+  for (var i = 0; i < clave.length; i++) pb[i] = clave.charCodeAt(i) & 255;
+  var n = E.R === 2 ? 5 : E.largo, h2 = duenoMd5(duenoRellenar(pb));
+  if (E.R >= 3) for (i = 0; i < 50; i++) h2 = duenoMd5(h2.subarray(0, n));
+  var llave = h2.subarray(0, n), x;
+  if (E.R === 2) x = duenoRc4(llave, E.O.subarray(0, 32)); else {
+    x = E.O.subarray(0, 32);
+    for (var k = 19; k >= 0; k--) {
+      var c = new Uint8Array(n);
+      for (var q = 0; q < n; q++) c[q] = llave[q] ^ k;
+      x = duenoRc4(c, x);
+    }
+  }
+  return duenoEsUsuario(x, E);
+}
+
+async function duenoRevisar(bytes, clave) {
+  var d = await PDFLib.PDFDocument.load(bytes, {
+    ignoreEncryption: true,
+    updateMetadata: false,
+    throwOnInvalidObject: false
+  });
+  var E = duenoCifrado(d);
+  if (!duenoRestringido(E)) return {
+    restringido: false,
+    dueno: true
+  };
+  return {
+    restringido: true,
+    dueno: await duenoEsClave(E, clave)
+  };
+}
+
 self.onmessage = async function(e) {
   var m = e.data;
   try {
-    if (m.op === "cargar") {
+    if (m.op === "dueno") {
+      var rv = await duenoRevisar(m.bytes, m.clave);
+      self.postMessage({
+        tipo: "dueno",
+        restringido: rv.restringido,
+        dueno: rv.dueno
+      });
+    } else if (m.op === "cargar") {
       var paginas = await cargar(m.archivos);
       self.postMessage({
         tipo: "cargado",
