@@ -13465,6 +13465,12 @@
         "Calidad de las imágenes": ctx.imagenes
       };
     },
+    "txt-a-pdf": function(ctx) {
+      return {
+        "Imágenes por hoja": ctx.imagenes,
+        "Calidad de las imágenes": ctx.imagenes
+      };
+    },
     "preparar-para-la-ia": function(ctx) {
       var liv = /^PDF más liviano/.test(ctx.opcion("Resultado") || "");
       return {
@@ -13477,6 +13483,18 @@
     "pdf-a-powerpoint": escaneadas,
     "pdf-a-texto": escaneadas,
     "pdf-a-jpg": function(ctx) {
+      return {
+        Calidad: /^JPG/.test(ctx.opcion("Formato") || ""),
+        Salida: ctx.n > 1 || ctx.paginas == null || ctx.paginas > 1
+      };
+    },
+    "pdf-a-png": function(ctx) {
+      return {
+        Calidad: /^JPG/.test(ctx.opcion("Formato") || ""),
+        Salida: ctx.n > 1 || ctx.paginas == null || ctx.paginas > 1
+      };
+    },
+    "pdf-a-imagen": function(ctx) {
       return {
         Calidad: /^JPG/.test(ctx.opcion("Formato") || ""),
         Salida: ctx.n > 1 || ctx.paginas == null || ctx.paginas > 1
@@ -13591,9 +13609,14 @@
     "excel-a-pdf": excelVista,
     "powerpoint-a-pdf": convertirHerr(false, true),
     "jpg-a-pdf": convertirHerr(true),
+    "png-a-pdf": convertirHerr(true),
+    "heic-a-pdf": convertirHerr(true),
+    "txt-a-pdf": convertirHerr(false),
     "imagen-a-pdf": convertirHerr(true),
     "pdf-a-texto": pdfATexto,
     "pdf-a-jpg": pdfAJpg,
+    "pdf-a-png": pdfAJpg,
+    "pdf-a-imagen": pdfAJpg,
     "aplanar-y-limpiar": aplanarHerr,
     "marcadores-e-indice": marcadoresHerr,
     adjuntos: adjuntosHerr,

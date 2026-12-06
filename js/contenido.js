@@ -1435,10 +1435,198 @@ window.FOLIOMAKK = {
       nombre: "Extraer imágenes",
       icono: '<path d="M6 3h8l4 4v14H6z"/><rect x="8.5" y="10" width="7" height="6" rx=".6"/><path d="m8.5 15 2.2-2 1.6 1.4 1.2-1 2 1.6"/>',
       acepta: [ "pdf" ]
+    },
+    "pdf-a-png": {
+      titulo: "PDF a PNG",
+      bajada: "Convertí las páginas de tu PDF en imágenes PNG de manera local (sin subirlo a ningún servidor).",
+      zona: [ "Soltá acá tu PDF", "o elegilo desde tu equipo" ],
+      secciones: [ {
+        t: "Opciones",
+        l: [ "Páginas: todas · elegir cuáles.", "Formato: JPG · *PNG.", "Resolución: normal (para pantalla) · alta (para imprimir).", "Calidad: ajustable.", "Salida: todas juntas en un ZIP · imágenes sueltas." ]
+      }, {
+        t: "Cuándo conviene PNG en vez de JPG",
+        l: [ "PNG guarda cada página sin pérdida: el texto, las líneas y los gráficos quedan nítidos, sin las manchas que JPG agrega en los bordes. Conviene para páginas con texto, tablas, planos o gráficos que vas a editar o volver a usar. Para páginas con fotos que solo vas a compartir, JPG pesa mucho menos." ],
+        llano: true
+      }, {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí qué páginas querés convertir.", "3. Elegí el formato, la resolución y la salida.", '4. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿Por qué el PNG pesa más que el JPG?",
+        r: [ "Porque no descarta información. Una página con fotos puede pesar varias veces más en PNG. Una página de texto sobre fondo blanco, en cambio, suele quedar liviana." ]
+      }, {
+        p: "¿Mi PDF se sube a algún lado?",
+        r: [ "No. Se procesa en tu navegador y no sale de tu equipo." ]
+      }, {
+        p: "¿Qué resolución elijo?",
+        r: [ "Normal, para ver en pantalla o mandar por mensaje. Alta, para imprimir o ampliar." ]
+      }, {
+        p: "¿Por qué el navegador me pregunta si permito descargar varios archivos?",
+        r: [ 'Porque se descargan varios archivos seguidos, por ejemplo con "Descargar todos". Es un aviso del navegador.' ]
+      }, {
+        p: "¿Funciona con un PDF que tiene contraseña?",
+        r: [ "Sí. Te la pide antes de convertirlo." ]
+      }, {
+        p: "¿Puedo sacar solo las fotos que tiene adentro el PDF?",
+        r: [ 'Sí, con "Extraer imágenes".' ]
+      } ],
+      comunes: [],
+      categoria: "Convertir",
+      nombre: "PDF a PNG",
+      icono: '<rect x="4" y="5" width="16" height="14" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 4 3 3-2 4 3"/>',
+      acepta: [ "pdf" ]
+    },
+    "pdf-a-imagen": {
+      titulo: "PDF a imagen",
+      bajada: "Convertí las páginas de tu PDF en imágenes JPG o PNG de manera local (sin subirlo a ningún servidor).",
+      zona: [ "Soltá acá tu PDF", "o elegilo desde tu equipo" ],
+      secciones: [ {
+        t: "Opciones",
+        l: [ "Páginas: todas · elegir cuáles.", "Formato: JPG · PNG.", "Resolución: normal (para pantalla) · alta (para imprimir).", "Calidad: ajustable.", "Salida: todas juntas en un ZIP · imágenes sueltas." ]
+      }, {
+        t: "Para qué sirve pasar un PDF a imagen",
+        l: [ "Una imagen se ve en cualquier teléfono sin abrir un lector de PDF, se comparte en un mensaje o en una red social y se pega en una presentación o un documento. Podés convertir todas las páginas o solo las que necesitás." ],
+        llano: true
+      }, {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tu PDF en la zona de arriba.", "2. Elegí qué páginas querés convertir.", "3. Elegí el formato, la resolución y la salida.", '4. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿JPG o PNG?",
+        r: [ "JPG para páginas con fotos: pesa menos. PNG para páginas con texto, tablas o gráficos: queda más nítido." ]
+      }, {
+        p: "¿Mi PDF se sube a algún lado?",
+        r: [ "No. Se procesa en tu navegador y no sale de tu equipo." ]
+      }, {
+        p: "¿Qué resolución elijo?",
+        r: [ "Normal, para ver en pantalla o mandar por mensaje. Alta, para imprimir o ampliar." ]
+      }, {
+        p: "¿Por qué el navegador me pregunta si permito descargar varios archivos?",
+        r: [ 'Porque se descargan varios archivos seguidos, por ejemplo con "Descargar todos". Es un aviso del navegador.' ]
+      }, {
+        p: "¿Funciona con un PDF que tiene contraseña?",
+        r: [ "Sí. Te la pide antes de convertirlo." ]
+      }, {
+        p: "¿Puedo sacar solo las fotos que tiene adentro el PDF?",
+        r: [ 'Sí, con "Extraer imágenes".' ]
+      } ],
+      comunes: [],
+      categoria: "Convertir",
+      nombre: "PDF a imagen",
+      icono: '<rect x="4" y="5" width="16" height="14" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 4 3 3-2 4 3"/>',
+      acepta: [ "pdf" ]
+    },
+    "png-a-pdf": {
+      titulo: "PNG a PDF",
+      bajada: "Convertí tus imágenes PNG en un PDF de manera local (sin subirlas a ningún servidor).",
+      zona: [ "Soltá acá tus imágenes PNG (o de cualquier otro formato)", "o elegilas desde tu equipo" ],
+      secciones: [ {
+        t: "Opciones",
+        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
+      }, {
+        t: "Capturas de pantalla en un solo PDF",
+        l: [ "PNG es el formato de las capturas de pantalla, los gráficos y los diagramas. Al pasarlas a PDF entran tal cual, sin volver a comprimirse: el texto de la captura queda nítido y se lee igual que en la pantalla. Sirve para juntar en un solo archivo los pasos de un instructivo, un comprobante o una conversación." ],
+        llano: true
+      }, {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿Qué pasa con el fondo transparente?",
+        r: [ "Se ve sobre el blanco de la hoja. El PNG entra al PDF con su transparencia, así que el logo o el gráfico queda limpio, sin un recuadro de otro color." ]
+      }, {
+        p: "¿Mis fotos se suben a algún lado?",
+        r: [ "No. Se procesan en tu navegador y no salen de tu equipo." ]
+      }, {
+        p: "¿Hay un límite de imágenes?",
+        r: [ "No. Depende solamente de la memoria de tu equipo." ]
+      }, {
+        p: "¿Pierden calidad?",
+        r: [ 'No, si elegís "Original": las JPG y PNG entran tal cual están, y los demás formatos se convierten sin compresión que reste calidad. Si elegís "Reducir el peso", vos decidís cuánto.' ]
+      }, {
+        p: "¿Sirve para el frente y el dorso de un documento de identidad?",
+        r: [ 'Para ponerlos en una sola hoja y a tamaño real, usá "Documento de identidad en una hoja".' ]
+      } ],
+      comunes: [],
+      categoria: "Convertir",
+      nombre: "PNG a PDF",
+      icono: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M3 12h8m-3-3 3 3-3 3"/>',
+      acepta: [ "img" ]
+    },
+    "heic-a-pdf": {
+      titulo: "HEIC a PDF",
+      bajada: "Convertí las fotos de tu iPhone (HEIC) en un PDF de manera local (sin subirlas a ningún servidor).",
+      zona: [ "Soltá acá tus fotos HEIC (o de cualquier otro formato)", "o elegilas desde tu equipo" ],
+      secciones: [ {
+        t: "Opciones",
+        l: [ "Orden: arrastrá las imágenes para ordenarlas.", "Tamaño de hoja: igual a la imagen · A4 · Carta · Oficio.", "Orientación: una por una, con las fotos apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad: original · reducir el peso (ajustable).", "Resultado: un solo PDF con todas las imágenes · un PDF por imagen." ]
+      }, {
+        t: "Fotos del iPhone directo a PDF",
+        l: [ "El iPhone guarda las fotos en HEIC, un formato que muchas computadoras con Windows, sitios y formularios no abren. No hace falta pasarlas antes a JPG: soltalas acá y salen en un PDF, en el orden que elijas, listo para enviar o imprimir." ],
+        llano: true
+      }, {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tus imágenes en la zona de arriba.", "2. Ordenalas arrastrándolas.", "3. Elegí el tamaño de hoja, la orientación, el margen y la calidad.", '4. Tocá "Crear PDF". Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿Puedo juntar fotos HEIC con otras imágenes o PDF?",
+        r: [ "Sí. Soltalas juntas y quedan todas en el mismo PDF, en el orden que elijas." ]
+      }, {
+        p: "¿Mis fotos se suben a algún lado?",
+        r: [ "No. Se procesan en tu navegador y no salen de tu equipo." ]
+      }, {
+        p: "¿Hay un límite de imágenes?",
+        r: [ "No. Depende solamente de la memoria de tu equipo." ]
+      }, {
+        p: "¿Pierden calidad?",
+        r: [ 'No, si elegís "Original": las JPG y PNG entran tal cual están, y los demás formatos se convierten sin compresión que reste calidad. Si elegís "Reducir el peso", vos decidís cuánto.' ]
+      }, {
+        p: "¿Sirve para el frente y el dorso de un documento de identidad?",
+        r: [ 'Para ponerlos en una sola hoja y a tamaño real, usá "Documento de identidad en una hoja".' ]
+      } ],
+      comunes: [],
+      categoria: "Convertir",
+      nombre: "HEIC a PDF",
+      icono: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M3 12h8m-3-3 3 3-3 3"/>',
+      acepta: [ "pdf", "img" ]
+    },
+    "txt-a-pdf": {
+      titulo: "TXT a PDF",
+      bajada: "Convertí tus archivos de texto (.txt) en PDF de manera local (sin subirlos a ningún servidor).",
+      zona: [ "Soltá acá tus archivos: imágenes, fotos, archivos de texto y PDF", "o elegilos desde tu equipo" ],
+      secciones: [ {
+        t: "Opciones",
+        l: [ "Orden: arrastrá los archivos para ordenarlos.", "Tamaño de hoja: la del original · A4 · Carta · Oficio · la que indiques.", "Orientación: una por una, con las páginas apaisadas marcadas · todas verticales · todas horizontales.", "Margen: sin margen · chico · grande.", "Imágenes por hoja: una · varias.", "Calidad de las imágenes: original · reducir el peso (ajustable).", "Formato: PDF común · PDF/A (el de archivo que piden algunos organismos).", "Resultado: un PDF por archivo · todos juntos en uno." ]
+      }, {
+        t: "De texto simple a un documento para enviar",
+        l: [ "Un archivo .txt no tiene formato: cada programa lo muestra a su manera y al imprimirlo los renglones se cortan distinto. En PDF queda armado en hojas A4, con una letra de ancho fijo como la del Bloc de notas, así las columnas armadas con espacios siguen alineadas. Sirve para notas, registros, listados o código." ],
+        llano: true
+      }, {
+        t: "Cómo se hace",
+        l: [ "1. Soltá tus archivos en la zona de arriba.", "2. Ordenalos arrastrándolos.", "3. Elegí las opciones. Las miniaturas muestran cómo queda cada página.", '4. Tocá "Convertir". Revisá el resultado y tocá "Descargar".' ]
+      } ],
+      faq: [ {
+        p: "¿Se puede buscar y copiar el texto del PDF?",
+        r: [ "Sí. El texto queda en el PDF, así que se puede buscar, seleccionar y copiar. Funciona en cualquier idioma y escritura." ]
+      }, {
+        p: "¿Qué archivos acepta?",
+        r: [ "PDF, archivos de texto (.txt) e imágenes: JPG, PNG, WebP, GIF, BMP, AVIF, SVG, HEIC del iPhone, TIFF y RAW de cámara. Es la misma herramienta que JPG a PDF e Imagen a PDF. Los documentos de Word, Excel y PowerPoint se pasan a PDF en sus propias páginas: Word a PDF, Excel a PDF y PowerPoint a PDF." ]
+      }, {
+        p: "¿Pierde calidad?",
+        r: [ 'No, si elegís "Original": las JPG y PNG entran tal cual están, y los demás formatos se convierten sin compresión que reste calidad. Si elegís "Reducir el peso", vos decidís cuánto.' ]
+      }, {
+        p: "¿Hay un límite de archivos?",
+        r: [ "No. Depende solamente de la memoria de tu equipo." ]
+      } ],
+      comunes: [ "¿Mis archivos se suben a algún lado?" ],
+      categoria: "Convertir",
+      nombre: "TXT a PDF",
+      icono: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M3 12h8m-3-3 3 3-3 3"/>',
+      acepta: [ "pdf", "img" ]
     }
   },
   orden: [ "convertir-a-pdf", "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "intercalar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "editar-pdf", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "adjuntos", "enderezar-escaneos", "poner-contrasena", "quitar-contrasena", "tachar-datos", "radiografia", "aplanar-y-limpiar", "comparar-pdf", "comprimir-a-pdf", "reparar-pdf", "listo-para-el-tramite", "pdf-a-pdfa", "documento-de-identidad-en-una-hoja" ],
-  extra: [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf", "jpg-a-pdf", "imagen-a-pdf", "extraer-imagenes" ],
+  extra: [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf", "jpg-a-pdf", "imagen-a-pdf", "extraer-imagenes", "pdf-a-png", "pdf-a-imagen", "png-a-pdf", "heic-a-pdf", "txt-a-pdf" ],
   comunes: [ {
     p: "¿Es gratis?",
     r: [ "Sí. Todas las herramientas, sin límites, sin marca de agua, sin registro, y completamente local. La web se mantiene con anuncios." ]

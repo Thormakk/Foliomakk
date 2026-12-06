@@ -505,7 +505,7 @@
       });
     });
   }
-  var NO_TOCAN_EL_PDF = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "preparar-para-la-ia", "extraer-imagenes", "comparar-pdf" ];
+  var NO_TOCAN_EL_PDF = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-png", "pdf-a-imagen", "pdf-a-texto", "preparar-para-la-ia", "extraer-imagenes", "comparar-pdf" ];
   function avisoFirma() {
     var el = $("#aviso-firma");
     if (!el) return;
@@ -1111,7 +1111,7 @@
   var ALIAS = {
     "ppt-a-pdf": "powerpoint-a-pdf"
   };
-  var DESTINOS_OFFICE = [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "poner-contrasena", "tachar-datos", "comparar-pdf", "comprimir-a-pdf", "listo-para-el-tramite", "pdf-a-pdfa", "preparar-para-la-ia", "pdf-a-jpg", "extraer-imagenes", "pdf-a-texto" ];
+  var DESTINOS_OFFICE = [ "unir-a-pdf", "dividir-en-pdf", "ordenar-paginas", "borrar-paginas", "extraer-paginas", "rotar", "ajustar-a-la-hoja", "recortar", "firmar", "rellenar-formulario", "crear-formularios", "numerar-paginas", "marca-de-agua", "colores", "marcadores-e-indice", "poner-contrasena", "tachar-datos", "comparar-pdf", "comprimir-a-pdf", "listo-para-el-tramite", "pdf-a-pdfa", "preparar-para-la-ia", "pdf-a-jpg", "pdf-a-png", "pdf-a-imagen", "extraer-imagenes", "pdf-a-texto" ];
   var FM_URL = window.FM_URL || function(r) {
     return r;
   }, FM_RUTA = window.FM_RUTA || function() {
@@ -2082,7 +2082,7 @@
       }).join("") + "</details>";
     }).join("");
   }
-  var SIN_PREVIA = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "comprimir-a-pdf", "reparar-pdf", "poner-contrasena", "quitar-contrasena", "radiografia", "comparar-pdf", "extraer-imagenes", "adjuntos", "marcadores-e-indice", "listo-para-el-tramite", "pdf-a-pdfa" ];
+  var SIN_PREVIA = [ "pdf-a-word", "pdf-a-excel", "pdf-a-powerpoint", "pdf-a-jpg", "pdf-a-png", "pdf-a-imagen", "pdf-a-texto", "reconocer-texto-ocr", "preparar-para-la-ia", "comprimir-a-pdf", "reparar-pdf", "poner-contrasena", "quitar-contrasena", "radiografia", "comparar-pdf", "extraer-imagenes", "adjuntos", "marcadores-e-indice", "listo-para-el-tramite", "pdf-a-pdfa" ];
   function rotuloTrabajo() {
     var rt = $("#rotulo-trabajo");
     if (!rt) return;
@@ -2232,7 +2232,16 @@
     "pdf-a-jpg": function() {
       return "Convertir a " + (/PNG/.test(FM.opcion("Formato") || "") ? "PNG" : "JPG");
     },
+    "pdf-a-png": function() {
+      return "Convertir a " + (/PNG/.test(FM.opcion("Formato") || "") ? "PNG" : "JPG");
+    },
+    "pdf-a-imagen": function() {
+      return "Convertir a " + (/PNG/.test(FM.opcion("Formato") || "") ? "PNG" : "JPG");
+    },
     "convertir-a-pdf": function() {
+      return /PDF\/A/.test(FM.opcion("Formato") || "") ? "Convertir a PDF/A" : "Convertir a PDF";
+    },
+    "txt-a-pdf": function() {
       return /PDF\/A/.test(FM.opcion("Formato") || "") ? "Convertir a PDF/A" : "Convertir a PDF";
     }
   };
@@ -3469,6 +3478,7 @@
     "editar-pdf": [ "firmar" ],
     firmar: [ "poner-contrasena", "comprimir-a-pdf" ],
     "convertir-a-pdf": [ "unir-a-pdf", "comprimir-a-pdf" ],
+    "txt-a-pdf": [ "unir-a-pdf", "comprimir-a-pdf" ],
     "unir-a-pdf": [ "ordenar-paginas", "numerar-paginas", "comprimir-a-pdf" ],
     "ordenar-paginas": [ "comprimir-a-pdf" ],
     rotar: [ "comprimir-a-pdf" ],
