@@ -1154,3 +1154,5 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 @media not all and (hover:hover) and (pointer:fine){
   .h-opciones,.texto-lado,[data-anuncio="columna"] .anuncio-columna{position:static!important}
 }
+.pag-grilla{margin-bottom:-6px}
+.doc-tarjeta:has(~ .aj-hojas:empty){margin-bottom:0}
