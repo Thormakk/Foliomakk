@@ -1956,7 +1956,10 @@
   }
   function orientarLista(caja, boton, ul) {
     soltarEmpuje();
-    caja.classList.toggle("arriba", tapariaAnuncio(boton, ul));
+    var col = caja.closest(".h-opciones"), anuncioAbajo = !!col && $$(".anuncio", col).some(function(an) {
+      return an.offsetParent && an.getBoundingClientRect().top >= boton.getBoundingClientRect().bottom;
+    });
+    caja.classList.toggle("arriba", anuncioAbajo || tapariaAnuncio(boton, ul));
     if (caja.classList.contains("arriba")) empujarSiHaceFalta(caja, boton, ul);
   }
   window.FMOrientarLista = orientarLista;
