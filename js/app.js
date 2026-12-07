@@ -1919,7 +1919,50 @@
       el.remove();
     });
   }
+  function altoLista(ul) {
+    var vis = ul.style.visibility, oculto = ul.hidden;
+    ul.style.visibility = "hidden";
+    ul.hidden = false;
+    var h = ul.offsetHeight;
+    ul.hidden = oculto;
+    ul.style.visibility = vis;
+    return h;
+  }
+  function tapariaAnuncio(boton, ul) {
+    var h = altoLista(ul), r = boton.getBoundingClientRect(), top = r.bottom, bot = top + h;
+    return $$('.anuncio, [aria-label="Publicidad"]').some(function(an) {
+      if (!an.offsetParent) return false;
+      var q = an.getBoundingClientRect();
+      return q.width > 0 && q.height > 0 && q.left < r.right && q.right > r.left && q.top < bot && q.bottom > top;
+    });
+  }
+  var empujado = null, ESPACIO_BARRA = 14;
+  function empujarSiHaceFalta(caja, boton, ul) {
+    var bloque = caja.closest(".h-opciones");
+    if (!bloque) return;
+    var h = altoLista(ul), cab = $(".cabecera"), rc = cab ? cab.getBoundingClientRect() : null;
+    var techo = (rc && rc.bottom > 0 ? rc.bottom : 0) + ESPACIO_BARRA;
+    var falta = techo - (boton.getBoundingClientRect().top - h);
+    if (falta <= 0) return;
+    bloque.style.transition = "transform " + DUR + "ms " + RESORTE;
+    bloque.style.transform = "translateY(" + Math.ceil(falta) + "px)";
+    empujado = bloque;
+  }
+  function soltarEmpuje() {
+    if (empujado) {
+      empujado.style.transform = "";
+      empujado = null;
+    }
+  }
+  function orientarLista(caja, boton, ul) {
+    soltarEmpuje();
+    caja.classList.toggle("arriba", tapariaAnuncio(boton, ul));
+    if (caja.classList.contains("arriba")) empujarSiHaceFalta(caja, boton, ul);
+  }
+  window.FMOrientarLista = orientarLista;
+  window.FMSoltarEmpuje = soltarEmpuje;
   function cerrarDesplegables(excepto) {
+    if (!excepto) soltarEmpuje();
     $$(".desp").forEach(function(d) {
       if (d === excepto) return;
       var ul = $(".desp-lista", d);
@@ -1939,7 +1982,13 @@
     if (b) {
       var d = b.parentNode, ul = $(".desp-lista", d), abrir = ul.hidden || ul.classList.contains("saliendo");
       cerrarDesplegables(d);
-      if (abrir) mostrarSuave(ul); else ocultarSuave(ul);
+      if (abrir) {
+        if (d.dataset.multi !== "1") orientarLista(d, b, ul);
+        mostrarSuave(ul);
+      } else {
+        soltarEmpuje();
+        ocultarSuave(ul);
+      }
       b.setAttribute("aria-expanded", abrir ? "true" : "false");
       if (abrir) {
         var s = $('li[aria-selected="true"]', ul) || $("li", ul);
@@ -1970,6 +2019,7 @@
     });
     $(".desp-valor", d).textContent = FM_ES(li);
     ocultarSuave($(".desp-lista", d));
+    soltarEmpuje();
     var b = $(".desp-boton", d);
     b.setAttribute("aria-expanded", "false");
     b.focus();
@@ -4163,6 +4213,7 @@
     var l = w._lista, b = w._boton;
     b.setAttribute("aria-expanded", "false");
     w.classList.remove("sel-abierto");
+    if (window.FMSoltarEmpuje) FMSoltarEmpuje();
     if (quieto()) {
       l.hidden = true;
     } else {
@@ -4196,6 +4247,7 @@
       if (o.disabled) li.setAttribute("aria-disabled", "true");
       l.appendChild(li);
     });
+    if (!w.classList.contains("sel-ubicado") && window.FMOrientarLista) FMOrientarLista(w, w._boton, l);
     w._abierto = true;
     abierto = w;
     w.classList.add("sel-abierto");
