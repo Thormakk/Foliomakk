@@ -900,6 +900,10 @@
     botonHerr.setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("panel-herr-abierto");
     expandir(panel);
+    if (window.scrollY > 0) window.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
   }
   function cerrarPanel() {
     if (panel.hidden || panel.dataset.cerrando) return;
@@ -1037,8 +1041,28 @@
   })();
   panel.addEventListener("click", function(e) {
     var a = e.target.closest(".herr");
-    if (a && !a.dataset.motivo) cerrarPanel();
+    if (!a || a.dataset.motivo) return;
+    var vaAOtra = !e.defaultPrevented && !VISTA && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.button;
+    if (vaAOtra) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        try {
+          sessionStorage.setItem("foliomakk-menu", "1");
+        } catch (x) {}
+      }
+      return;
+    }
+    cerrarPanel();
   });
+  if (raiz.classList.contains("menu-viene")) {
+    panel.hidden = false;
+    botonHerr.setAttribute("aria-expanded", "true");
+    raiz.classList.add("panel-herr-abierto");
+    raiz.classList.remove("menu-viene");
+    requestAnimationFrame(function() {
+      var fin = window.FOLIOMAKK_VT;
+      if (fin && fin.then) fin.then(cerrarPanel, cerrarPanel); else setTimeout(cerrarPanel, 60);
+    });
+  }
   document.addEventListener("click", function(e) {
     if (e.target.closest && e.target.closest("[data-abrir-herr]")) {
       e.preventDefault();

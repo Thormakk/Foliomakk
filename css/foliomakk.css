@@ -17,6 +17,8 @@
 :root{--mira:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><g stroke-linecap='square'><path d='M12 2v7M12 15v7M2 12h7M15 12h7' stroke='%23fff' stroke-width='4'/><path d='M12 2v7M12 15v7M2 12h7M15 12h7' stroke='%23222' stroke-width='1.6'/><circle cx='12' cy='12' r='1.6' fill='%23222' stroke='%23fff' stroke-width='1'/></g></svg>") 12 12,crosshair}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html{background:var(--bg);color-scheme:light;scrollbar-gutter:stable}
+html[data-tema="tinta"]{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
 a{color:var(--acento);text-decoration:none}a:hover{color:var(--acento-hover)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
@@ -795,8 +797,10 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
   .cabecera > .envoltura > .nav-derecha{grid-column:3;grid-row:1}
 }
 .par-centro{display:flex;align-items:center;gap:24px}
-.panel-herr{position:absolute;left:0;right:0;top:100%;background:var(--bg);box-shadow:0 22px 40px -30px rgba(0,0,0,.35);border-bottom:1px solid var(--linea);max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:thin}
+.panel-herr{position:static;background:var(--bg);border-top:1px solid var(--linea)}
 .panel-herr[hidden]{display:none}
+.menu-viene .panel-herr[hidden]{display:block} 
+.panel-herr-abierto,.panel-herr-abierto body{overflow-anchor:none}
 .cabecera .panel-herr .envoltura{display:block;padding-top:26px;padding-bottom:30px}
 .panel-herr .nota{margin:0 0 20px}
 .panel-herr .grilla,[data-anuncio="columna"] .panel-herr .grilla{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:28px;margin-top:0}
@@ -943,7 +947,7 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .escritorio .nav-sa,.escritorio .pie a.pie-sa,.escritorio .pie .columnas > div:nth-child(3),.escritorio .te-sirvio{display:none!important}
 @view-transition{navigation:auto}
 .cabecera{view-transition-name:cabecera}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 #vista-secuencias .h-principal{opacity:0;animation:aparecer-tarde 0s 1s forwards}
 .sec-armada #vista-secuencias .h-principal{opacity:1;animation:aparecer .25s ease}
