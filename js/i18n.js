@@ -128,7 +128,7 @@
   };
   window.FM_ES = function(el) {
     if (!el) return "";
-    return el.dataset && el.dataset.es != null && el.__trVisto === el.textContent ? el.dataset.es : el.textContent;
+    return el.dataset && el.dataset.es != null && (el.__trVisto === el.textContent || el.dataset.esFijo != null) ? el.dataset.es : el.textContent;
   };
   var GRABAR = /[?&]grabar=1/.test(location.search) || window.FM_GRABAR;
   function anotar(s) {

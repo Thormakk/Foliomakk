@@ -2942,7 +2942,12 @@
     "Chino simplificado": "chi_sim",
     "Chino tradicional": "chi_tra",
     "Japonés": "jpn",
-    Coreano: "kor"
+    Coreano: "kor",
+    Checo: "ces",
+    Eslovaco: "slk",
+    Sueco: "swe",
+    Turco: "tur",
+    Indonesio: "ind"
   };
   var ESCRITURA_OCR = {
     Han: "chi_sim+eng",
@@ -2965,10 +2970,15 @@
     cat: "de la que el i a en les per un és amb del una els no al com més",
     nld: "de het een van en in is dat op te zijn met voor niet aan er ook",
     pol: "i w na z się nie do to że jest o jak po co ale od za",
-    ron: "de și în la a cu nu pe că din pentru o un se mai este"
+    ron: "de și în la a cu nu pe că din pentru o un se mai este",
+    ces: "a je se na že ze to jako ale by pro jsou jak které ktere který ktery podle také take nebo není neni jeho byl také",
+    slk: "a je sa na že ze to ako ale by pre sú su aj ktoré ktore ktorý ktory podľa podla alebo nie jeho bol",
+    swe: "och i att det som en på pa är ar av för for med till den har de inte om ett han var men",
+    tur: "ve bir bu da de için icin ile olarak çok cok daha ne gibi olan ama sonra kadar her şey sey",
+    ind: "yang dan di dari ini itu dengan untuk tidak dalam akan pada juga ke ada oleh atau karena saya"
   };
   function idiomaDe(texto) {
-    var pal = texto.toLowerCase().split(/[^a-zà-ÿąćęłńóśźżăâîșț]+/), mejor = "spa", mejorN = -1;
+    var pal = texto.toLowerCase().split(/[^a-zà-ÿąćęłńóśźżăâîșțčďěňřšťůžľĺŕığş]+/), mejor = "spa", mejorN = -1;
     Object.keys(COMUNES_OCR).forEach(function(l) {
       var c = {};
       COMUNES_OCR[l].split(" ").forEach(function(w) {

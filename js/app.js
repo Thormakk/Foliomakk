@@ -1756,10 +1756,65 @@
     if (!tal) items = items.map(function(it) {
       return it.charAt(0).toUpperCase() + it.slice(1);
     });
+    var esIdiomas = items.length > 6 && items.every(function(it) {
+      return it === "Se detecta solo" || IDIOMA_UI[it];
+    });
+    if (esIdiomas) items = items.slice().sort(function(a, b) {
+      return ordenIdioma(a) - ordenIdioma(b);
+    });
+    if (esIdiomas && !multi) pre = 0;
     var valor = multi ? ninguna ? "Ninguna" : items.join(", ") : items[pre];
+    if (esIdiomas) return grupoIdiomas(id, rotulo, items, multi, ninguna, pre);
     return '<div class="desp" data-multi="' + (multi ? 1 : 0) + '">' + '<button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + '</span> <span class="desp-valor">' + esc(valor) + "</span></span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<ul class="desp-lista" id="' + id + '" role="listbox"' + (multi ? ' aria-multiselectable="true"' : "") + ' aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it, k) {
       var sel = multi ? !ninguna : k === pre;
       return '<li role="option" tabindex="-1" aria-selected="' + sel + '">' + esc(it) + "</li>";
+    }).join("") + "</ul></div>";
+  }
+  var IDIOMA_UI = {
+    Indonesio: [ "Indonesia", "banderas/id" ],
+    "Catalán": [ "Català", "paises/es-ct" ],
+    Checo: [ "Čeština", "banderas/cs" ],
+    "Alemán": [ "Deutsch", "banderas/de" ],
+    "Inglés": [ "English", "banderas/en" ],
+    "Español": [ "Español", "banderas/es" ],
+    "Francés": [ "Français", "banderas/fr" ],
+    Italiano: [ "Italiano", "banderas/it" ],
+    "Neerlandés": [ "Nederlands", "banderas/nl" ],
+    Polaco: [ "Polski", "banderas/pl" ],
+    "Portugués": [ "Português", "banderas/pt" ],
+    Rumano: [ "Română", "paises/ro" ],
+    Eslovaco: [ "Slovenčina", "banderas/sk" ],
+    Sueco: [ "Svenska", "banderas/sv" ],
+    Turco: [ "Türkçe", "banderas/tr" ],
+    Griego: [ "Ελληνικά", "paises/gr" ],
+    Ruso: [ "Русский", "banderas/ru" ],
+    Ucraniano: [ "Українська", "banderas/uk" ],
+    Hebreo: [ "עברית", "paises/il" ],
+    "Árabe": [ "العربية", "paises/arabe" ],
+    Hindi: [ "हिन्दी", "banderas/hi" ],
+    "Chino simplificado": [ "简体中文", "banderas/zh" ],
+    "Chino tradicional": [ "繁體中文", "paises/tw" ],
+    "Japonés": [ "日本語", "banderas/ja" ],
+    Coreano: [ "한국어", "banderas/ko" ]
+  };
+  var ORDEN_IDIOMA = Object.keys(IDIOMA_UI);
+  function ordenIdioma(it) {
+    var k = ORDEN_IDIOMA.indexOf(it);
+    return k < 0 ? -1 : k;
+  }
+  var GLOBO = '<svg class="li-bandera" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  function liIdioma(it, sel) {
+    var u = IDIOMA_UI[it];
+    if (!u) return '<li role="option" tabindex="-1" aria-selected="' + sel + '" data-es="' + esc(it) + '" data-es-fijo="">' + GLOBO + "<span>" + esc(it) + "</span></li>";
+    return '<li role="option" tabindex="-1" aria-selected="' + sel + '" data-es="' + esc(it) + '" data-es-fijo=""><img class="li-bandera" src="/img/' + u[1] + '.svg" alt="" width="20" height="20" loading="lazy">' + '<span data-no-traducir="">' + esc(u[0]) + "</span></li>";
+  }
+  function grupoIdiomas(id, rotulo, items, multi, ninguna, pre) {
+    var v = items[pre], u = !multi && IDIOMA_UI[v];
+    var valor = multi ? '<span class="desp-valor">' + (ninguna ? "Ninguna" : esc(items.map(function(x) {
+      return IDIOMA_UI[x] ? IDIOMA_UI[x][0] : x;
+    }).join(", "))) + "</span>" : u ? '<span class="desp-valor" data-es="' + esc(v) + '" data-es-fijo="" data-no-traducir="">' + esc(u[0]) + "</span>" : '<span class="desp-valor">' + esc(v) + "</span>";
+    return '<div class="desp" data-multi="' + (multi ? 1 : 0) + '">' + '<button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + "</span> " + valor + "</span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<ul class="desp-lista vp" id="' + id + '" role="listbox"' + (multi ? ' aria-multiselectable="true"' : "") + ' aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it, k) {
+      return liIdioma(it, multi ? !ninguna : k === pre);
     }).join("") + "</ul></div>";
   }
   var QUIETO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1890,7 +1945,7 @@
     });
   }
   function enFlujo(el) {
-    return el.classList.contains("desp-lista") && !!el.closest('.desp[data-multi="1"]');
+    return el.classList.contains("desp-lista") && !el.classList.contains("vp") && !!el.closest('.desp[data-multi="1"]');
   }
   function mostrarSuave(el) {
     if (!el.hidden && !el.classList.contains("saliendo")) return;
@@ -2010,7 +2065,7 @@
       var d = b.parentNode, ul = $(".desp-lista", d), abrir = ul.hidden || ul.classList.contains("saliendo");
       cerrarDesplegables(d);
       if (abrir) {
-        if (d.dataset.multi !== "1") orientarLista(d, b, ul);
+        if (d.dataset.multi !== "1" || ul.classList.contains("vp")) orientarLista(d, b, ul);
         mostrarSuave(ul);
       } else {
         soltarEmpuje();
@@ -2044,7 +2099,17 @@
     $$("li", d).forEach(function(o) {
       o.setAttribute("aria-selected", o === li ? "true" : "false");
     });
-    $(".desp-valor", d).textContent = FM_ES(li);
+    var dv = $(".desp-valor", d);
+    if (li.dataset.esFijo != null) {
+      dv.textContent = li.textContent.trim();
+      dv.dataset.es = li.dataset.es;
+      dv.dataset.esFijo = "";
+      dv.setAttribute("data-no-traducir", "");
+    } else {
+      delete dv.dataset.esFijo;
+      dv.removeAttribute("data-no-traducir");
+      dv.textContent = FM_ES(li);
+    }
     ocultarSuave($(".desp-lista", d));
     soltarEmpuje();
     var b = $(".desp-boton", d);
