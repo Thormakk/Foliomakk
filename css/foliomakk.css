@@ -19,6 +19,7 @@
 html{-webkit-text-size-adjust:100%}
 html{background:var(--bg);color-scheme:light;scrollbar-gutter:stable}
 html[data-tema="tinta"]{color-scheme:dark}
+iframe{color-scheme:normal}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
 a{color:var(--acento);text-decoration:none}a:hover{color:var(--acento-hover)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
@@ -1172,3 +1173,5 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
   html[data-anuncio="columna"] .capa-anuncio{right:auto;left:calc(50% + var(--anc)/2 + 150px)}
   html[data-anuncio="columna"] .portada :is(.zona,.zona.con-archivos,.sugeridas,.portada-gen,.cierre){max-width:var(--anc)}
 }
+
+.h-opciones > .boton-principal:nth-child(1 of :not([hidden])){margin-top:0}
