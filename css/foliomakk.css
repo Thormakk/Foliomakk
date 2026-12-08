@@ -1199,3 +1199,6 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 @media (max-width:779px){.desp-lista.vp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .desp[data-multi="1"] .desp-lista.vp{position:absolute;box-shadow:0 14px 28px rgba(0,0,0,.16);clip-path:inset(0 -40px -40px -40px round 8px 0 8px 8px)}
 .desp.arriba[data-multi="1"] .desp-lista.vp{box-shadow:0 -14px 28px rgba(0,0,0,.16);clip-path:inset(-40px -40px 0 -40px round 8px 8px 0 8px)}
+@media (min-width:1024px){.texto-legal p,.texto-legal li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}.texto-legal p a[href^="http"],.texto-legal li a[href^="http"]{display:block;width:fit-content}}
+
+.texto-legal a[href^="http"]{overflow-wrap:anywhere}
