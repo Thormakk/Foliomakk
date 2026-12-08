@@ -1793,7 +1793,7 @@
     "Árabe": [ "العربية", "paises/arabe" ],
     Hindi: [ "हिन्दी", "banderas/hi" ],
     "Chino simplificado": [ "简体中文", "banderas/zh" ],
-    "Chino tradicional": [ "繁體中文", "paises/tw" ],
+    "Chino tradicional": [ "繁體中文", "paises/chino-tradicional" ],
     "Japonés": [ "日本語", "banderas/ja" ],
     Coreano: [ "한국어", "banderas/ko" ]
   };
