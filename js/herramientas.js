@@ -13525,6 +13525,190 @@
       };
     }
   };
+  var imprimirHerr = {
+    montar: function(cont) {
+      var self = this;
+      var v = montarVista(cont, {
+        alCambiar: function() {
+          self.estado();
+        }
+      });
+      this.v = v;
+      var cargarOriginal = v.cargar.bind(v);
+      v.cargar = function(a) {
+        return cargarOriginal(a).then(function(r) {
+          self.marcar();
+          return r;
+        });
+      };
+      FM.alCambiarOpcion(function() {
+        self.marcar(true);
+      });
+      this.marcar(true);
+    },
+    modo: function() {
+      return FM.opcion("Qué imprimir") || "";
+    },
+    elegir: function() {
+      return /^Las páginas que elija/.test(this.modo());
+    },
+    marcar: function(cambioModo) {
+      var v = this.v, m = this.modo();
+      v.conf.seleccion = this.elegir();
+      v.mostrarNumeros(this.elegir());
+      if (this.elegir()) {
+        if (cambioModo && this.ultimoModo !== m) {
+          v.sel = {};
+          var n = $(".pag-numeros input", v.c);
+          if (n) n.value = "";
+        }
+      } else {
+        v.sel = {};
+        var vistos = {};
+        v.items.forEach(function(it) {
+          if (it.blanco || !it.a || it.a.tipo !== "pdf") return;
+          if (/^Todas/.test(m) || !vistos[it.aid]) {
+            v.sel[it.id] = 1;
+            vistos[it.aid] = 1;
+          }
+        });
+      }
+      this.ultimoModo = m;
+      v.pintarMarcas();
+      this.estado();
+    },
+    estado: function() {
+      var n = this.v ? this.v.marcadas().filter(function(it) {
+        return it.a && it.a.tipo === "pdf";
+      }).length : 0;
+      FM.marcadas(n);
+      FM.botonHabilitado(n > 0);
+    },
+    procesar: function() {
+      var self = this, items = this.v.marcadas().filter(function(it) {
+        return it.a && it.a.tipo === "pdf";
+      });
+      if (!items.length) return;
+      var arch = [], vistos = {};
+      items.forEach(function(it) {
+        if (!vistos[it.aid]) {
+          vistos[it.aid] = 1;
+          arch.push(it.a);
+        }
+      });
+      var fuera = [], hojas = null;
+      return FM.procesar([], {
+        sinPermisos: true,
+        preparar: function(avance, cancelado) {
+          return Promise.all(arch.map(function(a) {
+            return FMMotor.impresion(a).then(function(q) {
+              return q;
+            }, function(e) {
+              if (e && (e.codigo === "contrasena" || e.codigo === "clave-mal")) throw {
+                codigo: e.codigo,
+                archivo: a.file.name,
+                archivoLista: a
+              };
+              throw e;
+            });
+          })).then(function(qs) {
+            var calidad = {};
+            arch.forEach(function(a, i) {
+              calidad[a.id] = qs[i];
+              if (qs[i] === "no") fuera.push(a.file.name);
+            });
+            var usar = items.filter(function(it) {
+              return calidad[it.aid] !== "no";
+            }), listas = [], cad = Promise.resolve();
+            usar.forEach(function(it, k) {
+              cad = cad.then(function() {
+                if (cancelado()) throw {
+                  codigo: "cancelado"
+                };
+                avance(k + 1, usar.length, "Preparando la impresión… Página " + (k + 1) + " de " + usar.length + ".");
+                var ppp = calidad[it.aid] === "baja" ? 150 : 300;
+                return FMMotor.medidas(it.a, it.p).then(function(md) {
+                  return FMMotor.dibujar(it.a, it.p, md.w / 72 * ppp / (window.devicePixelRatio || 1), 0).then(function(c) {
+                    return new Promise(function(ok) {
+                      c.toBlob(function(b) {
+                        c.width = c.height = 0;
+                        ok(b);
+                      }, "image/jpeg", .92);
+                    }).then(function(b) {
+                      listas.push({
+                        url: URL.createObjectURL(b),
+                        w: md.w,
+                        h: md.h
+                      });
+                    });
+                  });
+                });
+              });
+            });
+            return cad.then(function() {
+              hojas = listas;
+              return {
+                listos: []
+              };
+            });
+          });
+        }
+      }).then(function() {
+        if (hojas && hojas.length) imprimirHojas(hojas);
+        if (fuera.length) FM.aviso(fuera.length === 1 ? fuera[0] + " no deja imprimir: quedó afuera de la impresión." : "Estos PDF no dejan imprimir y quedaron afuera de la impresión: " + fuera.join(", ") + ".");
+      });
+    }
+  };
+  function imprimirHojas(hojas) {
+    var viejo = document.getElementById("fm-impresion");
+    if (viejo) viejo.remove();
+    var cont = document.createElement("div");
+    cont.id = "fm-impresion";
+    cont.setAttribute("aria-hidden", "true");
+    var tam = {}, css = "", n = 0;
+    hojas.forEach(function(h) {
+      var k = Math.round(h.w * 100) + "x" + Math.round(h.h * 100);
+      if (!tam[k]) {
+        tam[k] = "fmimp" + n++;
+        css += "@page " + tam[k] + "{size:" + h.w.toFixed(2) + "pt " + h.h.toFixed(2) + "pt;margin:0}";
+      }
+      var d = document.createElement("div");
+      d.className = "imp-hoja";
+      d.style.page = tam[k];
+      d.style.width = h.w.toFixed(2) + "pt";
+      d.style.height = h.h.toFixed(2) + "pt";
+      var img = new Image;
+      img.alt = "";
+      img.src = h.url;
+      d.appendChild(img);
+      cont.appendChild(d);
+    });
+    var st = document.createElement("style");
+    st.id = "fm-impresion-css";
+    st.textContent = "@media print{" + css + "}";
+    cont.appendChild(st);
+    document.body.appendChild(cont);
+    var limpiar = function() {
+      document.documentElement.classList.remove("fm-imprimiendo");
+      hojas.forEach(function(h) {
+        URL.revokeObjectURL(h.url);
+      });
+      cont.remove();
+    };
+    Promise.all($$("img", cont).map(function(i) {
+      return i.decode ? i.decode().catch(function() {}) : Promise.resolve();
+    })).then(function() {
+      document.documentElement.classList.add("fm-imprimiendo");
+      setTimeout(function() {
+        window.addEventListener("afterprint", function() {
+          setTimeout(limpiar, 0);
+        }, {
+          once: true
+        });
+        window.print();
+      }, 500);
+    });
+  }
   var pdfaHerr = {
     montar: function(cont) {
       cont.hidden = true;
@@ -13588,6 +13772,7 @@
   };
   window.FMHerramientas = {
     "pdf-a-pdfa": pdfaHerr,
+    "imprimir-paginas": imprimirHerr,
     "tachar-datos": tachar,
     "listo-para-el-tramite": tramite,
     "preparar-para-la-ia": prepararIA,

@@ -575,6 +575,19 @@
     });
     return m[clave];
   }
+  function impresion(a) {
+    return permisos(a).then(function(r) {
+      return r.dueno ? null : abrirPdf(a).then(function(d) {
+        return d.getPermissions();
+      });
+    }).then(function(p) {
+      if (!p) return "alta";
+      var F = window.pdfjsLib.PermissionFlag, tiene = function(v) {
+        return p.has ? p.has(v) : p.indexOf(v) >= 0;
+      };
+      return !tiene(F.PRINT) ? "no" : tiene(F.PRINT_HIGH_QUALITY) ? "alta" : "baja";
+    });
+  }
   function ejecutar(archivos, salidas, op) {
     op = op || {};
     var w, cancelado = false, rechazar;
@@ -3419,6 +3432,7 @@
     pdfjsListo: pdfjsListo,
     proteccion: proteccion,
     permisos: permisos,
+    impresion: impresion,
     PERMISO: function() {
       return window.pdfjsLib.PermissionFlag;
     },
