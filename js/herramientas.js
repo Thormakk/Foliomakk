@@ -12343,7 +12343,7 @@
   };
   var reconocer = {
     opcion: function(rotulo, valor, h) {
-      if (rotulo === "Idioma") return h.grupo("Idioma", [ "Se detecta solo", "Los que elijas" ]) + "<div data-idiomas hidden>" + h.varias("Idiomas", Object.keys(FMMotor.IDIOMAS_OCR)) + "</div>";
+      if (rotulo === "Idioma") return h.varias("Idioma", [ "Se detecta solo" ].concat(Object.keys(FMMotor.IDIOMAS_OCR)));
       if (rotulo === "Páginas") return h.grupo("Páginas", [ "Todas", "Elegir cuáles" ]);
       if (rotulo === "Páginas que ya tienen texto") return h.grupo("Páginas que ya tienen texto", [ "Dejarlas como están", "Reconocerlas de nuevo" ]);
       if (rotulo === "Páginas torcidas") return h.grupo("Páginas torcidas", [ "Enderezarlas antes", "Dejarlas como están" ]);
@@ -12440,18 +12440,13 @@
           v.pintarMarcas();
         }
         self.eligiendo = elegir;
-        var di = $(".h-opciones [data-idiomas]");
-        if (di) {
-          var ver = /^Los que/.test(FM.opcion("Idioma") || "");
-          di.hidden = !ver;
-        }
         self.boton();
       };
       FM.alCambiarOpcion(cambio);
       cambio();
     },
     boton: function() {
-      var auto = !/^Los que/.test(FM.opcion("Idioma") || ""), self = this, v = this.v, arch = FM.archivos();
+      var auto = FM.multi("Idioma").indexOf("Se detecta solo") >= 0, self = this, v = this.v, arch = FM.archivos();
       var rehacer = /^Reconocerlas/.test(FM.opcion("Páginas que ya tienen texto") || ""), listos = arch.length && arch.every(function(a) {
         return a.revisado && !a.revisando;
       });
@@ -12471,11 +12466,11 @@
         return;
       }
       nada(this, null);
-      FM.botonHabilitado(FM.archivos().length > 0 && (auto || FM.multi("Idiomas").length > 0) && (!this.eligiendo || this.v.marcadas().length > 0));
+      FM.botonHabilitado(FM.archivos().length > 0 && (auto || FM.multi("Idioma").length > 0) && (!this.eligiendo || this.v.marcadas().length > 0));
     },
     procesar: function() {
       var self = this, arch = FM.archivos(), v = this.v;
-      var auto = !/^Los que/.test(FM.opcion("Idioma") || ""), elegidos = FM.multi("Idiomas").map(function(n) {
+      var auto = FM.multi("Idioma").indexOf("Se detecta solo") >= 0, elegidos = FM.multi("Idioma").map(function(n) {
         return FMMotor.IDIOMAS_OCR[n];
       });
       var rehacer = /^Reconocerlas/.test(FM.opcion("Páginas que ya tienen texto") || ""), enderezar = /^Enderezarlas/.test(FM.opcion("Páginas torcidas") || "Enderezarlas");

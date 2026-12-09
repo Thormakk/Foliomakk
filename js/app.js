@@ -1809,12 +1809,14 @@
     return '<li role="option" tabindex="-1" aria-selected="' + sel + '" data-es="' + esc(it) + '" data-es-fijo=""><img class="li-bandera" src="/img/' + u[1] + '.svg" alt="" width="20" height="20" loading="lazy">' + '<span data-no-traducir="">' + esc(u[0]) + "</span></li>";
   }
   function grupoIdiomas(id, rotulo, items, multi, ninguna, pre) {
+    var auto = multi && items[0] === "Se detecta solo";
+    if (auto) ninguna = false;
     var v = items[pre], u = !multi && IDIOMA_UI[v];
-    var valor = multi ? '<span class="desp-valor">' + (ninguna ? "Ninguna" : esc(items.map(function(x) {
+    var valor = auto ? '<span class="desp-valor">' + esc(items[0]) + "</span>" : multi ? '<span class="desp-valor">' + (ninguna ? "Ninguna" : esc(items.map(function(x) {
       return IDIOMA_UI[x] ? IDIOMA_UI[x][0] : x;
     }).join(", "))) + "</span>" : u ? '<span class="desp-valor" data-es="' + esc(v) + '" data-es-fijo="" data-no-traducir="">' + esc(u[0]) + "</span>" : '<span class="desp-valor">' + esc(v) + "</span>";
     return '<div class="desp" data-multi="' + (multi ? 1 : 0) + '">' + '<button type="button" class="desp-boton" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '">' + '<span class="desp-texto"><span class="desp-rotulo">' + esc(rotulo) + "</span> " + valor + "</span>" + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' + '<ul class="desp-lista vp" id="' + id + '" role="listbox"' + (multi ? ' aria-multiselectable="true"' : "") + ' aria-label="' + esc(rotulo) + '" hidden>' + items.map(function(it, k) {
-      return liIdioma(it, multi ? !ninguna : k === pre);
+      return liIdioma(it, auto ? k === 0 : multi ? !ninguna : k === pre);
     }).join("") + "</ul></div>";
   }
   var QUIETO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2088,6 +2090,17 @@
     var d = li.closest(".desp"), multi = d.dataset.multi === "1";
     if (multi) {
       li.setAttribute("aria-selected", li.getAttribute("aria-selected") === "true" ? "false" : "true");
+      var auto = $('li[data-es="Se detecta solo"]', d);
+      if (auto) {
+        if (li === auto) {
+          $$("li", d).forEach(function(o) {
+            o.setAttribute("aria-selected", o === auto ? "true" : "false");
+          });
+        } else {
+          auto.setAttribute("aria-selected", "false");
+          if (!$('li[aria-selected="true"]', d)) auto.setAttribute("aria-selected", "true");
+        }
+      }
       $(".desp-valor", d).textContent = valorMulti(d);
       condicionarOpciones();
       oyentesOpcion.forEach(function(f) {
@@ -4494,15 +4507,12 @@
   };
   if (document.body) arrancar(); else document.addEventListener("DOMContentLoaded", arrancar);
 })();
-/* (08/12/2026, revisión de AdSense; Marcelo aprobó) El cuadro de espera nunca tapa un anuncio: mientras está abierto,
-   el oscurecido deja a la vista cada anuncio (un hueco con su forma) y el cuadro va al espacio libre más cercano al
-   centro, a 56 px de cualquier anuncio (si no entra, a 16). Se recalcula en cada cuadro de animación porque el anuncio
-   de la columna se mueve al desplazar la página. Igual en Foliomakk, Imagomakk y Auremakk. */
-(function () {
+
+(function() {
   var SEP = 56, BORDE = 12, andando = false;
   function visibles() {
     var out = [], vh = innerHeight;
-    document.querySelectorAll(".anuncio").forEach(function (a) {
+    document.querySelectorAll(".anuncio").forEach(function(a) {
       if (a.closest(".procesando")) return;
       var r = a.getBoundingClientRect();
       if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < vh && getComputedStyle(a).visibility !== "hidden") out.push(r);
@@ -4510,21 +4520,26 @@
     return out;
   }
   function centroLibre(ads, x0, x1, alto, sep) {
-    var vh = innerHeight, tramos = [[BORDE, vh - BORDE]];
-    ads.forEach(function (r) {
+    var vh = innerHeight, tramos = [ [ BORDE, vh - BORDE ] ];
+    ads.forEach(function(r) {
       if (r.right + sep <= x0 || r.left - sep >= x1) return;
       var a = r.top - sep, b = r.bottom + sep, n = [];
-      tramos.forEach(function (t) {
-        if (b <= t[0] || a >= t[1]) n.push(t);
-        else { if (a > t[0]) n.push([t[0], a]); if (b < t[1]) n.push([b, t[1]]); }
+      tramos.forEach(function(t) {
+        if (b <= t[0] || a >= t[1]) n.push(t); else {
+          if (a > t[0]) n.push([ t[0], a ]);
+          if (b < t[1]) n.push([ b, t[1] ]);
+        }
       });
       tramos = n;
     });
     var medio = vh / 2, mejor = null, dist = 1e9;
-    tramos.forEach(function (t) {
+    tramos.forEach(function(t) {
       if (t[1] - t[0] < alto) return;
       var c = Math.min(Math.max(medio, t[0] + alto / 2), t[1] - alto / 2), d = Math.abs(c - medio);
-      if (d < dist) { dist = d; mejor = c; }
+      if (d < dist) {
+        dist = d;
+        mejor = c;
+      }
     });
     return mejor;
   }
@@ -4532,7 +4547,9 @@
     var ads = visibles(), vw = innerWidth, vh = innerHeight;
     if (ads.length) {
       var d = "M0 0H" + vw + "V" + vh + "H0Z";
-      ads.forEach(function (r) { d += "M" + r.left + " " + r.top + "H" + r.right + "V" + r.bottom + "H" + r.left + "Z"; });
+      ads.forEach(function(r) {
+        d += "M" + r.left + " " + r.top + "H" + r.right + "V" + r.bottom + "H" + r.left + "Z";
+      });
       capa.style.clipPath = "path(evenodd,'" + d + "')";
     } else capa.style.clipPath = "";
     var caja = capa.firstElementChild;
@@ -4547,14 +4564,23 @@
   }
   function vuelta() {
     var capas = document.querySelectorAll(".procesando");
-    if (!capas.length) { andando = false; return; }
+    if (!capas.length) {
+      andando = false;
+      return;
+    }
     capas.forEach(ajustar);
     requestAnimationFrame(vuelta);
   }
   function mirar() {
-    new MutationObserver(function () {
-      if (!andando && document.querySelector(".procesando")) { andando = true; requestAnimationFrame(vuelta); }
-    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function() {
+      if (!andando && document.querySelector(".procesando")) {
+        andando = true;
+        requestAnimationFrame(vuelta);
+      }
+    }).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
   }
   if (document.body) mirar(); else document.addEventListener("DOMContentLoaded", mirar);
 })();
