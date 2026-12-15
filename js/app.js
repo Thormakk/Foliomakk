@@ -241,8 +241,23 @@
     if (!pend.length) return;
     abriendo = true;
     var capa = capaEspera(), cancelo = false, cadena = Promise.resolve(), errores = [];
+    var listo = false, terminar = function() {
+      if (listo) return;
+      listo = true;
+      capa.cerrar();
+      abriendo = false;
+      archivos = archivos.filter(function(a) {
+        return !(a.raro && (a.fallo || cancelo) && !a.url);
+      });
+      if (cancelo) aviso("Cancelado. Las imágenes que faltaba abrir se quitaron de la lista."); else if (errores.length) aviso(errores.map(function(e) {
+        return (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.imagen)(e);
+      }).join(" "));
+      pintar();
+    };
     capa.alCancelar(function() {
       cancelo = true;
+      if (FMMotor.cortar) FMMotor.cortar();
+      terminar();
     });
     pend.forEach(function(a, i) {
       cadena = cadena.then(function() {
@@ -264,22 +279,13 @@
           if (fs.length === 1) nuevos[0].original = a.file;
           archivos.splice.apply(archivos, [ archivos.indexOf(a), 1 ].concat(nuevos));
         }, function(e) {
+          if (cancelo) return;
           a.fallo = true;
           errores.push(e);
         });
       });
     });
-    cadena.then(function() {
-      capa.cerrar();
-      abriendo = false;
-      archivos = archivos.filter(function(a) {
-        return !(a.raro && (a.fallo || cancelo) && !a.url);
-      });
-      if (cancelo) aviso("Cancelado. Las imágenes que faltaba abrir se quitaron de la lista."); else if (errores.length) aviso(errores.map(function(e) {
-        return (TEXTO_ERROR[e.codigo] || TEXTO_ERROR.imagen)(e);
-      }).join(" "));
-      pintar();
-    });
+    cadena.then(terminar);
   }
   var convirtiendo = false;
   function convertirOffice() {
@@ -290,9 +296,17 @@
     if (!pend.length) return;
     convirtiendo = true;
     var capa = capaEspera(), ctrl = window.AbortController ? new AbortController : null, cancelo = false, cadena = Promise.resolve(), letrasAviso = [];
+    var avisado = false, cerrarYa = function() {
+      if (avisado) return;
+      avisado = true;
+      capa.cerrar();
+      if (cancelo) aviso("Cancelado. Los documentos de Word, Excel o PowerPoint quedaron sin convertir.");
+      pintar();
+    };
     capa.alCancelar(function() {
       cancelo = true;
       if (ctrl) ctrl.abort();
+      cerrarYa();
     });
     cadena = FMMotor.officePrepararLetras(pend.map(function(a) {
       return a.file;
@@ -311,6 +325,7 @@
           entrada = f;
           return FMMotor.officeAPdf(f, avance, ctrl && ctrl.signal, filtro);
         }).then(function(pdf) {
+          if (cancelo) return;
           if (!a.original) a.original = a.file;
           a.file = pdf;
           a.tipo = "pdf";
@@ -329,11 +344,10 @@
       });
     });
     cadena.then(function() {
-      capa.cerrar();
       convirtiendo = false;
-      if (cancelo) aviso("Cancelado. Los documentos de Word, Excel o PowerPoint quedaron sin convertir.");
-      pintar();
-      if (!cancelo && letrasAviso.length) aviso(letrasAviso.join(" "));
+      if (cancelo) return;
+      cerrarYa();
+      if (letrasAviso.length) aviso(letrasAviso.join(" "));
     });
   }
   function claveOffice(h, a, filtro) {
@@ -346,14 +360,26 @@
     });
     if (!pend.length || convirtiendo) return Promise.resolve();
     convirtiendo = true;
-    var capa = capaEspera(), cadena = Promise.resolve();
-    capa.alCancelar(function() {});
+    var capa = capaEspera(), cadena = Promise.resolve(), cancelo = false, cerrada = false;
+    var cerrarYa = function() {
+      if (!cerrada) {
+        cerrada = true;
+        capa.cerrar();
+        pintar();
+      }
+    };
+    capa.alCancelar(function() {
+      cancelo = true;
+      cerrarYa();
+    });
     pend.forEach(function(a) {
       cadena = cadena.then(function() {
+        if (cancelo) return;
         capa.texto("Convirtiendo " + a.original.name + " a PDF…");
         return (h0 && h0.entradaOffice ? h0.entradaOffice(a) : Promise.resolve(a.original)).then(function(f) {
           return FMMotor.officeAPdf(f, null, null, filtro);
         }).then(function(pdf) {
+          if (cancelo) return;
           a.file = pdf;
           a.filtro = claveOffice(h0, a, filtro);
           a.lienzo = null;
@@ -362,9 +388,8 @@
       });
     });
     return cadena.then(function() {
-      capa.cerrar();
       convirtiendo = false;
-      pintar();
+      cerrarYa();
     });
   }
   function capaEspera() {
@@ -2381,7 +2406,7 @@
     if (grande) a.textContent = "Este archivo pesa " + Math.round(grande.file.size / 1048576) + " MB. En equipos con 8 GB de memoria, con archivos de más de 150 MB el navegador puede cerrarse por falta de memoria.";
   }
   var resultados = [], avisoResultados = "";
-  var paginasMarcadas = 0, textoBotonPaginas = null, herrActual = null, oyentesArchivos = [], oyentesOpcion = [], enCurso = null;
+  var paginasMarcadas = 0, textoBotonPaginas = null, herrActual = null, oyentesArchivos = [], oyentesOpcion = [], enCurso = null, procNro = 0;
   var captura = null;
   var BOTON_SEGUN = {
     "pdf-a-jpg": function() {
@@ -2661,8 +2686,10 @@
   document.addEventListener("DOMContentLoaded", function() {
     ponerPasos();
   });
+  var avisoCancelado = -1;
   function procesar(salidas, op) {
     op = op || {};
+    if (avisoCancelado === avisoTok) aviso("");
     var capa = document.createElement("div");
     capa.className = "procesando";
     capa.setAttribute("role", "alertdialog");
@@ -2683,12 +2710,34 @@
     var alAvanzar = function(h, t, otro) {
       texto.textContent = otro || "Procesando… Página " + h + " de " + t + ".";
     };
-    var cancelado = false, previo = null, detalleNuevo = null;
+    var cancelado = false, previo = null, detalleNuevo = null, nro = ++procNro;
     enCurso = {
       cancelar: function() {
+        if (cancelado) return;
         cancelado = true;
         if (previo && previo.cancelar) previo.cancelar();
+        if (window.FMMotor && FMMotor.cortar) FMMotor.cortar();
+        cerrar();
+        if (captura) {
+          var capC = captura;
+          captura = null;
+          capC.mal({
+            codigo: "cancelado"
+          }, "");
+          return;
+        }
+        contar({
+          accion: "procesar",
+          resultado: "cancelado"
+        });
+        aviso("Cancelado. Tus archivos siguen cargados.");
+        avisoCancelado = avisoTok;
       }
+    };
+    var vencido = function() {
+      return cancelado || nro !== procNro;
+    }, nunca = function() {
+      return new Promise(function() {});
     };
     $("button", capa).addEventListener("click", function() {
       if (enCurso) enCurso.cancelar();
@@ -2711,9 +2760,7 @@
       }) : null;
     });
     return antes.then(function(prep) {
-      if (cancelado) throw {
-        codigo: "cancelado"
-      };
+      if (vencido()) return nunca();
       if (prep && prep.detalle) detalleNuevo = prep.detalle;
       if (prep && prep.listos) {
         var l = prep.listos;
@@ -2745,6 +2792,7 @@
       });
       return previo;
     }).then(function(res) {
+      if (vencido()) return nunca();
       cerrar();
       if (avisoTok === avisoAntes) {
         var t0 = avisoTok;
@@ -2786,6 +2834,7 @@
       });
       return res;
     }, function(e) {
+      if (vencido()) return nunca();
       cerrar();
       e = e || {};
       if (captura && /^(contrasena|clave-mal|permisos|permisos-mal)$/.test(e.codigo) && e.archivoLista) {

@@ -580,7 +580,13 @@
       if (x.clave != null) f._clave = x.clave;
       return f;
     });
-    var cancel = false, fuera = [], cortarPaso = null;
+    var cancel = false, fuera = [], cortarPaso = null, cerrada = false;
+    var terminar = function(f) {
+      if (cerrada) return;
+      cerrada = true;
+      fin();
+      f();
+    };
     var capa = function() {
       var c = document.createElement("div");
       c.className = "procesando sec-trabajo";
@@ -599,10 +605,11 @@
       $("button", c).addEventListener("click", function() {
         if (cancel) return;
         cancel = true;
-        this.disabled = true;
-        this.textContent = F("Cancelando…", []);
         if (cortarPaso) cortarPaso();
         if (FM.cancelarProceso) FM.cancelarProceso();
+        terminar(function() {
+          avisar(F("Cancelado. Tus archivos siguen cargados.", []), true);
+        });
       });
       return {
         texto: function(t) {
@@ -645,6 +652,9 @@
       return new Promise(function(ok) {
         setTimeout(ok, yaCargados ? 0 : 500);
       }).then(function() {
+        if (cancel) throw {
+          cancelado: true
+        };
         if (opciones) FM.ponerOpciones(opciones);
         return esperarListo(12e4);
       }).then(function(listo) {
@@ -792,7 +802,8 @@
         });
       });
     }, Promise.resolve()).then(function() {
-      fin();
+      if (cancel || cerrada) return;
+      terminar(function() {});
       if (fuera.length) avisar([].concat.apply([], fuera), true); else {
         avisoTxt = "";
         pintar();
@@ -806,8 +817,9 @@
         });
       }, 500);
     }, function(e) {
-      fin();
-      avisar(e && e.cancelado ? F("Cancelado. Tus archivos siguen cargados.", []) : e && e.k != null ? [ F("La secuencia se detuvo en el paso {0}, {1}.", [ e.k + 1, nombre(lista[e.k].slug) ]), e.motivo ] : F("No se pudo terminar. Tus archivos siguen cargados.", []), true);
+      terminar(function() {
+        avisar(e && e.cancelado ? F("Cancelado. Tus archivos siguen cargados.", []) : e && e.k != null ? [ F("La secuencia se detuvo en el paso {0}, {1}.", [ e.k + 1, nombre(lista[e.k].slug) ]), e.motivo ] : F("No se pudo terminar. Tus archivos siguen cargados.", []), true);
+      });
     });
     function fin() {
       corriendo = false;

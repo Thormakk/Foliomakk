@@ -308,7 +308,8 @@
         w: d.w,
         h: d.h
       };
-    }, function() {
+    }, function(e) {
+      siCorte(e);
       return bitmapEnPagina(f, lado);
     });
   }
@@ -334,7 +335,8 @@
       bm: bm,
       ang: ang || 0,
       jpg: jpg || 0
-    }, [ bm ]).catch(function() {
+    }, [ bm ]).catch(function(e) {
+      siCorte(e);
       var c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -1044,7 +1046,8 @@
   function aImagen(x, numPagina, ppp, formato, calidad) {
     formato = formato || "image/jpeg";
     if (formato === "image/jpeg" && calidad == null) calidad = .88;
-    return aImagenAfuera(x, numPagina, ppp, formato, calidad).catch(function() {
+    return aImagenAfuera(x, numPagina, ppp, formato, calidad).catch(function(e) {
+      siCorte(e);
       return aImagenEnPagina(x, numPagina, ppp, formato, calidad);
     });
   }
@@ -1703,7 +1706,8 @@
         h: h
       }, [ img.data.buffer ]).then(function(r) {
         return r.ang;
-      }, function() {
+      }, function(e) {
+        siCorte(e);
         return inclinacionEnPagina(c);
       });
     });
@@ -1739,7 +1743,8 @@
       h: c.height
     }, [ img.data.buffer ]).then(function(r) {
       return r.ang;
-    }, function() {
+    }, function(e) {
+      siCorte(e);
       return inclinacionEnPagina(c);
     }).catch(function() {
       return 0;
@@ -3008,11 +3013,47 @@
     });
     return mejor;
   }
-  var ocr = null, idiomasListos = {};
+  var ocr = null, idiomasListos = {}, corte = 0;
   var renovarOcr = false;
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", function() {
     renovarOcr = true;
   });
+  function cortar() {
+    corte++;
+    var c = {
+      codigo: "cancelado"
+    }, rechazar = function(l) {
+      Object.keys(l).forEach(function(k) {
+        l[k].mal(c);
+      });
+    };
+    if (ocr && ocr.cerrar) {
+      ocr.cerrar(c);
+      ocr = null;
+    }
+    if (trDibujo) {
+      try {
+        trDibujo.terminate();
+      } catch (x) {}
+      trDibujo = null;
+      docIds = new WeakMap;
+      var d = dibPend;
+      dibPend = {};
+      rechazar(d);
+    }
+    if (trAbrir) {
+      try {
+        trAbrir.terminate();
+      } catch (x) {}
+      trAbrir = null;
+      var a = abrirPend;
+      abrirPend = {};
+      rechazar(a);
+    }
+  }
+  function siCorte(e) {
+    if (e && e.codigo === "cancelado") throw e;
+  }
   function ocrMotor() {
     if (ocr) return Promise.resolve(ocr);
     var F = window.FOLIOMAKK_FUENTES;
@@ -3038,10 +3079,17 @@
         libre: function() {
           return !Object.keys(esp).length;
         },
-        cerrar: function() {
+        cerrar: function(motivo) {
           try {
             w.terminate();
           } catch (x) {}
+          var l = esp;
+          esp = {};
+          Object.keys(l).forEach(function(k) {
+            l[k][1](motivo || {
+              codigo: "cancelado"
+            });
+          });
         }
       };
     };
@@ -3338,7 +3386,14 @@
     };
   }
   function imagenLimpia(bytes, sigma) {
+    var g0 = corte;
     return createImageBitmap(new Blob([ bytes ])).then(function(bm) {
+      if (g0 !== corte) {
+        if (bm.close) bm.close();
+        throw {
+          codigo: "cancelado"
+        };
+      }
       var W = bm.width, H = bm.height, c = document.createElement("canvas");
       c.width = W;
       c.height = H;
@@ -3416,6 +3471,7 @@
     });
   }
   function ocrReconocer(bytes, ancho, alto) {
+    var g0 = corte;
     return ocrReconocerUna(bytes, ancho, alto).then(function(o) {
       var mejor = o, cal = calidadOcr(o);
       if (cal.media >= 70) return o;
@@ -3423,6 +3479,9 @@
       pasos.forEach(function(sg) {
         cad = cad.then(function() {
           if (cal.media >= 70) return;
+          if (g0 !== corte) throw {
+            codigo: "cancelado"
+          };
           return imagenLimpia(bytes, sg).then(function(b) {
             return ocrReconocerUna(b, ancho, alto);
           }).then(function(o2) {
@@ -3431,10 +3490,15 @@
               mejor = o2;
               cal = c2;
             }
-          }, function() {});
+          }, function(e) {
+            siCorte(e);
+          });
         });
       });
       return cad.then(function() {
+        if (g0 !== corte) throw {
+          codigo: "cancelado"
+        };
         return mejor;
       });
     });
@@ -3517,6 +3581,7 @@
     }).join("\n");
   }
   window.FMMotor = {
+    cortar: cortar,
     enderezarParaOcr: enderezarParaOcr,
     girar90: girar90,
     inclinacionImagen: inclinacionImagen,

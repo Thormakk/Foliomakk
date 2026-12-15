@@ -9022,6 +9022,7 @@
         };
         capa.alCancelar(function() {
           cancelo = true;
+          FMMotor.cortar();
           cerrar();
         });
         var paso = function(i) {
@@ -9074,11 +9075,12 @@
                     h: w.h
                   });
                 });
+                if (cancelo) return;
                 self.palabrasDe[t.a.id] = l;
                 self.ocrHecho[t.k] = 1;
               });
             }).catch(function() {
-              self.ocrHecho[t.k] = 1;
+              if (!cancelo) self.ocrHecho[t.k] = 1;
             });
           });
         });
