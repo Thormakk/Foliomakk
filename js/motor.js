@@ -3225,7 +3225,17 @@
           }, d ? [ d.buffer, img.buffer ] : [ img.buffer ]);
         }).then(function(r) {
           o.osdListo = true;
-          return r;
+          return imagenLimpia(bytes, ancho / 1e3).then(function(b) {
+            return o.enviar({
+              tipo: "escritura",
+              imagen: b,
+              datos: null
+            }, [ b.buffer ]);
+          }).then(function(r2) {
+            return r2 && r2.confianza > (r.confianza || 0) ? r2 : r;
+          }, function() {
+            return r;
+          });
         });
       });
     }).then(function(r) {
@@ -3313,7 +3323,123 @@
     });
   }
   var ORIENTACION_MIN = 2, GIRO_OSD = [ 0, 270, 180, 90 ];
+  function calidadOcr(o) {
+    var n = 0, suma = 0, seguras = 0;
+    o.palabras.forEach(function(w) {
+      var t = w.t.replace(/[^0-9A-Za-zÀ-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿऀ-ॿ぀-ヿ㐀-鿿가-힯]/g, "");
+      if (!t.length) return;
+      n += t.length;
+      suma += w.conf * t.length;
+      if (w.conf >= 60 && t.length >= 2) seguras += t.length;
+    });
+    return {
+      media: n ? suma / n : 0,
+      seguras: seguras
+    };
+  }
+  function imagenLimpia(bytes, sigma) {
+    return createImageBitmap(new Blob([ bytes ])).then(function(bm) {
+      var W = bm.width, H = bm.height, c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      var ctx = c.getContext("2d", {
+        willReadFrequently: true
+      });
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, W, H);
+      if (sigma > 0) ctx.filter = "blur(" + sigma.toFixed(2) + "px)";
+      ctx.drawImage(bm, 0, 0);
+      if (bm.close) bm.close();
+      ctx.filter = "none";
+      var id = ctx.getImageData(0, 0, W, H), d = id.data, n = W * H, g = new Uint8Array(n), k, x, y;
+      for (k = 0; k < n; k++) g[k] = d[4 * k] * 77 + d[4 * k + 1] * 150 + d[4 * k + 2] * 29 >> 8;
+      var r = Math.max(8, Math.round(W / 40)), I = new Float64Array((W + 1) * (H + 1)), neg = new Uint8Array(n);
+      for (y = 0; y < H; y++) {
+        var fila = 0;
+        for (x = 0; x < W; x++) {
+          fila += g[y * W + x];
+          I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + fila;
+        }
+      }
+      for (y = 0; y < H; y++) {
+        var y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+        for (x = 0; x < W; x++) {
+          var x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
+          var sum = I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0];
+          neg[y * W + x] = g[y * W + x] < sum / ((x1 - x0) * (y1 - y0)) - 10 ? 1 : 0;
+        }
+      }
+      var L = Math.max(20, Math.round(W / 30)), linea = new Uint8Array(n), a;
+      for (y = 0; y < H; y++) for (x = 0; x < W; ) {
+        if (!neg[y * W + x]) {
+          x++;
+          continue;
+        }
+        a = x;
+        while (x < W && neg[y * W + x]) x++;
+        if (x - a >= L) for (var q = a; q < x; q++) linea[y * W + q] = 1;
+      }
+      for (x = 0; x < W; x++) for (y = 0; y < H; ) {
+        if (!neg[y * W + x]) {
+          y++;
+          continue;
+        }
+        a = y;
+        while (y < H && neg[y * W + x]) y++;
+        if (y - a >= L) for (var q2 = a; q2 < y; q2++) linea[q2 * W + x] = 1;
+      }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        var v = neg[y * W + x];
+        if (v) for (var dy = -2; dy <= 2 && v; dy++) {
+          var yy = y + dy;
+          if (yy < 0 || yy >= H) continue;
+          for (var dx = -2; dx <= 2; dx++) {
+            var xx = x + dx;
+            if (xx >= 0 && xx < W && linea[yy * W + xx]) {
+              v = 0;
+              break;
+            }
+          }
+        }
+        var t = v ? 0 : 255;
+        d[4 * (y * W + x)] = d[4 * (y * W + x) + 1] = d[4 * (y * W + x) + 2] = t;
+        d[4 * (y * W + x) + 3] = 255;
+      }
+      ctx.putImageData(id, 0, 0);
+      return new Promise(function(ok) {
+        c.toBlob(ok, "image/png");
+      });
+    }).then(function(b) {
+      return b.arrayBuffer();
+    }).then(function(ab) {
+      return new Uint8Array(ab);
+    });
+  }
   function ocrReconocer(bytes, ancho, alto) {
+    return ocrReconocerUna(bytes, ancho, alto).then(function(o) {
+      var mejor = o, cal = calidadOcr(o);
+      if (cal.media >= 70) return o;
+      var pasos = [ ancho / 1e3, 0 ], cad = Promise.resolve();
+      pasos.forEach(function(sg) {
+        cad = cad.then(function() {
+          if (cal.media >= 70) return;
+          return imagenLimpia(bytes, sg).then(function(b) {
+            return ocrReconocerUna(b, ancho, alto);
+          }).then(function(o2) {
+            var c2 = calidadOcr(o2);
+            if (c2.seguras > cal.seguras) {
+              mejor = o2;
+              cal = c2;
+            }
+          }, function() {});
+        });
+      });
+      return cad.then(function() {
+        return mejor;
+      });
+    });
+  }
+  function ocrReconocerUna(bytes, ancho, alto) {
     return ocrMotor().then(function(o) {
       return o.enviar({
         tipo: "reconocer",

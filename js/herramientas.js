@@ -12730,6 +12730,29 @@
       return c.t;
     });
   }
+  function filasVisuales(palabras) {
+    var filas = [];
+    palabras.slice().sort(function(p, q) {
+      return p.y + p.h / 2 - (q.y + q.h / 2);
+    }).forEach(function(w) {
+      var c = w.y + w.h / 2, f = filas.filter(function(r) {
+        return Math.abs(r.c - c) < Math.min(r.h, w.h) * .5;
+      })[0];
+      if (!f) {
+        f = {
+          c: c,
+          h: w.h,
+          n: 0,
+          id: "f" + filas.length
+        };
+        filas.push(f);
+      }
+      f.c = (f.c * f.n + c) / (f.n + 1);
+      f.h = Math.max(f.h, w.h);
+      f.n++;
+      w.renglon = f.id;
+    });
+  }
   function tablasDe(pg) {
     var rs = pg.renglones, out = [], i = 0;
     while (i < rs.length) {
@@ -12741,7 +12764,7 @@
       var j = i + 1, grupo = [ c0 ];
       while (j < rs.length) {
         var cj = celdasDe(rs[j]), salto = rs[j].y - rs[j - 1].base;
-        var cont = cj.length > 0 && salto < rs[j].tam * 1 && cj[0].x > grupo[0][0].x + 14;
+        var cont = cj.length > 0 && cj.length < grupo[0].length && salto < rs[j].tam * 1 && cj[0].x > grupo[0][0].x + 14;
         if (cj.length < 2 && !cont || salto > rs[j].tam * 2.6) break;
         cj.cont = cont;
         grupo.push(cj);
@@ -13093,6 +13116,13 @@
                             avance(hechas, total, "Reconociendo el texto… Página " + (hechas + 1) + " de " + total + ".");
                             return FMMotor.ocrReconocer(new Uint8Array(ab), W, H);
                           }).then(function(o) {
+                            if (destino === "excel") {
+                              o.palabras = o.palabras.filter(function(w) {
+                                var an = w.t.replace(/[^\p{L}\p{N}]/gu, "");
+                                return an.length && !(w.conf < 50 && an.length <= 2);
+                              });
+                              filasVisuales(o.palabras);
+                            }
                             var porR = {}, orden = [];
                             o.palabras.forEach(function(w) {
                               if (!porR[w.renglon]) {
@@ -13100,6 +13130,11 @@
                                 orden.push(w.renglon);
                               }
                               porR[w.renglon].push(w);
+                            });
+                            if (destino === "excel") orden.forEach(function(k) {
+                              porR[k].sort(function(p, q) {
+                                return p.x - q.x;
+                              });
                             });
                             pg.renglones = orden.map(function(k) {
                               var ws = porR[k], alto = ws.map(function(w) {

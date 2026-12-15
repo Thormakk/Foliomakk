@@ -195,18 +195,39 @@
       level: 6
     });
   }
+  var SIGNOS = "$€£¥₹₽₩₺₪₫₱฿₴₦₡₲₵";
+  var RE_MON_ANTES = new RegExp("^([-+]?)\\s?((?:[A-Z]{1,3}\\$|[A-Z]{3}|[" + SIGNOS.replace("$", "\\$") + "]))\\s?([-+]?[\\d.,]+%?)$");
+  var RE_MON_DESPUES = new RegExp("^([-+]?[\\d.,]+%?)\\s?((?:[A-Z]{1,3}\\$|[A-Z]{3}|[" + SIGNOS.replace("$", "\\$") + "]))$");
+  function separarMoneda(v) {
+    var s = String(v).trim(), m = s.match(RE_MON_ANTES);
+    if (m) return {
+      s: (m[1] || "") + m[3].replace(/^\+/, ""),
+      mon: m[2],
+      antes: true
+    };
+    m = s.match(RE_MON_DESPUES);
+    if (m) return {
+      s: m[1],
+      mon: m[2],
+      antes: false
+    };
+    return {
+      s: s,
+      mon: ""
+    };
+  }
   function convencion(textos) {
     var en = 0, es = 0;
     textos.forEach(function(t) {
       String(t).split(/\s+/).forEach(function(w) {
-        w = w.replace(/^[$€£(+-]+|[%)]+$/g, "");
+        w = separarMoneda(w.replace(/^[(]+|[)]+$/g, "")).s.replace(/^[$€£+-]+|[%]+$/g, "");
         if (/^\d{1,3}(,\d{3})+\.\d+$/.test(w) || /^\d+\.\d{1,2}$/.test(w)) en++; else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(w) || /^\d+,\d{1,2}$/.test(w)) es++;
       });
     });
     return en > es ? "en" : es > en ? "es" : null;
   }
   function aNumero(v, conv) {
-    var s = String(v).trim();
+    var s = separarMoneda(v).s;
     if (!/^[-+]?[$€£]?\s?[\d.,]+%?$/.test(s) || !/\d/.test(s)) return null;
     var limpio = s.replace(/[$€£\s%+]/g, ""), coma = limpio.lastIndexOf(","), punto = limpio.lastIndexOf(".");
     var comas = (limpio.match(/,/g) || []).length, puntos = (limpio.match(/\./g) || []).length;
@@ -216,17 +237,17 @@
     return /%$/.test(s) ? n / 100 : n;
   }
   function formatoDe(v, conv) {
-    var s = String(v).trim(), n = aNumero(s, conv);
+    var sm = separarMoneda(v), n = aNumero(v, conv);
     if (n === null) return null;
-    var mon = (s.match(/^[-+]?\s?([$€£])/) || [])[1] || "", pct = /%$/.test(s), t = s.replace(/[$€£\s%+-]/g, "");
+    var s = sm.s, mon = sm.mon || (s.match(/^[-+]?\s?([$€£])/) || [])[1] || "", pct = /%$/.test(s), t = s.replace(/[$€£\s%+-]/g, "");
     var coma = t.lastIndexOf(","), punto = t.lastIndexOf("."), dec = null;
     if (coma >= 0 && punto >= 0) dec = coma > punto ? "," : "."; else if (coma >= 0 || punto >= 0) {
       var sep = coma >= 0 ? "," : ".", veces = t.split(sep).length - 1, base = pct ? n * 100 : n;
-      dec = veces === 1 && Math.round(base) !== base ? sep : null;
+      dec = veces === 1 && (Math.round(base) !== base || t.split(sep)[1].length !== 3) ? sep : null;
     }
     var decimales = dec ? t.length - t.lastIndexOf(dec) - 1 : 0, miles = /[.,]/.test(dec ? t.slice(0, t.lastIndexOf(dec)) : t);
     var f = (miles ? "#,##0" : "0") + (decimales ? "." + new Array(decimales + 1).join("0") : "") + (pct ? "%" : "");
-    if (mon) f = '"' + mon + '" ' + f;
+    if (mon) f = sm.mon && !sm.antes ? f + ' "' + mon + '"' : '"' + mon + '" ' + f;
     return f === "0" ? null : f;
   }
   function col(i) {
