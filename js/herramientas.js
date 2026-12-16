@@ -644,6 +644,19 @@
     var a = FM.archivos()[0];
     return a ? base(a.file.name) : "foliomakk";
   }
+  function aImagenLectura(a, p) {
+    var dibujar = function(ppp) {
+      return FMMotor.aImagen(a, p, ppp, "image/png").then(function(r) {
+        r.ppp = ppp;
+        return r;
+      });
+    };
+    return FMMotor.medidas(a, p).then(function(md) {
+      return dibujar(Math.min(300, 5e3 * 72 / Math.max(md.w, md.h, 1)));
+    }, function() {
+      return dibujar(300);
+    });
+  }
   function pararParaOcr(a, p, blob, ab, avance) {
     var med = null;
     return createImageBitmap(blob).then(function(bm) {
@@ -4653,7 +4666,7 @@
                   if (!pg.imagenes.some(function(im) {
                     return im.w * im.h > pg.ancho * pg.alto * .5;
                   })) return t;
-                  return FMMotor.aImagen(it.a, it.p, 300, "image/png").then(function(r) {
+                  return aImagenLectura(it.a, it.p).then(function(r) {
                     return r.blob.arrayBuffer().then(function(ab) {
                       return pararParaOcr(it.a, it.p, r.blob, ab, avance).then(function(q) {
                         ab = q.ab;
@@ -6979,7 +6992,7 @@
                     codigo: "cancelado"
                   };
                   avance(hechas, tot, paso());
-                  return FMMotor.aImagen(x.a, pgn, 300, "image/png").then(function(r) {
+                  return aImagenLectura(x.a, pgn).then(function(r) {
                     return createImageBitmap(r.blob).then(function(bm) {
                       var c = document.createElement("canvas");
                       c.width = bm.width;
@@ -6989,7 +7002,7 @@
                       cx.fillRect(0, 0, c.width, c.height);
                       cx.drawImage(bm, 0, 0);
                       var k = s2.items.length;
-                      var e = 200 / 300, ch = document.createElement("canvas");
+                      var e = Math.min(1, 200 / (r.ppp || 300)), ch = document.createElement("canvas");
                       ch.width = Math.round(c.width * e);
                       ch.height = Math.round(c.height * e);
                       ch.getContext("2d").drawImage(c, 0, 0, ch.width, ch.height);
@@ -7724,7 +7737,7 @@
             if (tx && avance) avance(0, 0, tx);
           };
           aviso("Reconociendo el texto de " + x.file.name + "… Página " + (k + 1) + " de " + o.paginas + ".");
-          return FMMotor.aImagen(x, k, 300, "image/png").then(function(im) {
+          return aImagenLectura(x, k).then(function(im) {
             return im.blob.arrayBuffer().then(function(ab) {
               var q0 = null;
               return pararParaOcr(x, k, im.blob, ab, avance).then(function(q) {
@@ -7951,7 +7964,7 @@
               return im.w * im.h > pg.ancho * pg.alto * .5;
             });
             if (!escaneada || !ocr) return pg;
-            return FMMotor.aImagen(a, p, 300, "image/png").then(function(r) {
+            return aImagenLectura(a, p).then(function(r) {
               return r.blob.arrayBuffer().then(function(ab) {
                 return pararParaOcr(a, p, r.blob, ab, avance).then(function(q) {
                   ab = q.ab;
@@ -9035,7 +9048,7 @@
         tareas.forEach(function(t, i) {
           cadena = cadena.then(function() {
             if (cancelo) return;
-            return FMMotor.aImagen(t.a, t.p, 300, "image/png").then(function(r) {
+            return aImagenLectura(t.a, t.p).then(function(r) {
               return createImageBitmap(r.blob).then(function(bm) {
                 var w = bm.width, h = bm.height;
                 bm.close();
@@ -12518,13 +12531,14 @@
           };
           var cadena = Promise.resolve();
           var imagenDe = function(t) {
-            var p = t.a.tipo === "pdf" ? FMMotor.aImagen(t.a, t.it.p, 300, "image/png").then(function(r) {
+            var p = t.a.tipo === "pdf" ? aImagenLectura(t.a, t.it.p).then(function(r) {
               return createImageBitmap(r.blob).then(function(bm) {
                 return {
                   bm: bm,
                   blob: r.blob,
                   wpt: r.w,
-                  hpt: r.h
+                  hpt: r.h,
+                  ppp: r.ppp
                 };
               });
             }) : createImageBitmap(t.a.file, {
@@ -12552,7 +12566,8 @@
                     blob: null,
                     wpt: g % 180 ? o.hpt : o.wpt,
                     hpt: g % 180 ? o.wpt : o.hpt,
-                    giro: g
+                    giro: g,
+                    ppp: o.ppp
                   };
                 });
               });
@@ -12560,7 +12575,7 @@
               var medir = enderezar ? FMMotor.inclinacionImagen(o.bm) : Promise.resolve(0);
               return medir.then(function(g) {
                 var ang = Math.abs(g) >= .3 ? g : 0, cambia = ang || o.giro;
-                var jpg = t.a.tipo === "pdf" ? cambia || t.conTexto ? 200 / 300 : 0 : cambia ? 1 : 0;
+                var jpg = t.a.tipo === "pdf" ? cambia || t.conTexto ? Math.min(1, 200 / (o.ppp || 300)) : 0 : cambia ? 1 : 0;
                 if (!ang && !jpg && o.blob) {
                   var w = o.bm.width, h = o.bm.height;
                   o.bm.close();
@@ -13088,7 +13103,7 @@
                     });
                     paginas.push(pg);
                     if (!pg.escaneada && !(destino === "powerpoint" && /^Cada página/.test(FM.opcion("Contenido") || ""))) return;
-                    return FMMotor.aImagen(t.a, it.p, 300, "image/png").then(function(r) {
+                    return aImagenLectura(t.a, it.p).then(function(r) {
                       return r.blob.arrayBuffer().then(function(ab) {
                         pg.imagenPagina = new Uint8Array(ab);
                         if (!pg.escaneada || !ocr || destino === "powerpoint" && /^Cada página/.test(FM.opcion("Contenido") || "")) return;
