@@ -1,4 +1,4 @@
-var VERSION = "5be7a39c21f4";
+var VERSION = "c93e0b4d7a18";
 
 var BASE = "foliomakk-base-" + VERSION, LIBRERIAS = "foliomakk-librerias-1";
 
