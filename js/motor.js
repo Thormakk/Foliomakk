@@ -3406,23 +3406,45 @@
       ctx.drawImage(bm, 0, 0);
       if (bm.close) bm.close();
       ctx.filter = "none";
-      var id = ctx.getImageData(0, 0, W, H), d = id.data, n = W * H, g = new Uint8Array(n), k, x, y;
-      for (k = 0; k < n; k++) g[k] = d[4 * k] * 77 + d[4 * k + 1] * 150 + d[4 * k + 2] * 29 >> 8;
-      var r = Math.max(8, Math.round(W / 40)), I = new Float64Array((W + 1) * (H + 1)), neg = new Uint8Array(n);
-      for (y = 0; y < H; y++) {
-        var fila = 0;
-        for (x = 0; x < W; x++) {
-          fila += g[y * W + x];
-          I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + fila;
-        }
+      var id = ctx.getImageData(0, 0, W, H), d = id.data, n = W * H, k, x, y, neg = new Uint8Array(n);
+      var f = 4, bw = Math.ceil(W / f), bh = Math.ceil(H / f), nb = bw * bh;
+      var sY = new Float32Array(nb), sV = new Float32Array(nb), sM = new Float32Array(nb), cnt = new Float32Array(nb);
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        var p = 4 * (y * W + x), cr = d[p], cg = d[p + 1], cb = d[p + 2], bi = (y >> 2) * bw + (x >> 2);
+        sY[bi] += cr * 77 + cg * 150 + cb * 29 >> 8;
+        sV[bi] += (Math.max(cr, cg, cb) + 2 * cg) / 3;
+        sM[bi] += Math.min(cr, cg, cb);
+        cnt[bi]++;
       }
-      for (y = 0; y < H; y++) {
-        var y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
-        for (x = 0; x < W; x++) {
-          var x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
-          var sum = I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0];
-          neg[y * W + x] = g[y * W + x] < sum / ((x1 - x0) * (y1 - y0)) - 10 ? 1 : 0;
+      for (k = 0; k < nb; k++) {
+        sY[k] /= cnt[k];
+        sV[k] /= cnt[k];
+        sM[k] /= cnt[k];
+      }
+      var rb = Math.max(2, Math.round(Math.max(8, Math.round(W / 40)) / f));
+      function mediaLocal(a) {
+        var I = new Float64Array((bw + 1) * (bh + 1)), o = new Float32Array(nb), yy, xx;
+        for (yy = 0; yy < bh; yy++) {
+          var fila = 0;
+          for (xx = 0; xx < bw; xx++) {
+            fila += a[yy * bw + xx];
+            I[(yy + 1) * (bw + 1) + xx + 1] = I[yy * (bw + 1) + xx + 1] + fila;
+          }
         }
+        for (yy = 0; yy < bh; yy++) {
+          var y0 = Math.max(0, yy - rb), y1 = Math.min(bh, yy + rb + 1);
+          for (xx = 0; xx < bw; xx++) {
+            var x0 = Math.max(0, xx - rb), x1 = Math.min(bw, xx + rb + 1);
+            o[yy * bw + xx] = (I[y1 * (bw + 1) + x1] - I[y0 * (bw + 1) + x1] - I[y1 * (bw + 1) + x0] + I[y0 * (bw + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+          }
+        }
+        return o;
+      }
+      var mY = mediaLocal(sY), mV = mediaLocal(sV), mM = mediaLocal(sM);
+      sY = sV = sM = cnt = null;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        var q = 4 * (y * W + x), bj = (y >> 2) * bw + (x >> 2);
+        neg[y * W + x] = mY[bj] >= 100 ? (Math.max(d[q], d[q + 1], d[q + 2]) + 2 * d[q + 1]) / 3 < mV[bj] - 10 ? 1 : 0 : Math.min(d[q], d[q + 1], d[q + 2]) > mM[bj] + 10 ? 1 : 0;
       }
       var L = Math.max(20, Math.round(W / 30)), linea = new Uint8Array(n), a;
       for (y = 0; y < H; y++) for (x = 0; x < W; ) {
