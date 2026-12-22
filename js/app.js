@@ -1166,8 +1166,22 @@
     };
     return '<img class="ap-gp" src="/img/gp/' + (m[l] || l) + '.png" alt="Google Play" width="646" height="250">';
   }
-  var AVISO_FRANJA = '<aside class="aviso-propio ap-franja-lugar" aria-label="Publicidad"><a class="ap-franja" href="' + KA_URL + '" target="_blank" rel="noopener"><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a></aside>";
-  var AVISO_CAJA = '<div class="aviso-propio ap-caja-lugar"><a class="ap-caja" href="' + KA_URL + '" target="_blank" rel="noopener"><b class="ap-titulo">Tus contraseñas, solo en tu teléfono</b><span class="ap-texto">KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a></div>";
+  var KA_ENLACE = ' href="' + KA_URL + '" target="_blank" rel="noopener"';
+  function KA_FRANJA() {
+    return '<a class="ap-franja"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_CAJA() {
+    return '<a class="ap-caja"' + KA_ENLACE + '><b class="ap-titulo">Tus contraseñas, solo en tu teléfono</b><span class="ap-texto">KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_CHICA() {
+    return '<a class="ap-chica"' + KA_ENLACE + '><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta. Gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  function KA_COLUMNA() {
+    return '<a class="ap-col"' + KA_ENLACE + '><span class="ap-ic"></span><b class="ap-tit">Tus contraseñas, solo en tu teléfono</b><span class="ap-sep"></span><span class="ap-it">Gestor de contraseñas para Android</span><span class="ap-it">Sin cuenta</span><span class="ap-it">Tus datos cifrados en tu teléfono</span><span class="ap-it">Plan gratuito con contraseñas ilimitadas</span><span class="ap-sep"></span><span class="ap-pr">Con Premium: copia de seguridad en Google Drive, Time Machine y una app que se disfraza de calculadora</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a>";
+  }
+  var AVISO_FRANJA = '<aside class="aviso-propio ap-franja-lugar" aria-label="Publicidad">' + KA_FRANJA() + "</aside>";
+  var AVISO_CAJA = '<div class="aviso-propio ap-caja-lugar">' + KA_CAJA() + "</div>";
+  var ANUNCIOS_DE = "propios";
   var VISTA = ESCRITORIO || !!window.FOLIOMAKK_FUENTES || !/^https?:$/.test(location.protocol);
   var OFFICE_SLUGS = [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf" ];
   var ALIAS = {
@@ -1558,7 +1572,26 @@
     var w = caja.offsetWidth;
     return w >= 728 ? "728x90" : w >= 468 ? "468x60" : "";
   }
+  var AVISOS_POR_MEDIDA = {
+    "728x90": KA_FRANJA,
+    "468x60": KA_CHICA,
+    "300x250": KA_CAJA,
+    "160x600": KA_COLUMNA
+  };
+  function llenarPropios() {
+    var d = document.documentElement;
+    if (ESCRITORIO || d.classList.contains("sin-anuncios") || d.classList.contains("sin-anuncio-pagina")) return;
+    $$(".anuncio > div").forEach(function(caja) {
+      if (!caja.getClientRects().length || !caja.offsetWidth) return;
+      var m = medidaAnuncio(caja), h = AVISOS_POR_MEDIDA[m];
+      if (!h || caja.getAttribute("data-ap") === m) return;
+      caja.setAttribute("data-ap", m);
+      caja.className = (caja.className + " ap-x").trim();
+      caja.innerHTML = h();
+    });
+  }
   function llenarAnuncios(renovar) {
+    if (ANUNCIOS_DE === "propios") return llenarPropios();
     if (!anunciosReales()) return;
     $$(".anuncio > div").forEach(function(caja) {
       if (!caja.getClientRects().length || !caja.offsetWidth) return;
