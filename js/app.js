@@ -1155,6 +1155,19 @@
   }
   var AISLADA = raiz.hasAttribute("data-aislada");
   var ESCRITORIO = !!window.FOLIOMAKK_ESCRITORIO;
+  var KA_URL = "https://play.google.com/store/apps/details?id=com.thormakk.keyarmor&referrer=utm_source%3Dfoliomakk%26utm_medium%3Daviso%26utm_campaign%3Doficina";
+  function KA_INSIGNIA() {
+    var l = (document.documentElement.lang || "es").toLowerCase().slice(0, 2);
+    var m = {
+      es: "es-419",
+      pt: "pt-br",
+      zh: "zh-cn",
+      uk: "en"
+    };
+    return '<img class="ap-gp" src="/img/gp/' + (m[l] || l) + '.png" alt="Google Play" width="646" height="250">';
+  }
+  var AVISO_FRANJA = '<aside class="aviso-propio ap-franja-lugar" aria-label="Publicidad"><a class="ap-franja" href="' + KA_URL + '" target="_blank" rel="noopener"><span class="ap-texto">KeyArmor: tus contraseñas solo en tu teléfono. Sin cuenta y contraseñas ilimitadas gratis.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a></aside>";
+  var AVISO_CAJA = '<div class="aviso-propio ap-caja-lugar"><a class="ap-caja" href="' + KA_URL + '" target="_blank" rel="noopener"><b class="ap-titulo">Tus contraseñas, solo en tu teléfono</b><span class="ap-texto">KeyArmor - gestor de contraseñas para Android. Sin cuenta. Tus datos cifrados en tu teléfono. Plan gratuito con contraseñas ilimitadas. Con Premium: copia de seguridad en Google Drive, Time Machine para volver atrás y una app que se disfraza de calculadora.</span><span class="ap-boton">' + KA_INSIGNIA() + "</span></a></div>";
   var VISTA = ESCRITORIO || !!window.FOLIOMAKK_FUENTES || !/^https?:$/.test(location.protocol);
   var OFFICE_SLUGS = [ "word-a-pdf", "excel-a-pdf", "powerpoint-a-pdf" ];
   var ALIAS = {
@@ -2330,11 +2343,11 @@
         return f.p === q.p;
       })) faq.push(q);
     });
-    v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? "" : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div><b data-medida="728 × 90"></b><small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
+    v.innerHTML = '<div class="envoltura h-cuerpo">' + '<header class="h-cabeza">' + '<div class="h-linea"><span></span>' + "<h1>" + esc(h.titulo) + "</h1><span></span></div>" + '<p class="bajada">' + esc(h.bajada) + "</p>" + "</header>" + '<div class="h-principal">' + '<div id="lugar-zona-herr"></div>' + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<p class="visor-rotulo" id="rotulo-trabajo" hidden>' + (SIN_PREVIA.indexOf(ruta.slug) < 0 ? "Vista previa" : "Original") + '<button type="button" class="restablecer">Restablecer</button></p>' : "") + (window.FMHerramientas && FMHerramientas[ruta.slug] ? '<div class="trabajo-paginas" id="trabajo"></div>' : '<div class="trabajo" aria-hidden="true"><span>Vista de trabajo de ' + esc(h.nombre) + "</span><small>Se diseña herramienta por herramienta.</small></div>") + '<div id="resultados"></div>' + (AISLADA ? ESCRITORIO ? "" : AVISO_FRANJA : '<aside class="anuncio anuncio-franja-herr" aria-label="Publicidad"><div><b data-medida="728 × 90"></b><small data-anuncio-carga></small></div></aside>') + otras.map(function(s) {
       return '<section class="h-sec"><h2>' + esc(s.t) + "</h2>" + (s.llano ? s.l.map(function(x) {
         return "<p>" + esc(x) + "</p>";
       }).join("") : lista_(s.l)) + "</section>";
-    }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? "" : '<div class="anuncio anuncio-herr"><div><b data-medida="300 × 250"></b><small data-anuncio-carga></small></div></div>') + "</aside></div>";
+    }).join("") + (como ? '<section class="h-sec"><h2>Cómo se hace</h2>' + lista_(como.l) + "</section>" : "") + '<section class="te-sirvio" id="te-sirvio"><p>Gracias por usar Foliomakk. ¿Te sirvió? <button type="button" data-ts="si">Sí</button> · <button type="button" data-ts="no">No</button></p><div id="ts-respuesta"></div></section>' + (faq.length ? '<section class="h-sec faq"><h2>Preguntas frecuentes</h2>' + faqHtml(faq) + "</section>" : "") + "</div>" + '<aside class="h-opciones" aria-label="Opciones">' + opHtml + '<p class="aviso-peso" id="aviso-peso" hidden></p>' + '<p class="aviso-herr" id="aviso-firma" role="status" hidden></p>' + '<p class="aviso-herr" id="aviso-herr" role="status" hidden></p>' + '<button type="button" class="boton-principal" id="procesar">' + esc(boton(h)) + "</button>" + (AISLADA ? ESCRITORIO ? "" : AVISO_CAJA : '<div class="anuncio anuncio-herr"><div><b data-medida="300 × 250"></b><small data-anuncio-carga></small></div></div>') + "</aside></div>";
     if (!enVentana) {
       $("#lugar-zona-herr").appendChild(zona);
       $("#lugar-zona-herr").appendChild(estado);
