@@ -6,4 +6,3 @@ https://github.com/allotropia/emscripten (fixed-3.1.65), https://github.com/allo
 https://github.com/allotropia/zetajs
 soffice.wasm y soffice.data están partidos en pedazos de 24 MB (partes/) porque Cloudflare acepta archivos de hasta 25 MB;
 el navegador los vuelve a juntar. Los archivos no se modificaron. office_thread.js es nuestro (Foliomakk).
-Reemplaza desde el 19/11/2026 a @matbee/libreoffice-converter (se trababa; ver CLAUDE.md, "Relevamiento del conversor").

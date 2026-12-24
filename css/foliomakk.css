@@ -1,13 +1,10 @@
-/* (22/11, de Imagomakk) Regla general: lo oculto no se ve, aunque otra regla le ponga display. */
+
 [hidden]{display:none!important}
-/* Foliomakk — estilos base. Temas: papel (claro) y tinta (oscuro). */
 @font-face{font-family:"Instrument Serif";src:url(../fuentes/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url(../fuentes/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Inter";src:url(../fuentes/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url(../fuentes/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
-/* (22/11, de Imagomakk) Inter 600 de verdad: sin este archivo el navegador inventa la seminegrita y se ve borrosa. */
 @font-face{font-family:"Inter";src:url(../fuentes/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
-
 :root{--resorte:linear(0.000 0.0%, 0.057 4.2%, 0.179 8.3%, 0.319 12.5%, 0.453 16.7%, 0.571 20.8%, 0.669 25.0%, 0.748 29.2%, 0.811 33.3%, 0.859 37.5%, 0.895 41.7%, 0.923 45.8%, 0.944 50.0%, 0.959 54.2%, 0.970 58.3%, 0.979 62.5%, 0.985 66.7%, 0.989 70.8%, 0.992 75.0%, 0.994 79.2%, 0.996 83.3%, 0.997 87.5%, 0.998 91.7%, 0.999 95.8%, 1 100%)}
 :root,[data-tema="papel"]{
   --bg:#F2EFE8;--tx:#2A2723;--sec:#6E685E;--linea:#DCD6CA;--linea2:#BDB5A6;--acento:#8A4F0C;--acento-hover:#6B3C07;--hoja:#FFFDF8;--hueco:#E9E4D9;
@@ -17,12 +14,9 @@
   --bg:#22201C;--tx:#E6E0D4;--sec:#A69E90;--linea:#3A3630;--linea2:#57514A;--acento:#D9A15A;--acento-hover:#E8B878;--hoja:#2A2723;--hueco:#2E2B26;
   --ic-hoja2:#3A3630;--ic-hoja:#2E2B26;--ic-trazo:#E6E0D4;--ic-punto:#D9A15A;
 }
-/* (28/11, Marcelo) Cursor de cruz propio: el del sistema se veía blanco sobre la hoja blanca. Trazo oscuro con borde blanco, se ve sobre cualquier fondo. */
 :root{--mira:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><g stroke-linecap='square'><path d='M12 2v7M12 15v7M2 12h7M15 12h7' stroke='%23fff' stroke-width='4'/><path d='M12 2v7M12 15v7M2 12h7M15 12h7' stroke='%23222' stroke-width='1.6'/><circle cx='12' cy='12' r='1.6' fill='%23222' stroke='%23fff' stroke-width='1'/></g></svg>") 12 12,crosshair}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-/* (07/12, Marcelo — todas las webs) La barra de desplazamiento del navegador toma el color del tema desde el primer
-   cuadro y no corre el contenido. */
 html{background:var(--bg);color-scheme:light;scrollbar-gutter:stable}
 html[data-tema="tinta"]{color-scheme:dark}
 iframe{color-scheme:normal}
@@ -32,15 +26,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 :focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:4px}
 .envoltura{max-width:1200px;margin:0 auto;padding:0 40px;width:100%}
 @media (max-width:640px){.envoltura{padding:0 20px}}
-
-/* Ícono */
 .icono .ic-b{fill:var(--ic-hoja2);stroke:var(--ic-trazo)}
 .icono .ic-f{fill:var(--ic-hoja);stroke:var(--ic-trazo)}
 .icono .ic-d{fill:var(--ic-trazo);stroke:var(--ic-trazo)}
 .icono .ic-t{fill:var(--ic-trazo)}
 .icono .ic-p{fill:var(--ic-punto);stroke:var(--ic-trazo)}
-
-/* Cabecera */
 .cabecera{border-bottom:1px solid var(--linea)}
 .cabecera .envoltura{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
 .marca{display:flex;align-items:center;gap:10px;color:var(--tx)}
@@ -49,7 +39,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .marca-texto i{color:var(--acento)}
 .nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:14px}
 .nav a{color:var(--sec)}.nav a:hover{color:var(--tx)}
-/* (24/11, de Imagomakk) Selector de idioma: código del idioma con flecha; la lista abre y cierra suave (resorte). */
 .idioma-sel{position:relative}
 .nav .idioma{display:inline-flex;align-items:center;gap:7px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:none;color:var(--sec);font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer;min-height:44px;transition:border-color .46s var(--resorte,ease),color .46s var(--resorte,ease)}
 .nav .idioma:hover,.idioma-sel.abierto .idioma{color:var(--tx);border-color:var(--linea2)}
@@ -66,23 +55,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @media (prefers-reduced-motion:reduce){.lista-idiomas,.nav .idioma svg{transition:none}}
 @media (max-width:640px){.lista-idiomas{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;max-height:70vh;overflow:auto}}
 .cabecera .nav .lista-idiomas a{display:flex}
-/* (23/11) Sin contenedor: el sol y la luna van sueltos; el botón conserva los 44 px de área para tocar. */
 .boton-tema{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--sec)}
-/* (22/11, de Imagomakk) Sol amarillo y luna gris a color, con cambio suave (giro + fundido). */
 .boton-tema{position:relative}.boton-tema img{position:absolute;inset:0;margin:auto;width:38px;height:38px;object-fit:contain;transition:opacity .46s var(--resorte),transform .46s var(--resorte)}
 [data-tema="papel"] .sol,[data-tema="tinta"] .luna{opacity:0;transform:rotate(-40deg) scale(.6);pointer-events:none}
-
-/* Portada */
 main{flex:1}
 .portada{padding-top:48px;padding-bottom:56px;display:flex;flex-direction:column;gap:56px}
 .inicio{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
 .titulo{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
 .titulo .icono{width:76px;height:76px;flex:none}
-/* (04/12) h2[data-h1]: el título principal de una vista oculta (una sola h1 por página, ver unaH1 en app.js). */
 h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.6px;text-align:left}
 .bajada{margin:0;max-width:640px;font-size:18px;line-height:1.6;color:var(--sec)}
-
-/* Zona para soltar y lista */
 .zona{width:100%;max-width:760px;margin-top:18px;border:1px dashed var(--linea2);border-radius:10px;background:var(--hoja);padding:40px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .15s,background .15s}
 .zona.arrastrando{border-color:var(--acento);border-style:solid}
 .zona-titulo{margin:0;font-family:"Instrument Serif",serif;font-size:28px;line-height:1.2}
@@ -110,8 +92,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .estado{margin:8px 0 0;font-size:18px}
 .estado b{font-weight:400;color:var(--acento)}
 .estado:empty{display:none}
-
-/* Herramientas */
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
 .nota{margin:0 0 -10px;font-size:13px;color:var(--sec);display:flex;align-items:center;gap:8px}
 .nota::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acento);flex:none}
@@ -130,8 +110,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .motivo{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--linea);border-radius:6px;background:var(--hoja);font-size:13px;line-height:1.5;color:var(--sec)}
 .secuencias{margin-top:26px;max-width:760px;color:var(--sec)}
 .secuencias p{margin:0 0 12px}
-
-/* Anuncios: alternativa "columna" (160×600 a la derecha) y "franja" (728×90 entre la grilla y los bloques) */
 .anuncio{display:flex;flex-direction:column;gap:8px}
 .anuncio span{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--sec)}
 .anuncio div{border:1px solid var(--linea);border-radius:6px;background:var(--hueco);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:var(--sec);font-size:13px;text-align:center}
@@ -145,16 +123,12 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
   [data-anuncio="columna"] .anuncio-columna{display:flex;position:sticky;top:24px}
   [data-anuncio="columna"] .anuncio-franja:not(.portada > .anuncio-franja){display:none}
 }
-
-/* Bloques */
 .bloques{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px 56px;border-top:1px solid var(--linea);padding-top:40px}
 .bloques h2{margin:0 0 8px;font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.15}
 .bloques p{margin:0;color:var(--sec);line-height:1.6}
 .cierre{text-align:center;border-top:1px solid var(--linea);padding-top:40px}
 .cierre h2{margin:0 0 10px;font-family:"Instrument Serif",serif;font-weight:400;font-size:32px}
 .cierre p{margin:0 auto;max-width:640px;color:var(--sec)}
-
-/* Pie */
 .pie{border-top:1px solid var(--linea);margin-top:40px}
 .pie .columnas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:32px 40px;padding-top:40px;padding-bottom:32px;font-size:13px;color:var(--sec);line-height:1.9}
 .pie h4{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:400;color:var(--sec)}
@@ -166,19 +140,13 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .banda img{width:40px;height:40px;display:block}
 .banda .nombre-thormakk{font-size:14px;letter-spacing:.3px}
 .banda .otras{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.banda .otras a{display:inline;color:#F0ECE4;text-decoration:none}.banda .otras a:hover{text-decoration:underline}
-
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
 @media (max-width:819px){.nav{gap:14px}.cabecera .envoltura{flex-wrap:nowrap}.nav a{display:none}}
-
-/* Pantallas anchas (monitores grandes): la página se ensancha y la grilla pasa a una columna por categoría. */
 @media (min-width:1800px){
   .envoltura{max-width:1680px}
   .grilla,[data-anuncio="columna"] .grilla{grid-template-columns:repeat(6,minmax(0,1fr));gap:32px}
   .bloques{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-
-/* Pantalla de herramienta */
 .h-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;padding-top:28px;padding-bottom:56px;align-items:start}
 @media (max-width:779px){.h-cuerpo{grid-template-columns:minmax(0,1fr)}}
 .volver{margin:0 0 18px;font-size:13px}.volver a{color:var(--sec)}.volver a:hover{color:var(--tx)}
@@ -212,7 +180,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .aviso-res{margin-top:20px}
 .anuncio-herr div{width:300px;max-width:100%;height:250px}
 .anuncio small{font-size:11px;opacity:.7}
-/* Resultados: una sola tarjeta, un renglón por archivo (punto 7 de Imagomakk, 21/11) */
 .res-caja{margin-top:20px;border:1px solid var(--acento);border-radius:10px;background:var(--hoja);padding:14px 28px 12px;container-type:inline-size}
 .res-rotulo{margin:0 0 4px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acento);font-weight:500}
 .res-lista{list-style:none;margin:0 -12px;padding:0}
@@ -225,7 +192,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .res-acc{display:flex;align-items:center;gap:12px;flex:none}
 .res-acc button{white-space:nowrap}
 .res-fila .otras-herr{flex-basis:100%}
-/* Tanda: los archivos de un mismo proceso, juntos en un renglón (22/11). La lista se despliega debajo, alineada con el nombre. */
 .res-tanda{flex-wrap:wrap}
 .ver-uno{display:inline-flex;align-items:center;gap:3px}
 .ver-uno svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .46s var(--resorte)}
@@ -245,8 +211,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .res-pie.uno{padding-top:0;max-height:0;overflow:hidden}
 .res-pie .bajar-todos{width:auto;min-height:40px;padding:0 20px;font-size:13.5px}
 .res-nota-borrado{margin:8px 0 0;font-size:12.5px;color:var(--sec);text-align:center}
-/* Si los botones no entran al lado del nombre (el nombre quedaría cortado), pasan a una segunda línea, alineados con el
-   nombre. Lo decide app.js midiendo cada renglón (clase .dos-lineas). */
 .res-fila.dos-lineas .res-acc{flex-basis:100%;padding-left:calc(34px + 12px);flex-wrap:wrap;row-gap:0;column-gap:16px}
 .res-fila .otras-herr[hidden]{display:none}
 .te-sirvio{margin-top:44px;border-top:1px solid var(--linea);padding-top:20px;color:var(--sec)}
@@ -262,8 +226,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .escribinos textarea,.escribinos input{font:inherit;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;padding:10px 12px}
 .escribinos .boton-principal{align-self:flex-start}
 .enviado{color:var(--acento)!important}
-
-/* Páginas de texto */
 .texto-legal{max-width:760px;padding-top:40px;padding-bottom:64px}
 .texto-legal h1,.texto-legal h2[data-h1]{font-size:clamp(36px,5vw,52px);margin-bottom:20px}
 .texto-legal h2{margin:32px 0 8px;font-family:"Instrument Serif",serif;font-weight:400;font-size:26px}
@@ -271,8 +233,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .texto-legal p{margin:0 0 12px}
 .texto-legal details{border-bottom:1px solid var(--linea);padding:12px 0}
 .texto-legal summary{cursor:pointer;font-size:16px;color:var(--tx);list-style-position:inside}
-
-/* Opciones compactas: "Rótulo: valor ▾" con lista desplegable */
 .h-opciones{gap:10px}
 .h-opciones h2{margin-bottom:4px}
 .h-opciones .boton-principal{margin-top:8px}
@@ -286,8 +246,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .desp-valor{font-weight:500;color:var(--tx)}
 .desp-boton svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:var(--sec);stroke-width:1.6;transition:transform .15s}
 .desp-boton[aria-expanded="true"] svg{transform:rotate(180deg)}
-/* (02/12, Marcelo) La lista sale del mismo cuadro: el cuadro abierto pierde las esquinas de abajo y la lista sigue pegada,
-   con el mismo borde, sin barra de desplazamiento (se ve entera). */
 .desp-boton{transition:border-radius .46s var(--resorte),border-color .46s var(--resorte)}
 .desp-boton[aria-expanded="true"]{border-radius:6px 6px 0 0;border-bottom-color:var(--linea)}
 .desp-lista{position:absolute;z-index:20;left:0;right:0;top:100%;margin:0;padding:6px;list-style:none;background:var(--hoja);border:1px solid var(--linea2);border-top:0;border-radius:0 0 6px 6px;box-shadow:0 14px 28px rgba(0,0,0,.16)}
@@ -298,9 +256,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .desp[data-multi="1"] .desp-lista li::before{content:"";position:absolute;left:9px;top:50%;width:12px;height:12px;margin-top:-7px;border:1px solid var(--linea2);border-radius:3px;background:none}
 .desp[data-multi="1"] .desp-lista li[aria-selected="true"]::before{background:var(--acento);border-color:var(--acento);width:12px;height:12px;margin-top:-7px;left:9px;border-radius:3px}
 .opc-texto{font-size:13px}
-
-/* Cabecera de herramienta: "← Todas las herramientas" y el título en la misma línea; bajada a la izquierda.
-   La columna de opciones arranca arriba de todo, a la altura de la cabecera. */
 .h-cabeza{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:6px;margin-bottom:-20px}
 .h-linea{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
 .h-linea .volver{margin:0;justify-self:start;white-space:nowrap}
@@ -310,28 +265,18 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .h-opciones{grid-column:2;grid-row:1/span 2}
 @media (max-width:779px){.h-opciones{grid-column:1;grid-row:auto}}
 #lugar-zona-herr .zona{margin-top:0}
-
-/* Menos aire entre la barra superior y el título de la herramienta */
 .h-cuerpo{padding-top:14px}
 .h-cabeza{gap:2px}
 .h-cabeza h1,.h-cabeza h2[data-h1]{line-height:1}
 .h-opciones h2{padding-top:10px}
-
 .h-opciones{padding-top:6px}
-/* Bajada a la misma distancia del título y del cuadro de archivos */
 .h-cabeza{gap:14px;margin-bottom:-34px}
-
-/* Pantalla de herramienta: ancho máximo propio (los cuadros no se estiran de más en monitores grandes)
-   y la columna de opciones con el anuncio se mantiene al costado hasta 780 px de ancho. */
 .envoltura.h-cuerpo{max-width:1320px}
 @media (max-width:1100px){.h-cuerpo{gap:32px}}
 .h-cuerpo{--sep:56px;gap:var(--sep)}
 @media (max-width:1100px){.h-cuerpo{--sep:32px}}
 .h-cabeza{margin-bottom:calc(22px - var(--sep))}
 .h-cabeza{gap:28px}
-
-/* Portada, anuncio en columna: nace a la mitad del cuadro de archivos (la posición la calcula app.js)
-   y acompaña el desplazamiento hasta el final de la grilla. */
 .portada{position:relative}
 .capa-anuncio{display:none}
 @media (min-width:1024px){
@@ -340,37 +285,27 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
   [data-anuncio="columna"] .zona{max-width:min(760px,calc(100% - 2*(160px + 40px)))}
 }
 #lugar-zona-portada{width:100%;display:flex;flex-direction:column;align-items:center}
-/* Columna de anuncio: los bloques y el cierre usan el mismo ancho que la grilla, así el anuncio sigue bajando hasta el final */
 @media (min-width:1024px){
   [data-anuncio="columna"] .bloques,[data-anuncio="columna"] .cierre{margin-right:calc(160px + 32px)}
 }
-/* Portada: el anuncio de la columna, al acompañar el desplazamiento, queda centrado en la pantalla (si entra) */
 @media (min-width:1024px){
   [data-anuncio="columna"] .anuncio-columna{top:max(16px,calc(50vh - 300px))}
 }
-/* Banda negra del pie, más baja */
 .banda .envoltura{padding-top:8px;padding-bottom:8px}
 .banda img{width:32px;height:32px}
-
-/* Movimiento sutil: nada aparece ni desaparece de golpe */
 .desp-lista{transition:opacity .46s var(--resorte),transform .46s var(--resorte),clip-path .46s var(--resorte);transform-origin:top center;clip-path:inset(0 -40px -40px -40px round 0 0 6px 6px)}
 .desp-lista.entrando,.desp-lista.saliendo{opacity:0;clip-path:inset(0 0 100% 0 round 0 0 6px 6px)}
-/* (07/12, Marcelo) Lista abierta hacia arriba para no tapar un anuncio (ver orientarLista en app.js): pegada al borde de
-   arriba del botón, con las esquinas y la sombra espejadas, y se despliega de abajo hacia arriba. */
 .arriba > .desp-lista{top:auto;bottom:100%;border-top:1px solid var(--linea2);border-bottom:0;border-radius:6px 6px 0 0;transform-origin:bottom center;box-shadow:0 -14px 28px rgba(0,0,0,.16);clip-path:inset(-40px -40px 0 -40px round 6px 6px 0 0)}
 .arriba > .desp-lista.entrando,.arriba > .desp-lista.saliendo{clip-path:inset(100% 0 0 0 round 6px 6px 0 0)}
 .desp.arriba .desp-boton[aria-expanded="true"],.sel-mod.arriba.sel-abierto .sel-boton{border-radius:0 0 6px 6px;border-bottom-color:var(--linea2);border-top-color:var(--linea)}
 @keyframes aparecer{from{opacity:0}to{opacity:1}}
 @keyframes fundido{from{opacity:0}to{opacity:1}}
 .aviso-peso,.estado:not(:empty){animation:aparecer .46s var(--resorte)}
-
 #vista-herramienta:not([hidden]),#vista-texto:not([hidden]),#vista-portada:not([hidden]){animation:fundido .46s var(--resorte)}
 .desp-boton svg{transition:transform .46s var(--resorte)}
 .faq summary,.texto-legal summary{transition:color .15s}
 .faq summary:hover,.texto-legal summary:hover{color:var(--acento)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* Opciones que necesitan su explicación a la vista (Extraer/Borrar páginas) */
 .opc-visible{border:1px solid var(--linea);border-radius:6px;background:var(--hoja);margin:0;padding:6px 6px 4px;display:flex;flex-direction:column;gap:2px}
 .opc-visible legend{font-size:13px;color:var(--sec);padding:0 6px}
 .opc-visible label{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-radius:5px;cursor:pointer;transition:background .46s var(--resorte)}
@@ -378,10 +313,7 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .opc-visible input{accent-color:var(--acento);margin:3px 0 0;flex:none}
 .opc-visible b{display:block;font-weight:500;font-size:14px;color:var(--tx)}
 .opc-visible small{display:block;font-size:13px;line-height:1.45;color:var(--sec);margin-top:2px}
-
 .boton-principal:disabled{background:var(--linea2);color:var(--hoja);cursor:default}
-
-/* ---------- Vista de páginas (miniaturas de trabajo) ---------- */
 .mini canvas,.mini img{width:100%;height:100%;object-fit:cover;display:block}
 .trabajo-paginas{margin-top:28px}
 .trabajo-paginas[hidden]{display:none}
@@ -407,8 +339,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .pag-tilde{position:absolute;top:var(--tilde-y,6px);right:var(--tilde-x,6px);z-index:1;width:22px;height:22px;border-radius:50%;background:var(--acento);opacity:0;transform:scale(.6);transition:opacity .46s var(--resorte),transform .46s var(--resorte)}
 .pag-tilde::after{content:"";position:absolute;left:7px;top:4px;width:6px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .pag.marcada .pag-tilde{opacity:1;transform:none}
-/* (27/11) La marca de elegida va pegada al contorno de la hoja, 1,5 px, con las puntas redondeadas: antes era un marco de 2 px
-   separado 3 px de una caja vertical fija, que con todas elegidas recargaba la grilla y dejaba vacío alrededor de las apaisadas. */
 .pag-giro .lienzo,.pag-giro img{border-radius:3px;transition:box-shadow .46s var(--resorte)}
 .pag-giro .lienzo{box-shadow:0 0 0 1px var(--linea2),0 1px 3px rgba(0,0,0,.12);background:#fff}
 .pag-giro .lienzo canvas{box-shadow:none !important}
@@ -428,8 +358,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .pag.destino{background:var(--hueco);box-shadow:inset 3px 0 0 var(--acento)}
 .aviso-herr{margin:0;font-size:13px;color:var(--tx);border-left:2px solid var(--acento);padding-left:10px}
 .aviso-herr[hidden]{display:none}
-
-/* ---------- Procesando (pantalla oscurecida, avance real y Cancelar) ---------- */
 .procesando{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(20,18,15,.45);opacity:0;transition:opacity .46s var(--resorte)}
 .procesando.visible{opacity:1}
 .proc-caja{background:var(--bg);color:var(--tx);border-radius:12px;padding:28px 32px;min-width:300px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
@@ -437,8 +365,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--linea);border-top-color:var(--acento);animation:girar 0.9s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.5s}}
-
-/* ---------- Contraseñas ---------- */
 .claves{display:flex;flex-direction:column;gap:14px;max-width:420px}
 .claves label{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .claves label[hidden]{display:none}
@@ -463,8 +389,6 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 [data-tema="tinta"] .qc-mal{color:#ffb74d}
 .aviso-herr .clave-fila{display:flex;gap:8px;margin-top:8px}
 .aviso-herr .clave-fila input{flex:1;min-width:0;min-height:40px}
-
-/* ---------- Decoraciones sobre las miniaturas (número, marca de agua) ---------- */
 .lienzo{position:relative;display:inline-block;container-type:inline-size;line-height:0}
 .mini{position:relative;container-type:inline-size}
 .deco{position:absolute;white-space:nowrap;line-height:1;font-family:Helvetica,Arial,sans-serif;pointer-events:none}
@@ -481,13 +405,9 @@ h1,h2[data-h1]{margin:0;font-family:"Instrument Serif",serif;font-weight:400;fon
 .opc-campo input[type=range]{width:150px;padding:0;min-height:0;border:0;background:none;accent-color:var(--acento)}
 p.opc-campo{margin:0}
 p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Letras manuscritas para la firma escrita (OFL) */
 @font-face{font-family:"Dancing Script";src:url(../fuentes/dancing-script-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Great Vibes";src:url(../fuentes/great-vibes-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Caveat";src:url(../fuentes/caveat-latin-400-normal.woff2) format("woff2");font-display:swap}
-
-/* ---------- Firmar ---------- */
 .firma-hacer{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
 .firma-pad{width:100%;max-width:600px;aspect-ratio:10/3;background:var(--hoja);border:1px dashed var(--linea2);border-radius:10px;touch-action:none;cursor:var(--mira)}
 .firma-botones{display:flex;gap:10px;flex-wrap:wrap}
@@ -497,8 +417,6 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .firma-nombre input{font:inherit;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:42px;padding:0 12px}
 .firma-letras{display:flex;gap:12px;flex-wrap:wrap;padding-top:9px}
 .firma-letras button{font-size:30px;line-height:1.2;padding:8px 18px;border:1px solid var(--linea);border-radius:8px;background:var(--hoja);color:#1d3a8a;min-width:150px}
-/* (28/11, Marcelo) La letra elegida: borde de 2 px y tilde como el de las páginas elegidas, en el ámbar que contrasta con el
-   fondo de los botones (el oscuro sobre papel, el claro sobre tinta). */
 .firma-letras button{position:relative;--sel:var(--acento)}
 .firma-letras[data-fondo="claro"] button{--sel:#8A4F0C}
 .firma-letras[data-fondo="oscuro"] button{--sel:#D9A15A}
@@ -521,8 +439,6 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .firma-caja.moviendo{outline-style:solid}
 .deco-firma{position:absolute;height:auto}
 .pag.actual .pag-hoja{outline:2px solid var(--linea2);outline-offset:3px}
-
-/* ---------- Rellenar formulario ---------- */
 .form-vacio{margin:0 0 18px;font-size:14px;color:var(--sec);border-left:2px solid var(--acento);padding-left:10px}
 .form-vacio[hidden]{display:none}
 .firma-fondo .campo{position:absolute;box-sizing:border-box;margin:0;padding:0 .4em;border:0;border-radius:2px;background:rgba(217,161,90,.16);color:#111;font-family:Helvetica,Arial,sans-serif;line-height:1.1;outline:none}
@@ -531,16 +447,12 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .firma-fondo input[type=checkbox].campo,.firma-fondo input[type=radio].campo{padding:0;accent-color:#1a1a1a;background:none}
 .deco-campos{inset:0}
 .deco-campos>span{position:absolute;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:#111;padding:0 .3em;box-sizing:border-box;line-height:1}
-
-/* ---------- Ajustar a la hoja ---------- */
 .aj-resumen{margin:0 0 14px;font-size:14px;color:var(--sec)}
 .aj-resumen:empty{display:none}
 .aj-hojas{display:flex;flex-wrap:wrap;gap:20px 18px;align-items:flex-end}
 .aj-hojas figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .aj-hojas canvas{display:block;box-shadow:0 0 0 1px var(--linea2),0 1px 3px rgba(0,0,0,.12);background:#fff}
 .aj-hojas figcaption{font-size:12px;color:var(--sec)}
-
-/* ---------- Recortar ---------- */
 .mm[hidden]{display:none}
 .mm{display:flex;flex-direction:column;gap:8px}
 .recorte-caja{position:absolute;box-shadow:0 0 0 9999px rgba(20,18,15,.45);outline:1.5px solid var(--acento);cursor:move;touch-action:none}
@@ -548,13 +460,10 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .recorte-caja.fija .tirador-r{display:none}
 .firma-fondo{overflow:hidden}
 .tirador-r{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--acento);border:2px solid #fff}
-/* Tiradores adentro de las esquinas (punto 6 de Imagomakk, 21/11): afuera quedaban cortados con el recuadro a hoja entera. */
 .tirador-r[data-t=nw]{left:3px;top:3px;cursor:nwse-resize}.tirador-r[data-t=ne]{right:3px;top:3px;cursor:nesw-resize}
 .tirador-r[data-t=sw]{left:3px;bottom:3px;cursor:nesw-resize}.tirador-r[data-t=se]{right:3px;bottom:3px;cursor:nwse-resize}
 .deco-recorte{position:absolute;box-shadow:0 0 0 9999px rgba(20,18,15,.45);outline:1px solid var(--acento)}
 .lienzo{overflow:hidden}
-
-/* ---------- Adjuntos ---------- */
 .adj-listas{display:flex;flex-direction:column;gap:18px}
 .adj-tarjeta{border:1px solid var(--linea2);border-radius:10px;background:var(--hoja);padding:16px 28px}
 .adj-tarjeta[hidden]{display:none}
@@ -576,8 +485,6 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .adj-acciones button:disabled{opacity:.45}
 .adj-zip{display:flex;align-items:center;gap:8px}
 .adj-zip input{accent-color:var(--acento)}
-
-/* ---------- Marcadores e índice ---------- */
 .mk-taller{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start;margin-bottom:24px}
 @media (max-width:1100px){.mk-taller{grid-template-columns:1fr}.mk-hoja{display:none}}
 .mk-botones{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -600,8 +507,6 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .mk-fondo{position:relative;box-shadow:0 0 0 1px var(--linea2),0 2px 10px rgba(0,0,0,.08);background:#fff;line-height:0}
 .mk-fondo canvas{display:block}
 .mk-num{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:12px;line-height:1.4;color:var(--sec)}
-
-/* ---------- Aplanar y limpiar ---------- */
 .ap-panel{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
 .ap-grupo{border:1px solid var(--linea);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;margin:0}
 .ap-grupo legend{font-size:13px;color:var(--sec);padding:0 6px}
@@ -619,19 +524,13 @@ p.opc-campo span{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-s
 .deco-anots>span{position:absolute;box-sizing:border-box;border:1px dashed #8a8a8a}
 .deco-anots>span.sale{border:1.5px solid #c27a1e;background:linear-gradient(to top right,transparent calc(50% - .8px),#c27a1e calc(50% - .8px),#c27a1e calc(50% + .8px),transparent calc(50% + .8px)),rgba(194,122,30,.12)}
 .deco-anots>span.fija{border:1px solid #555;background:rgba(0,0,0,.05)}
-
-/* ---------- Colores ---------- */
 .deco-fusion{inset:0}
 .deco-filtro{inset:0}
 .deco-fusion.escaneado{background-image:repeating-radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)}
 input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--linea2);border-radius:6px;background:var(--hoja)}
-
-/* ---------- Comprimir ---------- */
 .peso-obj{display:flex;gap:6px}
 .peso-obj input{width:100px}
 .peso-obj select{font:inherit;font-size:13px;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:40px;padding:0 6px}
-
-/* ---------- Extraer imágenes ---------- */
 .ei-grilla{display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
 .ei-img{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:12px;color:var(--sec);cursor:pointer;min-width:0}
 .ei-img canvas{display:block;box-shadow:0 0 0 1px var(--linea2);background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}
@@ -640,8 +539,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .pag-grados{margin-left:6px;color:var(--acento);font-size:12px}
 .lienzo.enderezando{background:#fff;box-shadow:0 0 0 1px var(--linea2),0 1px 3px rgba(0,0,0,.12)}
 .lienzo.enderezando canvas{box-shadow:none !important;transition:transform .46s var(--resorte)}
-
-/* ---------- Documento de identidad: grupos en la lista y recortes ---------- */
 #lista li[data-grupo]{position:relative;padding-left:14px}
 #lista li[data-grupo]::before{content:"";position:absolute;left:2px;top:0;bottom:0;border-left:2px solid var(--acento)}
 #lista li.g-ini::before{top:16px;border-top:2px solid var(--acento);width:6px}
@@ -655,8 +552,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .doc-recortes{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:24px}
 .doc-recorte{margin:0;width:min(260px,100%);display:flex;flex-direction:column;gap:6px}
 .doc-recorte figcaption{font-size:12px;color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* ---------- Radiografía ---------- */
 .rx{display:flex;flex-direction:column;gap:26px;margin-bottom:26px}
 .rx-pdf{border:1px solid var(--linea2);border-radius:10px;background:var(--hoja);padding:18px 22px}
 .rx-pdf h3{margin:0;font:500 15px Inter,sans-serif;overflow-wrap:anywhere}
@@ -680,15 +575,12 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .rx-aplicar{display:flex;justify-content:flex-end;margin-top:14px}
 .rx-campos label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sec)}
 .rx-item .rx-campos input{width:100%;box-sizing:border-box;height:auto;margin:0;font:inherit;font-size:14px;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:38px;padding:0 10px;accent-color:auto}
-/* (29/11) Aviso de comentarios: solo con la casilla marcada. */
 .rx-aviso{display:none;margin:6px 0 0;font-size:13px;color:var(--acento)}
 .rx-item:has(input[data-rx="comentarios"]:checked) .rx-aviso{display:block}
 .rx-limpio{margin:14px 0 0;font-size:13px;color:var(--sec);line-height:1.6}
 .rx-tilde{color:var(--acento)}
 .rx-nada{margin:0 0 12px;font-size:14px;color:var(--tx)}
 @media (max-width:779px){.rx-campos{grid-template-columns:1fr}.rx-pdf{padding:16px}}
-
-/* ---------- Comparar ---------- */
 .cmp-barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-bottom:16px;font-size:14px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
 .cmp-barra[hidden]{display:none}
 .cmp-ley{display:flex;align-items:center;gap:6px;color:var(--sec);font-size:13px}
@@ -709,11 +601,8 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .cmp-marca.activa{box-shadow:0 0 0 2px var(--acento)}
 .cmp-visual{position:absolute;inset:0;width:100% !important;height:100%;pointer-events:none}
 .cmp-falta{border:1px dashed var(--linea2);border-radius:6px;aspect-ratio:1/1.41;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sec)}
-
-/* ---------- Preparar para la IA ---------- */
 .ia-vista{margin:0 0 26px;max-height:460px;overflow:auto;white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monospace;color:var(--tx);background:var(--hoja);border:1px solid var(--linea);border-radius:10px;padding:16px 18px}
 .ia-vista:empty,.ia-vista[hidden]{display:none}
-/* (27/11) Vista previa con formato: como un documento, no como código. */
 .ia-vista.ia-formato{white-space:normal;font:14px/1.6 Inter,system-ui,sans-serif}
 .ia-formato h3,.ia-formato h4,.ia-formato h5,.ia-formato h6{margin:14px 0 6px;font-weight:600;line-height:1.3}
 .ia-formato h3{font-size:18px}.ia-formato h4{font-size:16px}.ia-formato h5,.ia-formato h6{font-size:14px}
@@ -724,8 +613,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .ia-formato th,.ia-formato td{border:1px solid var(--linea2);padding:4px 10px;text-align:left}
 .ia-formato th{font-weight:600;background:var(--hueco)}
 .ia-formato td.ia-num{text-align:right;font-variant-numeric:tabular-nums}
-
-/* ---------- Listo para el trámite ---------- */
 .tr-req{display:flex;flex-direction:column;gap:12px;max-width:520px;margin-bottom:22px}
 .tr-req h3{margin:0 0 4px;font:500 15px Inter,sans-serif}
 .tr-req>label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px}
@@ -738,8 +625,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .tr-chip{display:inline-flex;align-items:center;border:.5px solid var(--acento);border-radius:999px;font-size:13px}
 .tr-chip button{padding:6px 4px 6px 12px;color:var(--tx)}
 .tr-chip button+button{padding:6px 10px 6px 4px;color:var(--acento)}
-
-/* ---------- Tachar datos ---------- */
 .tc-buscar{display:flex;gap:8px;max-width:520px;margin-bottom:12px}
 .tc-buscar input{flex:1;font:inherit;font-size:14px;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:40px;padding:0 10px}
 .tc-lista,.tc-hall-lista{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--tx)}
@@ -750,7 +635,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .tc-marca{position:absolute;cursor:pointer;outline:1px solid rgba(0,0,0,.25)}
 .tc-marca.descartada{background:transparent;outline:1.5px dashed var(--acento)}
 .tc-marca.nueva{background:rgba(0,0,0,.35);outline:1px dashed #000}
-/* (23/11) Lo encontrado por la búsqueda, todavía sin tachar: resaltado como marcador; elegido, oscurecido (así se va a ver tachado). */
 .tc-marca.tc-hallazgo{background:rgba(232,166,0,.38);outline:1.5px solid #e8a600}
 .tc-marca.tc-hallazgo.elegido{background:rgba(0,0,0,.6);outline:1.5px solid #000}
 .deco-anots>span.hallazgo{border:0;background:rgba(232,166,0,.55)}
@@ -761,8 +645,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .tc-hall-botones{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .deco-anots>span.tachado{border:0;background:#000}
 .pag.con-tachado .pag-num{color:var(--acento)}
-
-/* Editar PDF */
 .ed-barra{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:6px;margin:0 auto 10px;width:fit-content;max-width:100%;border:.5px solid var(--linea2);border-radius:12px;background:var(--hoja)}
 .ed-barra button{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--tx);transition:background-color .25s ease,color .25s ease}
 .ed-barra button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -797,8 +679,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .ed-edicion{position:absolute;margin:0;padding:0;border:0;outline:1px dashed var(--acento);outline-offset:2px;background:transparent;resize:none;overflow:hidden;white-space:pre;min-width:40px;line-height:1.2}
 .ed-edicion.ed-nota{width:220px;min-height:70px;padding:8px;background:#fff8d6;color:#2a2723;font:14px/1.4 Inter,system-ui,sans-serif;border-radius:6px;outline:none;box-shadow:0 2px 12px rgba(0,0,0,.18);white-space:pre-wrap;animation:aparecer .3s ease}
 .ed-paginas{margin-top:8px}
-
-/* Crear formularios */
 .cf-capa .cf-campo rect,.cf-capa .cf-campo circle{fill:rgba(70,110,200,.13);stroke:rgba(50,90,180,.75);stroke-width:.8;vector-effect:non-scaling-stroke}
 .cf-capa .cf-campo text{fill:rgba(40,70,150,.75)}
 .cf-capa .cf-sel rect,.cf-capa .cf-sel circle{stroke:var(--acento);stroke-width:1.6;fill:rgba(217,161,90,.18)}
@@ -812,11 +692,7 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .cf-orden li.actual{background:var(--hueco)}
 .cf-orden li button{width:26px;height:26px;border-radius:6px;color:var(--acento)}
 .cf-orden li button:disabled{opacity:.3;cursor:default}
-
-/* Reconocer texto */
 .deco-etiqueta{left:50%;bottom:6%;transform:translateX(-50%);padding:2px 7px;border-radius:999px;background:rgba(42,39,35,.78);color:#fff;font:600 9px/1.4 Inter,system-ui,sans-serif;white-space:nowrap}
-
-/* Secuencias */
 .sec-listas{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sec-listas span{color:var(--tx);font-weight:600;margin-right:4px}
 .sec-listas .boton-borde{padding:5px 12px;font-size:13px}
@@ -839,15 +715,13 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .sec-herr.gris{opacity:.45;cursor:default}
 .sec-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
 .sec-acciones .boton-principal{width:auto;padding:0 28px}
-.sec-guardar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--tx);font-size:14px} /* (30/11) wrap: en ru no entraba en 390px */
+.sec-guardar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--tx);font-size:14px} 
 .sec-guardar input{padding:6px 8px;border:.5px solid var(--linea2);border-radius:6px;background:var(--hoja);color:var(--tx);font:inherit;width:160px}
 .sec-guardadas{font-size:14px}
 .sec-guardadas p{margin:4px 0}
 .sec-guardadas button{color:var(--acento)}
 .sec-banda{margin:0 0 16px;padding:10px 14px;border-left:2px solid var(--acento);background:var(--hoja);border-radius:0 8px 8px 0;font-size:14px;color:var(--sec);animation:aparecer .3s ease}
 .sec-banda b{color:var(--tx);font-weight:600}
-
-/* Parte aislada (Word, Excel y PowerPoint a PDF, 19/11): diálogo de dos botones, avisos y el pase a otras herramientas */
 .dialogo{max-width:420px;align-items:stretch;text-align:left}
 .dialogo .proc-texto{margin:0;font-size:15px;line-height:1.5}
 .dialogo-botones{display:flex;justify-content:flex-end;gap:10px}
@@ -861,8 +735,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .otras-herr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:20px 28px;align-items:start;margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
 .otras-herr .herr{font-size:14px;padding:10px 2px}
 .otras-herr .herr svg{width:20px;height:20px}
-
-/* Excel a PDF: hojas del libro (19/11) */
 .libro{margin:0 0 14px;padding:10px 14px;border:1px solid var(--linea);border-radius:8px}
 .libro-archivo{margin:8px 0 2px;font-size:13px;font-weight:600}
 .libro-archivo:first-child{margin-top:0}
@@ -874,54 +746,38 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .libro input[type=checkbox]{accent-color:var(--acento);width:16px;height:16px;margin:0;flex:none}
 .libro-nombre{display:flex;align-items:center;gap:8px}
 .libro-apa input:disabled + *,.libro-apa:has(input:disabled){color:var(--sec);opacity:.55}
-/* "Nombre del archivo final" (20/11): mismo campo que los de la barra de páginas */
 .opc-nombre{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;font-size:14px;color:var(--sec)}
 .opc-nombre input{font:inherit;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:40px;padding:0 10px;flex:1;min-width:180px;max-width:360px}
 .opc-nombre input:focus{outline:2px solid var(--acento);outline-offset:1px}
-/* Varias decoraciones en una página (Firmar: la firma y las iniciales, 20/11) */
 .deco-grupo{inset:0}
-/* Poner contraseña: nota de KeyArmor debajo del campo (texto aprobado el 17/11, puesta el 20/11) */
 .nota-keyarmor{margin:-4px 0 4px;font-size:12px;color:var(--sec);line-height:1.4}
 .nota-keyarmor a{color:var(--acento)}
-/* Rellenar formulario (20/11): renglones y casilleros en blanco que se pueden tocar para escribir */
 .rf-huecos rect{fill:rgba(217,161,90,.10);stroke:var(--acento);stroke-width:1;stroke-dasharray:3 3}
 .ed-fondo[data-herr="fecha"],.ed-fondo[data-herr="tilde"],.ed-fondo[data-herr="cruz"],.ed-fondo[data-herr="firma"]{cursor:var(--mira)}
 .rf-tipo{margin:0 0 10px;font-size:14px;color:var(--sec);text-align:justify}
 .rf-olvidar{margin-top:8px}
 .rf-pad{display:block;margin:6px 0}
-/* Páginas por herramienta (20/11): lo escrito de antemano para el buscador no se ve; app.js dibuja la página enseguida */
 .js .pre{visibility:hidden}
-/* Ordenar páginas (20/11): deshacer y rehacer, juntos al final de la barra */
 .pag-hist{display:inline-flex;gap:6px;margin-left:auto}
 .pag-barra .pag-hist button{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .pag-hist svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pag-barra button:disabled{opacity:.35;cursor:default}
-/* Marca de agua (20/11): la hoja membretada va debajo; en la vista se mezcla con la hoja (sobre papel blanco es lo mismo) */
 .deco-marca.deco-fondo>img{left:0;top:0;width:100%;height:100%;object-fit:fill;mix-blend-mode:multiply;transform:none}
-/* Listo para el trámite (20/11): medida propia y nombre de los archivos */
 .tr-req .peso-obj{align-items:center}
 .tr-req>label>input[type=text]{font:inherit;font-size:14px;color:var(--tx);background:var(--hoja);border:1px solid var(--linea2);border-radius:6px;min-height:40px;padding:0 10px;min-width:220px;box-sizing:border-box}
-/* Ajustar a la hoja (20/11): orientación elegida hoja por hoja */
 .aj-girar{border:.5px solid var(--acento);border-radius:6px;padding:4px 10px;font-size:12px;min-height:30px}
 .aj-letras{margin:-6px 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--sec)}
 .aj-letras:empty{display:none}
 .aj-rotulo{color:var(--acento)}
-
-/* 20/11 — Traído de Imagomakk (aprobado por Marcelo punto por punto; ver CLAUDE.md, "Cambios traídos de Imagomakk"). */
-/* Barra superior: Inicio · Herramientas ▾ · Secuencias · Preguntas frecuentes; el par Herramientas–Secuencias en el centro
-   de la pantalla (clases propias, no selectores por href); marca a la izquierda, idioma y tema a la derecha. */
 .cabecera{position:relative;z-index:30;background:var(--bg)}
 .nav-herr{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;margin:0 -8px;border:0;border-radius:6px;background:none;font:inherit;font-size:14px;color:var(--sec);cursor:pointer}
 .nav-herr:hover,.nav-herr[aria-expanded="true"]{color:var(--tx)}
 .nav-herr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform 460ms var(--resorte,ease)}
 .nav-herr[aria-expanded="true"] svg{transform:rotate(180deg)}
 .cabecera .nav a,.cabecera .nav-herr{font-size:15px}
-/* (22/11, de Imagomakk) La barra resalta la sección donde estás parado (antes Herramientas y Secuencias siempre en negrita). */
 .cabecera .nav-herr{color:var(--sec)}
-.cabecera .nav .nav-actual,.cabecera .nav .nav-actual:hover{color:var(--acento);font-weight:500} /* (27/11, Marcelo) la página donde estás, en ámbar */
+.cabecera .nav .nav-actual,.cabecera .nav .nav-actual:hover{color:var(--acento);font-weight:500} 
 .cabecera .nav-herr svg{stroke:var(--acento)}
-/* (27/11, de Imagomakk) Con el panel de herramientas abierto, la marca pasa a "Herramientas" (ámbar) y la página actual
-   vuelve al gris: una sola opción marcada a la vez. El ancho en negrita de cada opción lo reserva app.js. */
 .cabecera .nav > a,.cabecera .nav-grupo > a,.cabecera .par-centro > a{text-align:center}
 .cabecera .nav-herr{justify-content:center}
 .panel-herr-abierto .cabecera .nav .nav-actual,.panel-herr-abierto .cabecera .nav .nav-actual:hover{color:var(--sec);font-weight:400}
@@ -930,7 +786,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .cabecera > .envoltura > .marca{justify-self:start}
 .cabecera > .envoltura > .nav-derecha{justify-self:end}
 @media (max-width:819px){.cabecera > .envoltura{grid-template-columns:auto 1fr auto}.cabecera > .envoltura > nav.nav{justify-self:center}.nav-herr{font-size:13px}}
-/* En pantallas angostas la barra muestra solo "Herramientas" (como Imagomakk); Secuencias pasa al principio del panel. */
 .panel-sec-movil{display:none;margin:0 0 18px;font-size:15px;font-weight:500}
 .panel-sec-movil a{color:var(--tx);text-decoration:none}
 @media (max-width:819px){.panel-sec-movil{display:block}}
@@ -943,30 +798,23 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
   .cabecera > .envoltura > .nav-derecha{grid-column:3;grid-row:1}
 }
 .par-centro{display:flex;align-items:center;gap:24px}
-/* Panel de herramientas: se apoya sobre la página (no la empuja). */
-/* (07/12, Marcelo — todas las webs) El menú ocupa su propio lugar y empuja la página: no se superpone ni tapa anuncios. */
 .panel-herr{position:static;background:var(--bg);border-top:1px solid var(--linea)}
 .panel-herr[hidden]{display:none}
-.menu-viene .panel-herr[hidden]{display:block} /* llega abierto de la página anterior (ver el <head>) */
-/* Mientras está abierto, sin anclaje de desplazamiento: el navegador corregía el desplazamiento para que el contenido
-   no se moviera al crecer el menú, y a veces la subida automática quedaba a mitad de camino (medido: 47 px). */
+.menu-viene .panel-herr[hidden]{display:block} 
 .panel-herr-abierto,.panel-herr-abierto body{overflow-anchor:none}
 .cabecera .panel-herr .envoltura{display:block;padding-top:26px;padding-bottom:30px}
 .panel-herr .nota{margin:0 0 20px}
 .panel-herr .grilla,[data-anuncio="columna"] .panel-herr .grilla{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:28px;margin-top:0}
-/* (23/11, de Imagomakk) 3 columnas: cada nombre en un renglón; 6 recién en pantallas muy anchas. */
 @media (min-width:1100px){.panel-herr .grilla,[data-anuncio="columna"] .panel-herr .grilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}}
 @media (min-width:1600px){.panel-herr .grilla,[data-anuncio="columna"] .panel-herr .grilla{grid-template-columns:repeat(6,minmax(0,1fr));gap:28px}}
 .panel-herr .herr{padding:10px 2px;gap:11px;font-size:14.5px}
 .panel-herr .herr svg{width:19px;height:19px}
 .herr.actual{color:var(--acento)}.herr.actual span:not(.punto){font-weight:500}
-/* (22/11, de Imagomakk) En el panel, la herramienta actual va como chip invertido. */
 .panel-herr .herr.actual{background:var(--hueco);border-radius:8px;margin:0 -8px;padding-left:10px;padding-right:10px;border-bottom-color:transparent}
 [data-tema="tinta"] .panel-herr .herr.actual{background:#F2EFE8;color:#8A4F0C}
 [data-tema="papel"] .panel-herr .herr.actual{background:#22201C;color:#D9A15A}
 .panel-herr .herr.actual span:not(.punto){font-weight:600}
 .panel-herr .herr.actual svg{stroke:currentColor}
-/* Portada: con archivos soltados, debajo de la zona todas las herramientas (las que sirven primero; en gris, las que no). */
 .sugeridas{width:100%;max-width:760px;margin:6px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));column-gap:28px}
 .sugeridas[hidden]{display:none}
 .sugeridas .herr{padding:11px 2px;font-size:14.5px;gap:11px}
@@ -974,8 +822,6 @@ input[type=color]{width:56px;height:34px;padding:2px;border:1px solid var(--line
 .sugeridas .herr .punto{display:none}
 .sugeridas .motivo{grid-column:1 / -1}
 @media (min-width:1024px){[data-anuncio="columna"] .sugeridas{max-width:min(760px,calc(100% - 2*(160px + 40px)))}}
-/* Portada: la franja va al fondo, apoyada en la línea del pie; el espacio libre queda entre los bloques y la franja.
-   Con la columna al costado, la franja usa el ancho de los bloques; si no entra 728, el tamaño estándar de 468×60. */
 main{display:flex;flex-direction:column}
 #vista-portada:not([hidden]){flex:1;display:flex;flex-direction:column}
 #vista-portada > .envoltura.portada{flex:1;width:100%;padding-bottom:0}
@@ -990,14 +836,12 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
   [data-anuncio="columna"] .portada .anuncio-franja div{width:728px;height:90px}
   [data-anuncio="columna"] .portada .t728{display:inline} [data-anuncio="columna"] .portada .t468{display:none}
 }
-/* Secuencias: página propia (20/11), con la estructura de una herramienta. */
 .sec-pagina .secuencias{margin-top:18px;max-width:none}
 #lugar-zona-sec .zona{max-width:none;margin-top:0}
 #lugar-zona-sec .estado{font-size:15px}
 .nav-derecha{flex-wrap:nowrap;white-space:nowrap}
 @media (max-width:440px){.cabecera > .envoltura{column-gap:6px}.nav-derecha{gap:6px}.cabecera .nav-herr{padding:0 4px;margin:0 -4px}}
-@media (max-width:399px){.cabecera .marca-texto{display:none}} /* el ícono queda y lleva a Inicio */
-/* 20/11 (como Imagomakk) — Preguntas frecuentes, Escribinos y páginas legales con los mismos anuncios que las herramientas. */
+@media (max-width:399px){.cabecera .marca-texto{display:none}} 
 .anuncio-franja-herr{align-items:center;margin:28px 0 8px}
 .anuncio-franja-herr div{width:728px;max-width:100%;height:90px}
 .texto-cuerpo{display:grid;grid-template-columns:minmax(0,760px) 300px;justify-content:center;gap:56px;align-items:start}
@@ -1006,18 +850,13 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .texto-cuerpo .anuncio-franja-herr{margin:40px 0 0}
 @media (max-width:1100px){.texto-cuerpo{gap:32px}}
 @media (max-width:779px){.texto-cuerpo{grid-template-columns:minmax(0,1fr)}.texto-lado{display:none}}
-/* Firma digital (21/11): etiqueta junto al nombre en la lista de archivos */
 .nombre-caja{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
 .nombre-caja .nombre{flex:0 1 auto}
 .etq-firma{flex:none;font-size:11px;line-height:1.5;color:var(--sec);border:1px solid var(--linea2);border-radius:999px;padding:0 8px;white-space:nowrap}
 .lista .peso{white-space:nowrap}
 @media (max-width:640px){.nombre-caja{flex-direction:column;align-items:flex-start;gap:3px}.nombre-caja .nombre{max-width:100%}}
-/* Cada opción en su caja (21/11): la caja se oculta o aparece según se pueda usar; adentro, el mismo espacio de la columna */
 .h-opciones .opc{display:flex;flex-direction:column;gap:inherit}
 .h-opciones .opc[hidden]{display:none}
-/* Lista de archivos (punto 4 de Imagomakk, 21/11): "Quitar todos" se va con fundido con un solo archivo; con dos o más
-   y una grilla de páginas, se elige tocando el renglón y el elegido queda marcado en ámbar. La lista se mete 12 px en el
-   margen del cuadro para que el fondo del renglón tenga aire; las líneas entre renglones no tocan los bordes. */
 .acciones-lista .quitar-todos{transition:opacity .46s var(--resorte),visibility .46s}
 .acciones-lista .quitar-todos.oculto{opacity:0;visibility:hidden;pointer-events:none}
 .zona.con-archivos .lista{margin:0 -12px}
@@ -1029,13 +868,9 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .lista li.elegido::after,.lista li.elegible:hover::after{background:transparent}
 .lista li.elegido .num,.lista li.elegido .nombre{color:var(--acento)}
 .lista li.elegible:focus-visible{outline:1px solid var(--acento);outline-offset:-1px}
-
-/* (22/11, de Imagomakk) Rótulo "Vista previa"/"Original" arriba de las hojas, con "Restablecer". */
 .visor-rotulo{text-align:center;margin:22px 0 12px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acento);font-weight:500}
 .visor-rotulo .restablecer{margin-left:14px;padding:0;border:0;background:none;color:var(--acento);font:500 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--acento) 45%,transparent)}
 .visor-rotulo .restablecer:hover{text-decoration-color:var(--acento)}
-
-/* (22/11, de Imagomakk) Original y resultado, uno sobre otro, con una línea que se arrastra (Comprimir, Enderezar escaneos). */
 .dz{display:flex;flex-direction:column;align-items:center;gap:10px;margin:24px 0 8px}
 .dz-marco{width:100%;max-height:560px;overflow:auto;box-shadow:0 0 0 1px var(--linea);overscroll-behavior:contain;background:var(--hueco)}
 .dz-desliza{position:relative;line-height:0;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;margin:0 auto}
@@ -1053,11 +888,8 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .dz-pie button{width:34px;height:34px;border-radius:50%;border:.5px solid var(--acento);background:none;color:var(--acento);font-size:18px;line-height:1;cursor:pointer}
 .dz-pie button:disabled{opacity:.35;cursor:default}
 .dz-cual{margin:0;font-size:13px;color:var(--sec)}
-/* (22/11, de Imagomakk) Formulario que envía de verdad: error y verificación de Turnstile. */
 .escribinos .form-error{color:var(--acento)}
 .escribinos .verificacion:empty{display:none}
-
-/* (22/11, de Imagomakk) Foliomakk sin anuncios: con la clave activa no se ve ningún anuncio ni su lugar. */
 .sin-anuncios .anuncio,.sin-anuncios .capa-anuncio,.sin-anuncios .texto-lado{display:none!important}
 .sin-anuncios .texto-cuerpo{grid-template-columns:minmax(0,760px)}
 .sa-caja{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:18px 0 28px;padding:20px 24px;border:1px solid var(--linea2);border-radius:10px;background:var(--hoja)}
@@ -1071,23 +903,13 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .sa-comprar{text-decoration:none}
 .sa-comprar:not([href]){opacity:.5;pointer-events:none}
 .sin-anuncios .portada > .anuncio-franja + .cierre{margin-top:0}
-/* (22/11, de Imagomakk) "Sin anuncios" a la derecha de Preguntas frecuentes; en pantallas donde no entra junto a Español
-   y el tema, queda solo el enlace del pie. */
 .nav-grupo{display:flex;align-items:center;gap:24px}
 @media (max-width:1219px){.nav-sa{display:none!important}}
-/* (22/11) Entre 820 y 999 px la barra va en una sola línea (antes, entre 900 y 960 "Preguntas frecuentes" se montaba sobre
-   "Español", y debajo de 900 bajaba a otra línea); hasta 819 px se ve como en pantallas chicas (solo Herramientas). */
 @media (min-width:820px) and (max-width:999px){.cabecera .nav,.cabecera .par-centro{flex-wrap:nowrap;gap:16px}.cabecera .nav a,.cabecera .nav-herr{white-space:nowrap}}
-
-/* ===== (23/11, Marcelo: "Imagomakk es la guía") Disposición copiada de Imagomakk ===== */
-/* La columna de opciones arranca a la altura del cuadro de archivos (no del título), y el anuncio queda un poco más abajo
-   del botón (Imagomakk, 21/11). */
 @media (min-width:780px){.h-opciones{grid-row:2;padding-top:0}}
 .h-opciones .anuncio{margin-top:30px}
 .h-opciones > .opc:first-child > .opc-campo{padding-top:0}
-/* Sin vista de trabajo a la vista, la franja queda a la misma distancia del cuadro de archivos que en Imagomakk. */
 #trabajo[hidden] ~ #resultados:empty + .anuncio-franja-herr{margin-top:50px}
-/* (23/11, de Imagomakk) Comparador: "Ver: 1 · 3" y "‹ 1 de 5 ›" arriba; cada página entera en su cuadro (no agrandada). */
 .dz-barra{margin:24px 0 14px}
 .dz-grilla{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:18px;align-items:start;margin:0 0 8px}
 .dz-celda{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
@@ -1097,7 +919,6 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .dz-celda .dz-tirador{top:50%}
 .dz-celda .dz-et{top:10px}.dz-celda .dz-et.izq{left:10px}.dz-celda .dz-et.der{right:10px}
 .dz-celda .dz-cual{text-align:center}
-/* "Ver: 1 · 3" y "‹ 1 de 5 ›", tal cual Imagomakk. */
 .ver-barra{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;font-size:13px;color:var(--sec);min-height:30px}
 .ver-barra:empty{display:none}
 .ver-n,.ver-lote{display:inline-flex;align-items:center}
@@ -1111,8 +932,6 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .ver-lote button:disabled{opacity:.35;cursor:default}
 .ver-lote span{min-width:64px;text-align:center}
 .ver-n+.ver-lote{margin-left:56px;padding-left:56px;border-left:1px solid var(--linea);height:30px}
-/* Campos sueltos de la columna (peso, medidas, colores, deslizadores), como en Imagomakk: rótulo gris, número subrayado
-   a la derecha y una línea fina debajo, en vez de cajas sueltas que desentonan con los desplegables. */
 .h-opciones .opc-campo{gap:12px;padding:9px 0;border-bottom:1px solid var(--linea);color:var(--sec)}
 .h-opciones .opc-campo input[type=number]{width:96px;min-height:0;padding:5px 8px;border:0;border-radius:0;border-bottom:1px solid var(--linea2);background:transparent;color:var(--tx);font:inherit;text-align:right}
 .h-opciones .opc-campo input[type=number]:focus{outline:none;border-bottom-color:var(--acento)}
@@ -1125,36 +944,18 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .h-opciones .peso-obj{align-items:center}
 .h-opciones .peso-obj select{min-height:0;padding:5px 2px;border:0;border-radius:0;border-bottom:1px solid var(--linea2);background:transparent;color:var(--tx)}
 .h-opciones .peso-obj select:focus{outline:none;border-bottom-color:var(--acento)}
-/* (23/11, Marcelo: Secuencias se queda en la barra) Mismo aire entre "Herramientas" y "Secuencias" que entre los demás
-   (el botón de Herramientas se come 8 px de cada lado con su margen negativo). */
 @media (min-width:1000px){.par-centro .nav-sec{margin-left:12px}}
-/* App de escritorio (23/11, como Imagomakk): sin lo que solo tiene sentido en la web (plan sin anuncios, donaciones,
-   "¿Te sirvió?" y el formulario, que se envían al servidor de la web). Los anuncios ya se van con .sin-anuncios. */
 .escritorio .nav-sa,.escritorio .pie a.pie-sa,.escritorio .pie .columnas > div:nth-child(3),.escritorio .te-sirvio{display:none!important}
-
-/* ---------- Cambio de página sin saltos (27/11, Marcelo: "que la página se vea profesional y amigable, no que pegue estos
-   saltos") ---------- */
-/* Pasar de una página a otra funde una en la otra (navegadores que lo permiten: Chrome, Edge, Safari 18.2+; en los demás
-   cambia como siempre). La barra de arriba queda quieta: no se funde, porque es la misma en todas. */
 @view-transition{navigation:auto}
 .cabecera{view-transition-name:cabecera}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-/* Secuencias arma su área de trabajo al arrancar: hasta tenerla lista, el cuerpo no se muestra (antes se veía el texto de
-   ayuda arriba y a los 150 ms bajaba de golpe). Aparece con un fundido; si algo fallara, aparece igual al segundo. */
 #vista-secuencias .h-principal{opacity:0;animation:aparecer-tarde 0s 1s forwards}
 .sec-armada #vista-secuencias .h-principal{opacity:1;animation:aparecer .25s ease}
 @keyframes aparecer-tarde{to{opacity:1}}
-
-/* (27/11) Herramienta de un solo archivo con su archivo cargado: sin "Agregar más archivos" (ni la línea que lo separa). */
 .zona.sin-agregar .acciones-lista{display:none}
 .zona.lleno .acciones-lista [data-elegir]{visibility:hidden}
 .zona.sin-agregar .lista li:last-child::after{display:none}
-
-/* ---------- Barra de arriba que se esconde al bajar y vuelve al subir (28/11, Marcelo aprobó) ----------
-   Queda pegada arriba; al bajar se va (todo el alto para trabajar) y apenas se sube un poco vuelve. Con el panel de
-   herramientas abierto o con el foco adentro no se esconde. Lo que queda fijo al costado (opciones, anuncio, la hoja del
-   formulario) baja lo que mide la barra mientras se ve, para no quedar tapado. */
 .cabecera{position:sticky;top:0;transition:transform .3s ease}
 .cab-oculta .cabecera{transform:translateY(-100%)}
 .h-opciones,[data-anuncio="columna"] .anuncio-columna,.mk-hoja,.texto-lado{transition:top .3s ease}
@@ -1162,17 +963,11 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .cmp-barra{transition:top .3s ease}
 .cab-pegada:not(.cab-oculta) .cmp-barra{top:var(--cab-h, 64px)}
 @media (prefers-reduced-motion:reduce){.cabecera,.h-opciones,.cmp-barra,.mk-hoja,.texto-lado,[data-anuncio="columna"] .anuncio-columna{transition:none}}
-
-/* (28/11) Panel de Herramientas abierto desde "Otras herramientas" de un resultado */
 .panel-herr.en-pase .herr.fuera-pase{display:none}
 .panel-herr.en-pase .herr.gris{opacity:1;filter:none}
 .pase-titulo{margin:0 0 16px;font-size:14px;color:var(--sec)}
 .panel-herr.en-pase #nota,.panel-herr.en-pase .punto,.panel-herr.en-pase .grupo:not(:has(.herr:not(.fuera-pase))){display:none!important}
-/* (28/11, Marcelo) El botón del aviso de Numerar, en su propio renglón, debajo del texto y a la izquierda */
 .num-choque button{display:block;margin-top:8px}
-
-/* (29/11, Marcelo: "no textos sueltos flotando") Cada campo de la columna de opciones va en la misma caja que los
-   desplegables: borde fino, fondo de hoja y rótulo gris adentro. Antes eran renglones sueltos con una línea debajo. */
 .h-opciones .opc-campo,.h-opciones .opc-nombre,.h-opciones .opc-texto{box-sizing:border-box;margin:0;min-height:44px;padding:8px 12px;border:1px solid var(--linea);border-radius:6px;background:var(--hoja);font-size:14px;line-height:1.4;color:var(--sec)}
 .h-opciones .opc-campo:focus-within,.h-opciones .opc-nombre:focus-within{border-color:var(--linea2)}
 .h-opciones .opc-texto .opc-rotulo{color:var(--sec);font-weight:400}
@@ -1183,7 +978,6 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .h-opciones .opc-campo:has(> input[type=text]){flex-direction:column;align-items:stretch;gap:4px}
 .h-opciones .opc-nombre input:focus,.h-opciones .opc-campo input[type=text]:focus{outline:none;border-bottom-color:var(--acento)}
 .h-opciones .opc-campo input[type=number]{color:var(--tx);font-weight:500}
-/* (29/11) Los bloques de controles de la columna principal van en una gran tarjeta, como Radiografía y Adjuntos. */
 .tarjeta-herr,.ap-panel,.claves:not(:has(.qc-tarjeta)),.mk-arbol,.tr-req,.firma-hacer,.pag-barra:not([hidden]),.pag-numeros:not([hidden]){box-sizing:border-box;border:1px solid var(--linea2);border-radius:10px;background:var(--hoja);padding:16px 20px}
 .tarjeta-herr{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
 .tarjeta-herr>.aj-resumen{margin:0}
@@ -1195,11 +989,8 @@ body:has(#vista-portada:not([hidden])) .pie{margin-top:0}
 .claves:not(:has(.qc-tarjeta)){max-width:none}
 .tr-req{max-width:none}
 .tr-req select,.tr-req>label>input[type=text]{min-width:260px}
-/* (30/11) En pantallas angostas el rótulo largo de otros idiomas ("Seitengröße") más los 260px del control no entran:
-   el control baja al renglón de abajo en vez de salirse de la tarjeta. */
 .tr-req>label{flex-wrap:wrap}
 .pag-barra:not([hidden]),.pag-numeros:not([hidden]){margin-bottom:16px}
-/* (29/11, Marcelo, como en Imagomakk) Sin las flechitas del navegador en ningún campo de números. Los chicos llevan "−" y "+". */
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .paso-num{display:inline-flex;align-items:center;gap:6px}
@@ -1208,15 +999,11 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .paso:hover{border-color:var(--acento);color:var(--acento)}
 .h-opciones .opc-campo .paso-num input[type=number]{width:56px;text-align:center}
 .h-opciones .opc-campo:not(:has(> input[type=text])){align-items:center}
-/* (29/11) Entre 1000 y 1799 px la cabecera mide 1200 y "Sin anuncios" se montaba sobre el idioma (hasta 20 px).
-   En ese tramo se juntan un poco las separaciones de la derecha, lo justo para que quede aire entre los dos. */
 @media (min-width:1000px) and (max-width:1799px){
   .cabecera > .envoltura > nav.nav > .nav-grupo{margin-left:12px;gap:16px}
   .cabecera .nav-derecha{gap:14px}
   .cabecera .nav .idioma{padding:0 6px}
 }
-/* (29/11) Detalle debajo de un resultado (Listo para el trámite): tarjetas dentro del mismo renglón, alineadas con el
-   nombre. Sin línea entre el resultado y su detalle: la del renglón queda abajo de todo. */
 .res-fila.con-detalle{flex-wrap:wrap}
 .res-fila.con-detalle>.nombre{flex:1 1 0}
 .res-detalle{flex-basis:100%;min-width:0;box-sizing:border-box;padding:2px 0 8px calc(34px + 12px);display:flex;flex-direction:column;gap:10px;font-size:14px}
@@ -1232,21 +1019,16 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .rd-lista li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:600px){.res-detalle{padding-left:0}.rd-linea{flex-direction:column;gap:0}.rd-linea b{max-width:100%}}
 .doc-tarjeta .doc-ayuda{margin:0}.doc-tarjeta .doc-recortes{margin:0}
-/* (29/11) Documento de identidad: las imágenes de la vista previa se arrastran sobre otra para cambiarlas de lugar. */
 .doc-hoja{position:relative;line-height:0}
 .doc-pieza{position:absolute;cursor:grab;border-radius:2px;touch-action:none;transition:box-shadow .2s}
 .doc-pieza:hover{box-shadow:0 0 0 1.5px var(--acento)}
 .doc-pieza.origen{opacity:.35;background:var(--hoja)}
 .doc-pieza.destino{box-shadow:0 0 0 2px var(--acento),0 0 0 6px color-mix(in srgb,var(--acento) 25%,transparent)}
 .doc-fantasma{position:fixed;z-index:1000;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:3px;cursor:grabbing}
-
-/* (29/11, Marcelo) Extraer imágenes: una subtarjeta por archivo y celdas iguales, alineadas en columnas. */
 .ei-grupo{border:1px solid var(--linea2);border-radius:8px;background:var(--bg);padding:12px 14px}
 .ei-titulo{margin:0 0 10px;font-size:13.5px;font-weight:500;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ei-celdas{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px 16px}
 .ei-marco{display:flex;align-items:center;justify-content:center;height:150px}
-
-/* (29/11, de Imagomakk) Buscador arriba de la lista de «Herramientas». */
 .buscar-herr{display:flex;align-items:center;gap:9px;width:300px;max-width:100%;height:38px;padding:0 12px;margin:0 0 26px;border:1px solid var(--linea2);border-radius:999px;background:var(--hoja);color:var(--sec);transition:border-color .46s var(--resorte)}
 .buscar-herr:focus-within{border-color:var(--acento)}
 .buscar-herr svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -1259,17 +1041,12 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .buscar-herr:focus-within kbd{display:none}
 .buscar-nada{margin:-10px 0 24px;color:var(--sec)}
 .panel-herr .oculta-busq{display:none!important}
-.ed-props input.ed-falta{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento);outline:none} /* (29/11) campo que falta completar */
-.firma-pad.ed-falta{border:1.5px solid var(--acento)} /* (29/11) firmá acá */
-
-/* (30/11, como Imagomakk) En el sitio publicado los espacios de anuncio quedan vacíos con su marco: sin el texto "Espacio fijo… Carga N" de la PC. */
+.ed-props input.ed-falta{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento);outline:none} 
+.firma-pad.ed-falta{border:1.5px solid var(--acento)} 
 .produccion .anuncio div,.produccion .anuncio div *{color:transparent}
-/* (04/12, AdSense) El rótulo del marco ("Espacio fijo 728 × 90") ya no está en el HTML: lo dibuja el CSS y solo fuera del sitio
-   publicado (vista previa local). Antes quedaba en la página con color transparente: texto oculto para quien lee el código. */
 html:not(.produccion) .anuncio [data-medida]::before{content:"Espacio fijo " attr(data-medida)}
 .anuncio-columna [data-medida]{white-space:pre-line}
 html:not(.produccion) .anuncio-columna [data-medida]::before{content:"Espacio fijo\A" attr(data-medida)}
-/* (30/11, Marcelo) Secuencias: qué hace cada paso, con sus opciones a la vista y el botón para cambiarlas. */
 .sec-resumen{list-style:none;margin:0 0 6px;padding:2px 12px;border:1px dashed var(--linea2);border-top:0;border-radius:0 0 12px 12px;background:var(--hoja);font-size:14px}
 .sec-resumen li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--linea)}
 .sec-resumen li:last-child{border-bottom:0}
@@ -1277,27 +1054,18 @@ html:not(.produccion) .anuncio-columna [data-medida]::before{content:"Espacio fi
 @media (max-width:640px){.sec-r-nombre{flex-basis:100%}}
 .sec-r-opc{flex:1 1 280px;color:var(--sec);line-height:1.5}
 .sec-r-par{white-space:nowrap}
-/* (02/12, Marcelo: el texto se salía de la tarjeta en el celular) En pantallas angostas cada opción puede cortarse. */
 @media (max-width:779px){.sec-r-opc{flex-basis:100%;min-width:0;overflow-wrap:anywhere}.sec-r-par{white-space:normal}}
 .sec-r-par:not(:last-child)::after{content:" ·"}
 .sec-resumen .sec-r-boton{flex:none;min-height:30px;padding:0 12px;margin-left:auto}
 .sec-fila:has(+ .sec-resumen){margin-bottom:0;border-radius:12px 12px 0 0}
-
-/* (01/12, Marcelo) Celular: donde el nombre no entra en la barra (menos de 430 px) queda solo el ícono, y el nombre
-   pasa a la portada, junto al ícono grande (como Imagomakk). Entre 400 y 429 px la barra se partía en dos alturas. */
 .marca-grande{display:none}
 @media (max-width:429px){
   .cabecera .marca-texto{display:none}
   .marca-grande{display:block;font-family:"Instrument Serif",serif;font-size:40px;line-height:1;color:var(--tx)}
   .marca-grande i{color:var(--acento)}
 }
-
-/* (01/12, Marcelo 14:45) Celular: mismo espacio entre ícono, Herramientas y el par idioma+tema. */
 @media (max-width:640px){.cabecera > .envoltura{display:flex;justify-content:space-between;align-items:center;column-gap:8px}}
-@media (max-width:640px){.cabecera > .envoltura > nav.nav{gap:0}} /* sin el hueco de los enlaces ocultos */
-
-/* (01/12, Marcelo) Los cinco enlaces de la barra a la misma distancia entre sí (--sep-nav), y el grupo entero centrado en la
-   barra (antes se centraban Herramientas y Secuencias, y el resto se acomodaba a los costados con otras distancias). */
+@media (max-width:640px){.cabecera > .envoltura > nav.nav{gap:0}} 
 @media (min-width:1000px){
   .cabecera{--sep-nav:32px}
   .cabecera > .envoltura > nav.nav{display:flex;grid-column:2;grid-row:1;gap:var(--sep-nav)}
@@ -1306,9 +1074,6 @@ html:not(.produccion) .anuncio-columna [data-medida]::before{content:"Espacio fi
   .cabecera .par-centro .nav-sec{margin-left:0}
 }
 @media (min-width:1000px) and (max-width:1799px){.cabecera{--sep-nav:20px}}
-/* (01/12 17:08, Marcelo; regla común con Imagomakk) Secuencias: herramientas agrupadas como en la portada, «Procesar» con
-   los archivos cargados, el resultado debajo, y la herramienta en una ventana sobre la página (opciones de un paso, o la
-   parte de la persona), sin anuncios ni textos de ayuda adentro. */
 .sec-herrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px;margin:22px 0}
 .sec-grupo{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
 .sec-grupo h3{flex-basis:100%;margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
@@ -1335,8 +1100,6 @@ body.sec-ventana .h-opciones{top:16px}
 body.sec-ventana-oculta::before{display:none}
 body.sec-ventana-oculta #vista-herramienta{visibility:hidden;animation:none}
 body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0;transition:opacity .46s var(--resorte)}
-/* (01/12 20:01, Marcelo; igual que Imagomakk) Secuencias: «Procesar» y «Guardar la secuencia» en la columna de la derecha,
-   desde la altura del cuadro de archivos, con el anuncio 40 px debajo (como en cada herramienta). */
 .sec-lado:empty{display:none}
 .sec-lado .sec-acciones{display:flex;flex-direction:column;margin:0;gap:22px;align-items:stretch}
 .sec-lado .sec-procesar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;font-size:14px}
@@ -1352,15 +1115,10 @@ body.sec-ventana-sale::before,body.sec-ventana-sale #vista-herramienta{opacity:0
 .secuencias > #resultados:empty,.secuencias > #resultados[hidden]{margin:0}
 .secuencias.sec-lado{margin-top:0}
 .h-opciones .sec-lado .sec-procesar .boton-principal{width:100%}
-/* En Secuencias no va «Elegí abajo la herramienta…» (eso es de la portada); igual que en Imagomakk. */
 #lugar-zona-sec #estado{display:none}
-
-/* (01/12 20:26, Marcelo) Mientras corre una secuencia hay una sola pantalla de espera: la propia de Secuencias. La de cada
-   herramienta no se ve; su avance se copia debajo del paso. */
 body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidden!important}
 .sec-trabajo .proc-sub{margin:-4px 0 0;font-size:14px;color:var(--sec);min-height:1.2em;text-align:center}
 .sec-trabajo .proc-sub:empty{display:none}
-/* (01/12 20:38, Marcelo) Secuencias listas y guardadas: tarjeta debajo del anuncio (el anuncio siempre a la vista). */
 .secuencias.sec-lado2{margin:30px 0 0}
 .sec-lado2:empty{display:none}
 .sec-tarjeta-listas{padding:16px;border:.5px solid var(--linea2);border-radius:8px;background:var(--hoja);display:flex;flex-direction:column;gap:18px}
@@ -1368,17 +1126,10 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .sec-tarjeta-listas .sec-listas>span,.sec-tarjeta-listas .sec-guardadas>p:first-child{font-weight:600;color:var(--tx);font-size:14px;margin:0}
 .sec-tarjeta-listas .sec-listas .boton-borde{width:100%;margin:0;text-align:left;justify-content:flex-start}
 .sec-tarjeta-listas .sec-guardadas{margin:0}
-
-/* (02/12) Sacar una foto: solo en pantallas táctiles sin mouse (celular, tablet). */
 .boton-camara,.vacia .tactil{display:none}
 @media (hover:none) and (pointer:coarse){.boton-camara{display:inline-block}.vacia .tactil{display:inline-block;margin:10px 4px 0}.vacia .boton-elegir:not(.tactil){display:none}}
-
-/* (02/12, de Imagomakk) Celular: opciones y botón dentro de la columna, después de la vista de trabajo; un solo anuncio a la vista. */
 .h-principal > .h-opciones{position:static;margin:28px 0 8px}
 @media (max-width:779px){.h-opciones .anuncio{align-items:center}.h-principal > .anuncio-franja-herr{display:none}}
-
-/* (02/12, Marcelo) Listas desplegables propias en lugar del <select> del sistema (js: al final de app.js). Mismo cuadro y
-   misma lista que las opciones de las herramientas. */
 .sel-mod{position:relative;display:inline-block;vertical-align:middle;max-width:100%}
 .sel-mod.sel-ubicado{position:absolute;display:block}
 .sel-escondido{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0;top:0;margin:0!important;padding:0!important;border:0!important}
@@ -1394,39 +1145,25 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .sel-ubicado .sel-boton{min-height:0;padding:0 4px;font:inherit;color:inherit;background:transparent;border:0;border-radius:0}
 .sel-ubicado.sel-abierto .sel-boton{border-radius:0}
 @media (prefers-reduced-motion: reduce){.sel-boton,.sel-boton svg{transition:none}}
-
-/* (05/12, revisión de AdSense) Pantallas sin anuncios: la de error y las de trámite (ver marcarSinAnuncio en app.js).
-   Se ven igual que con la clave "Sin anuncios". */
 .sin-anuncio-pagina .anuncio,.sin-anuncio-pagina .capa-anuncio,.sin-anuncio-pagina .texto-lado{display:none!important}
 .sin-anuncio-pagina .texto-cuerpo{grid-template-columns:minmax(0,760px)}
 .sin-anuncio-pagina .portada > .anuncio-franja + .cierre{margin-top:0}
-/* (05/12, revisión de AdSense; Marcelo aprobó el criterio) Entre un anuncio y cualquier botón, enlace o bloque: 56 px,
-   la misma separación que usan los bloques de la página, arriba, abajo y al costado. Referencia medida en sitios
-   aprobados por AdSense (CompressJPEG 30-75, PDF24 66, PDF2Go 88, RedKetchup 41): Google no da un número. */
 .h-opciones .anuncio{margin-top:46px}
 .anuncio-franja-herr,#trabajo[hidden] ~ #resultados:empty + .anuncio-franja-herr{margin-top:56px}
 .texto-cuerpo .anuncio-franja-herr{margin-top:56px}
 .portada > .anuncio-franja{padding-top:56px}
 #trabajo.vacio{margin-top:0}
-/* Al costado (columna de la portada, columna de opciones), la misma distancia en todos los anchos: 56 px. */
 @media (min-width:1024px){
   [data-anuncio="columna"] .cuerpo{gap:56px}
   [data-anuncio="columna"] .bloques,[data-anuncio="columna"] .cierre{margin-right:calc(160px + 56px)}
-  /* Con archivos, la lista (con sus "Quitar") y la grilla de herramientas se alejan de la columna; vacía queda igual. */
   [data-anuncio="columna"] .zona.con-archivos,[data-anuncio="columna"] .sugeridas{max-width:min(760px,calc(100% - 2*(160px + 56px)))}
 }
 @media (max-width:1100px){.h-cuerpo,.texto-cuerpo{column-gap:56px}}
-/* (05/12, revisión de AdSense) Un anuncio que acompaña el desplazamiento solo en la computadora (mouse): AdSense no lo
-   permite en tablet ni en teléfono. Ahí la columna de opciones y el anuncio quedan quietos. */
 @media not all and (hover:hover) and (pointer:fine){
   .h-opciones,.texto-lado,[data-anuncio="columna"] .anuncio-columna{position:static!important}
 }
 .pag-grilla{margin-bottom:-6px}
 .doc-tarjeta:has(~ .aj-hojas:empty){margin-bottom:0}
-
-/* (06/12) Anuncio lateral a 150 px del contenido, a cualquier ancho (AdSense pide distancia de botones y enlaces
-   para evitar clics sin querer; el único número que da Google son 150 px). Antes iba pegado al borde derecho y,
-   en ventanas angostas, quedaba a 32 px. Se muestra desde 1280 px; por debajo no entra a esa distancia. */
 @media (min-width:1024px) and (max-width:1279.98px){
   html[data-anuncio="columna"] .capa-anuncio{display:none}
   html[data-anuncio="columna"] .portada :is(.zona,.sugeridas,.portada-gen,.cierre){max-width:760px}
@@ -1436,10 +1173,7 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
   html[data-anuncio="columna"] .capa-anuncio{right:auto;left:calc(50% + var(--anc)/2 + 150px)}
   html[data-anuncio="columna"] .portada :is(.zona,.zona.con-archivos,.sugeridas,.portada-gen,.cierre){max-width:var(--anc)}
 }
-
 .h-opciones > .boton-principal:nth-child(1 of :not([hidden])){margin-top:0}
-/* (08/12, Marcelo: todos los selectores de idioma como el de Verbomakk) Panel de idiomas del reconocedor: 6 columnas,
-   bandera y nombre en su propio idioma, el elegido relleno con el acento (copiado de Imagomakk). */
 .desp-lista.vp{left:auto;right:0;width:min(740px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;border-top:1px solid var(--linea2);border-radius:8px 0 8px 8px;clip-path:inset(0 -40px -40px -40px round 8px 0 8px 8px);overflow-y:auto}
 .desp-lista.vp[hidden]{display:none}
 .desp-lista.vp li{border:1px solid var(--linea2);border-radius:6px;padding:8px 10px 8px 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s,background .2s}
@@ -1461,30 +1195,17 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .desp-lista.vp svg.li-bandera{box-shadow:none;color:var(--acento)}
 .desp-lista.vp li[aria-selected="true"],.desp-lista.vp li[aria-selected="true"]:hover{background:var(--acento);border-color:var(--acento);color:var(--hoja);font-weight:700}
 .desp-lista.vp li[aria-selected="true"] svg.li-bandera{color:var(--hoja)}
-.desp-lista.vp li:has(svg.li-bandera){grid-column:span 2}   /* "Se detecta solo" es más largo que un nombre de idioma */
+.desp-lista.vp li:has(svg.li-bandera){grid-column:span 2}   
 @media (max-width:779px){.desp-lista.vp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* El panel de idiomas de varias opciones flota como el de una sola (no va dentro de la columna: no entra). */
 .desp[data-multi="1"] .desp-lista.vp{position:absolute;box-shadow:0 14px 28px rgba(0,0,0,.16);clip-path:inset(0 -40px -40px -40px round 8px 0 8px 8px)}
 .desp.arriba[data-multi="1"] .desp-lista.vp{box-shadow:0 -14px 28px rgba(0,0,0,.16);clip-path:inset(-40px -40px 0 -40px round 8px 8px 0 8px)}
-
-/* (08/12/2026, Marcelo) Páginas de texto (legales, acerca de) justificadas en la computadora, cortando palabras con guion
-   según el idioma; cada dirección web va en su propio renglón, entera, para que el renglón anterior no se estire.
-   En el celular siguen alineadas a la izquierda. */
 @media (min-width:1024px){.texto-legal p,.texto-legal li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}.texto-legal p a[href^="http"],.texto-legal li a[href^="http"]{display:block;width:fit-content}}
-
 .texto-legal a[href^="http"]{overflow-wrap:anywhere}
-
-/* (09/12) Regla común de las webs: cada acción es un botón y lo que borra queda como texto al final. Agregar más archivos y Sacar una foto con borde de acento; Quitar todos sigue como texto, a la derecha. */
 .acciones-lista{justify-content:flex-start;flex-wrap:wrap}
 .acciones-lista button:not(.quitar-todos){border:.5px solid var(--acento);border-radius:6px;padding:0 14px;min-height:40px;color:var(--acento);transition:color .46s var(--resorte),border-color .46s var(--resorte)}
 .acciones-lista button:not(.quitar-todos):hover{color:var(--acento-hover);border-color:var(--acento-hover)}
 .acciones-lista .quitar-todos{margin-left:auto}
-
-/* (09/12, Marcelo) Con el menú Herramientas abierto la barra deja de ser fija: el menú es parte de la página y se desplaza con ella. Fija, el menú quedaba clavado arriba y en el celular (más alto que la pantalla) la página corría por detrás sin que se viera el resto de la lista. */
 .panel-herr-abierto .cabecera{position:relative}
-
-/* (09/12, Marcelo) Imprimir páginas: en pantalla no se ve nada; al imprimir, solo las hojas preparadas, cada una con su
-   tamaño original (@page con nombre, que arma imprimirHojas en herramientas.js). */
 #fm-impresion{display:none}
 @media print{
   .fm-imprimiendo,.fm-imprimiendo body{background:#fff!important;margin:0!important;padding:0!important}
@@ -1494,8 +1215,6 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
   #fm-impresion .imp-hoja:last-child{break-after:auto}
   #fm-impresion img{display:block;width:100%;height:100%}
 }
-
-/* (22/12) Avisos propios de KeyArmor en las páginas aisladas de Office (sin AdSense). Mismos lugares y medidas que los anuncios. Insignia oficial de Google Play, sin tocar. */
 .aviso-propio a{text-decoration:none;color:#E8EAF0}
 .ap-franja-lugar{display:flex;flex-direction:column;align-items:center;margin:56px 0 8px}
 .ap-franja{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;width:728px;max-width:100%;height:90px;padding:0 0 0 18px;border:1px solid #1B2D45;border-radius:6px;background:#0D1B2A}
@@ -1514,8 +1233,6 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .ap-caja .ap-gp{width:140px}
 @media (max-width:779px){.ap-franja-lugar{display:none}.ap-caja-lugar{justify-content:center}}
 .escritorio .aviso-propio,[data-escritorio] .aviso-propio{display:none}
-
-/* (22/12) Avisos propios dentro de los espacios de anuncio (.anuncio > div.ap-x). */
 .anuncio > div.ap-x{display:block;padding:0;border:0;background:none;overflow:hidden;color:#E8EAF0}
 .produccion .anuncio > div.ap-x,.produccion .anuncio > div.ap-x *{color:revert}
 .anuncio > div.ap-x a{display:flex;color:#E8EAF0;text-decoration:none}
@@ -1545,12 +1262,8 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
 .anuncio > div.ap-x .ap-col .ap-tit{font-size:15px;line-height:1.25;color:#E8EAF0}
 .anuncio > div.ap-x .ap-caja .ap-titulo{font-size:15px;line-height:1.25;color:#E8EAF0}
 .anuncio > div.ap-x .ap-franja .ap-texto,.anuncio > div.ap-x .ap-chica .ap-texto{text-align:left}
-/* (22/12) El título del cuadro va alineado a la izquierda (el marco de anuncio lo centraba). */
 .anuncio > div.ap-x .ap-caja,.anuncio > div.ap-x .ap-caja .ap-titulo{text-align:left}
-/* (22/12) Mismo tamaño visible del botón de Google Play en todos los idiomas (el inglés trae margen transparente: 564/646). */
 .ap-gp.ap-gp-n{scale:.873}
-
-/* (23/12) Celulares: la franja de la portada mide menos de 468 px; el aviso chico se achica para que entre sin cortarse. */
 @media (max-width:479px){
   .anuncio > div.ap-x .ap-chica{height:80px;padding-left:12px;gap:8px}
   .anuncio > div.ap-x .ap-chica::before{display:none}
@@ -1558,6 +1271,4 @@ body.sec-corriendo:not(.sec-mano) .procesando:not(.sec-trabajo){visibility:hidde
   .anuncio > div.ap-x .ap-chica .ap-boton{flex:0 0 120px;width:120px;margin-left:0}
   .anuncio > div.ap-x .ap-chica .ap-gp{width:104px}
 }
-
-/* (23/12) Los pasos y las listas de "Cómo se hace" van siempre alineados a la izquierda, pegados a su número (en la portada el texto salía centrado y separado). */
 .h-sec ol,.h-sec ul{text-align:left}
