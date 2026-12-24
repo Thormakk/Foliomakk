@@ -37,13 +37,13 @@
 /es/powerpoint-a-pdf/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-/fr/word-vers-pdf/
+/fr/word-en-pdf/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-/fr/excel-vers-pdf/
+/fr/excel-en-pdf/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-/fr/powerpoint-vers-pdf/
+/fr/powerpoint-en-pdf/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 /hi/word-to-pdf/
