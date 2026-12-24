@@ -10,7 +10,7 @@
 <meta content="Sık sorulan sorular — Foliomakk" property="og:title"/>
 <meta content="Belgelerinizi hiçbir sunucuya yüklemeden birleştirin, sıkıştırın, imzalayın, karartın ve hazırlayın. Ücretsiz, sınırsız, filigransız ve kayıtsız." property="og:description"/>
 <meta content="https://folio.thormakk.dev/tr/s-k-sorulan-sorular/" property="og:url"/>
-<link href="/css/foliomakk.css?v=6cb9deeb1745" rel="stylesheet"/>
+<link href="/css/foliomakk.css?v=0eddc994cdd8" rel="stylesheet"/>
 <link href="/favicon.ico" rel="icon" sizes="48x48"/>
 <link href="/img/icono.svg" rel="icon" type="image/svg+xml"/>
 <link href="/img/apple-touch-icon.png" rel="apple-touch-icon"/>
@@ -103,7 +103,7 @@
 <a class="herr" data-slug="quitar-contrasena" href="/tr/pdf-parolas-n-kald-r/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="9" rx="2" width="14" x="5" y="11"></rect><path d="M8 11V8a4 4 0 0 1 7.5-2"></path></svg><span>Parolayı kaldır</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="tachar-datos" href="/tr/pdf-deki-verileri-karart/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><rect fill="currentColor" height="3" width="7" x="8.5" y="11"></rect><path d="M9 17h5"></path></svg><span>Verileri karart</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="radiografia" href="/tr/pdf-rontgeni/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><circle cx="11" cy="13" r="3"></circle><path d="m13.2 15.2 3 3"></path></svg><span>Röntgen</span><span aria-hidden="true" class="punto"></span></a>
-<a class="herr" data-slug="aplanar-y-limpiar" href="/tr/pdf-yi-duzlestir-ve-temizle/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 9l8-4 8 4-8 4z"></path><path d="M4 14l8 4 8-4"></path></svg><span>Sabitle ve temizle</span><span aria-hidden="true" class="punto"></span></a>
+<a class="herr" data-slug="aplanar-y-limpiar" href="/tr/pdf-yi-duzlestir-ve-temizle/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 9l8-4 8 4-8 4z"></path><path d="M4 14l8 4 8-4"></path></svg><span>Düzleştir ve temizle</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="comparar-pdf" href="/tr/pdf-kars-last-r/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"></path><path d="M7 9h0M17 12h0"></path></svg><span>PDF karşılaştır</span><span aria-hidden="true" class="punto"></span></a>
 </div>
 <div class="grupo"><h3>Küçült ve onar</h3>
@@ -113,7 +113,7 @@
 <div class="grupo"><h3>Resmi işlemler</h3>
 <a class="herr" data-slug="listo-para-el-tramite" href="/tr/teslime-haz-r/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><path d="m9 14 2 2 4-4"></path></svg><span>Teslime hazır</span><span aria-hidden="true" class="punto"></span></a>
 <a class="herr" data-slug="pdf-a-pdfa" href="/tr/pdf-den-pdf-a-ya/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><path d="m9.5 17 2.5-6 2.5 6M10.4 15h3.2"></path></svg><span>PDF'den PDF/A'ya</span><span aria-hidden="true" class="punto"></span></a>
-<a class="herr" data-slug="documento-de-identidad-en-una-hoja" href="/tr/kimlik-belgesi-tek-sayfada/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="6"></rect><circle cx="8.5" cy="12" r="2"></circle><path d="M13 10h5M13 14h4"></path></svg><span>Kimlik belgesi tek sayfada</span><span aria-hidden="true" class="punto"></span></a>
+<a class="herr" data-slug="documento-de-identidad-en-una-hoja" href="/tr/kimlik-belgesi-tek-kag-tta/"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="6"></rect><circle cx="8.5" cy="12" r="2"></circle><path d="M13 10h5M13 14h4"></path></svg><span>Kimlik belgesi tek kâğıtta</span><span aria-hidden="true" class="punto"></span></a>
 </div>
 </div></div>
 </div></header>
@@ -133,7 +133,7 @@
 </div>
 <div class="llena">
 <ul aria-label="Yüklenen dosyalar" class="lista" id="lista"></ul>
-<div class="acciones-lista"><button data-elegir="" type="button">+ Daha fazla dosya ekleyin</button><button class="boton-camara" data-camara="" type="button">+ Fotoğraf çek</button><button class="quitar-todos" id="quitar-todos" type="button">Tümünü kaldır</button></div>
+<div class="acciones-lista"><button data-elegir="" type="button">+ Daha fazla dosya ekle</button><button class="boton-camara" data-camara="" type="button">+ Fotoğraf çek</button><button class="quitar-todos" id="quitar-todos" type="button">Tümünü kaldır</button></div>
 </div>
 <input hidden="" id="selector" multiple="" type="file"/>
 <input accept="image/*" capture="environment" hidden="" id="camara" type="file"/>
@@ -153,9 +153,9 @@
 <div id="panel-sec"><div class="secuencias">
 <p>Araçları uygulanmasını istediğiniz sırayla adım satırına sürükleyin. Sırasını değiştirmek için herhangi birini sürükleyebilir veya kaldırabilirsiniz.</p>
 </div></div>
-<section class="h-sec"><h2>Nasıl bir araya getirilir</h2><ul><li>Araçları uygulanmasını istediğiniz sırayla adım satırına sürükleyin. Sırasını değiştirmek için herhangi birini sürükleyebilir veya kaldırabilirsiniz.</li><li>Her adım, aracın kendisiyle aynı seçeneklere sahiptir.</li></ul></section>
+<section class="h-sec"><h2>Nasıl oluşturulur</h2><ul><li>Araçları uygulanmasını istediğiniz sırayla adım satırına sürükleyin. Sırasını değiştirmek için herhangi birini sürükleyebilir veya kaldırabilirsiniz.</li><li>Her adım, aracın kendisiyle aynı seçeneklere sahiptir.</li></ul></section>
 <section class="h-sec"><h2>Foliomakk neleri kontrol eder</h2><ul><li>Her adımın, bir öncekinin ürettiğini alabileceğini. Alamıyorsa nedenini söyler ve işlemenize izin vermez.</li><li>Dosyayı kapatan adımlar, örneğin "PDF'yi parolayla koru" veya "PDF'den Word'e", en sona gelir.</li><li>Başka bir sıra daha iyi sonuç verirse size söyler. Karar sizin.</li></ul></section>
-<section class="h-sec"><h2>Seçenekler</h2><ul><li>Diziyi istediğiniz adla bu tarayıcıya kaydedin.</li><li>Kaydedilen diziler: kullan · değiştir · sil.</li></ul></section>
+<section class="h-sec"><h2>Seçenekler</h2><ul><li>Diziyi kaydet: istediğiniz adla, bu tarayıcıda..</li><li>Kaydedilen diziler: kullan · değiştir · sil.</li></ul></section>
 <section class="h-sec"><h2>Nasıl yapılır</h2><ol><li>Dosyalarınızı üst alana sürükleyin.</li><li>Araçları adım satırına sürükleyin ve her biri için seçenekleri seçin.</li><li>"İşle"ye tıklayın. Her adımın ilerlemesini görür ve iptal edebilirsiniz.</li><li>Nihai sonuç indirilir.</li></ol></section>
 <section class="h-sec faq" id="sec-faq"><h2>Sık sorulan sorular</h2><details><summary>Ara adımlar indiriliyor mu?</summary><p>Hayır. Sadece nihai sonuç.</p></details><details><summary>Bir adım başarısız olursa ne olur?</summary><p>İşlem burada durur ve hangi adımda ve neden durduğunu söyler. Dosyalarınız yüklü kalır.</p></details><details><summary>"Teslime hazır"dan farkı ne?</summary><p>"<a href="/tr/teslime-haz-r/">Teslime hazır</a>", gereksinimleri karşılamak için hazır bir dizidir. Burada istediğiniz araçlarla kendi dizinizi oluşturursunuz.</p></details><details><summary>Kaç adım ekleyebilirim?</summary><p>İhtiyacınız kadar.</p></details></section>
 </div>
@@ -175,8 +175,8 @@
 <span class="otras">Thormakk'tan ayrıca: <a data-no-traducir="" href="https://imago.thormakk.dev/tr/">Imagomakk</a> · <a data-no-traducir="" href="https://signo.thormakk.dev/tr/">Signomakk</a> · <a data-no-traducir="" href="https://rota.thormakk.dev/tr/">Rotamakk</a> · <a data-no-traducir="" href="https://verbo.thormakk.dev/tr/">Verbomakk</a> · <a data-no-traducir="" href="https://audio.thormakk.dev/tr/">Auremakk</a> · <a data-no-traducir="" href="https://calcu.thormakk.dev/tr/">Calcumakk</a> · <a data-no-traducir="" href="https://keyarmor.thormakk.dev/">KeyArmor</a> · <a data-no-traducir="" href="https://keyarmordocs.thormakk.dev/">KeyArmor Docs</a></span>
 </div></div>
 </footer>
-<script src="/js/i18n/rutas.js?v=6cb9deeb1745"></script><script src="/js/i18n/tr.js?v=6cb9deeb1745"></script><script src="/js/i18n.js?v=6cb9deeb1745"></script>
-<script defer="" src="/js/contenido.js?v=6cb9deeb1745"></script>
-<script defer="" src="/js/app.js?v=6cb9deeb1745"></script>
+<script src="/js/i18n/rutas.js?v=0eddc994cdd8"></script><script src="/js/i18n/tr.js?v=0eddc994cdd8"></script><script src="/js/i18n.js?v=0eddc994cdd8"></script>
+<script defer="" src="/js/contenido.js?v=0eddc994cdd8"></script>
+<script defer="" src="/js/app.js?v=0eddc994cdd8"></script>
 </body>
 </html>
